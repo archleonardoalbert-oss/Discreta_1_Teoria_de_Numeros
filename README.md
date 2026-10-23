@@ -222,7 +222,7 @@ vendor/                   KaTeX 0.18.9 y fuentes (Noto Serif, JetBrains Mono), p
 fuentes/                  PDF originales de las conferencias y de las clases prácticas
 tests/                    pruebas unitarias (node:test) y de navegador (Chromium)
 herramientas/             render de páginas o escenas a PNG y búsqueda de textos fuera de la vista
-docs/                     diseño, planes de trabajo y guía para añadir contenido
+docs/                     guía para añadir contenido
 ```
 
 La arquitectura separa tres cosas:
