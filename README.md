@@ -1,259 +1,338 @@
-# Biblioteca de Teoría de Números
+<div align="center">
 
-Herramienta de estudio, visual e interactiva, para **Matemática Discreta** de la **Universidad de La Habana**
-(curso 2025–2026). Para construirla se usaron las **conferencias y clases prácticas reales** de la asignatura.
+# Discreta I y Computabilidad
 
-La portada tiene tres estanterías, y todos los libros usan el mismo motor (`combinatoria/`):
+**Una biblioteca visual e interactiva para estudiar Matemática Discreta**
+Teoría de Números · Combinatoria · Máquinas de Turing y decidibilidad
 
-| Estantería | Libros | Paradas | Clases prácticas |
-|---|---|---|---|
-| **Teoría de Números** (MD I, conferencias 1 a 6) | I a V | 34 | CP 1 a 5 (54 ejercicios y apartados) |
-| **Combinatoria** (MD I, conferencias 7 a 9) | VII a IX | 27 | CP 7 a 9 |
-| **Computabilidad** (MD II, conferencias 9 y 10) | X y XI | 20 | — |
+![Versión](https://img.shields.io/badge/versión-3.2.0-f4d345?style=flat-square)
+![Licencia](https://img.shields.io/badge/licencia-MIT-5fd4e8?style=flat-square)
+![Sin conexión](https://img.shields.io/badge/funciona-sin%20internet-b48cff?style=flat-square)
+![Pruebas](https://img.shields.io/badge/pruebas-122%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
 
-Cada libro agrupa las ideas de una conferencia en **paradas**: una idea por parada, aunque la conferencia la
-reparta en varias definiciones, lemas y corolarios. Cada parada se recorre en seis etapas:
+<img src="docs/capturas/portada.webp" alt="Portada: tres estanterías de libros, una por bloque de la asignatura" width="860">
 
-1. **La pregunta**: un problema concreto que la idea resuelve.
-2. **Míralo**: la animación paso a paso, con un texto en cada paso.
-3. **Tócalo**: deslizadores y clics sobre la escena para probar otros casos.
-4. **Entiéndelo**: idea → ejemplo con números → símbolos → enunciado literal de la conferencia → demostración.
-5. **Demuéstralo**: retos corregidos (calcular, elegir, manipular la escena y demostrar).
-6. **Lo siguiente**: el puente a la próxima parada.
+</div>
 
-## Teoría de Números
+Construida sobre las **conferencias y clases prácticas reales** de Matemática Discreta de la Facultad de
+Matemática y Computación de la Universidad de La Habana (curso 2025–2026). Cada idea del curso se presenta
+como una animación que se puede detener, rebobinar y manipular, acompañada de su enunciado, su demostración
+y ejercicios corregidos.
 
-| Libro | Conferencia | Paradas |
-|---|---|---|
-| **I** | Principios · Divisibilidad | buen orden, inducción, contraejemplo mínimo, dividir es saltar, algoritmo de la división, primos, infinitos primos |
-| **II** | mcd · Diofánticas · mcm | mcd, fabricar el mcd (Bézout), divisores del mcd, Euclides, Euclides al revés, diofánticas, mcm |
-| **III** | Primos · Teorema Fundamental | lema de Euclides, Teorema Fundamental, forma canónica y 6q ± 1, Wilson, Fermat con collares, desiertos sin primos |
-| **IV** | Congruencia | enrollar la recta, clases, operar en el reloj, cancelar, polinomios, Pequeño Teorema de Fermat |
-| **V** | Residuos · Teorema Chino · Euler (conferencias 5 y 6) | sistemas completos, ax ≡ b, Teorema Chino del Resto, inverso, Wilson con inversos, φ, Euler, φ multiplicativa |
+| | |
+|---|---|
+| **81 paradas** en 10 libros | una idea por parada, con su animación, su demostración y sus retos |
+| **84 ejercicios** de 8 clases prácticas | pistas graduadas y solución paso a paso; en Combinatoria, animada paso a paso |
+| **Rigor verificable** | cada cuenta de los ejemplos y soluciones está comprobada por código |
+| **Sin instalación** | un ejecutable para Windows o Linux; no necesita internet |
 
-Cada escena usa un objeto familiar: la **recta con saltos** (divisibilidad, división, mcm), **varillas y
-cuadrados** (mcd y Euclides), la **rana** de dos saltos (Bézout), **árboles de factores**, **relojes** (todas las
-congruencias) y **rejillas** (Teorema Chino, φ). Los colores tienen significado fijo: violeta para los números,
-cian para el módulo o la estructura, oro para el resultado, rosa para el resto o lo que se tacha y rojo para el
-contraejemplo.
-
-Dos escenas están pensadas para que el resultado se vea inevitable:
-- **Pequeño Teorema de Fermat** (IV): multiplicar por $a$ en un reloj primo solo **baraja** las horas, sin
-  choques. Los dos montones tienen el mismo producto, y de ahí sale $a^{p-1} \equiv 1$. Con $p$ compuesto aparecen
-  los choques en rojo.
-- **Teorema Chino del Resto** (V): contar a la vez en dos relojes recorre en diagonal una rejilla $m \times n$ y,
-  si $(m, n) = 1$, pisa **cada casilla una sola vez**. Con 4 × 6 quedan casillas vacías.
-
-Las páginas antiguas (`libro.html`, `elemento.html`, `ejercicio.html`) siguen funcionando: redirigen a la parada
-que contiene cada elemento (`motor/redirigir.js`).
-
-## Combinatoria
-
-- **Libro VII · Contar, permutar, elegir** (Conferencia 7, 9 paradas) y **Clase práctica 7**.
-- **Libro VIII · Palabras, binomio, repartos** (Conferencia 8, 10 paradas) y **Clase práctica 8**. Las
-  propiedades de los coeficientes se demuestran como en la conferencia, por doble conteo.
-- **Libro IX · Inclusión-exclusión, palomar** (Conferencia 9, 8 paradas) y **Clase práctica 9**.
-
-## Computabilidad
-
-- **Libro X · Máquinas de Turing** (10 paradas). Cada máquina se ve en tres vistas sincronizadas: la cinta, el
-  grafo de estados y la tabla. Las máquinas de la conferencia se ejecutan tal cual, con sus correcciones marcadas.
-- **Libro XI · Universal, decidible, reducible** (10 paradas): codificación, máquina universal, decidibilidad,
-  parada, diagonalización, reducciones y Rice.
-
-> **Aviso importante.** No es material oficial de la asignatura ni sustituye a las conferencias, las clases
-> prácticas ni la orientación del profesorado. Es un complemento para estudiar.
->
-> Ante cualquier discrepancia, manda el material del curso y lo que indiquen los profesores. Si encuentras
-> un error, repórtalo (ver [Reportar errores](#reportar-errores)).
+> [!NOTE]
+> Es material de apoyo, no material oficial de la asignatura. Ante cualquier discrepancia, mandan las
+> conferencias, las clases prácticas y lo que indique el profesorado.
 
 ---
 
-## Índice
+## Contenido
 
-- [Uso](#uso)
+- [Empezar en un minuto](#empezar-en-un-minuto)
+- [Qué hay dentro](#qué-hay-dentro)
+- [Cómo se aprende una idea](#cómo-se-aprende-una-idea)
+- [Un lenguaje visual con significado](#un-lenguaje-visual-con-significado)
+- [Clases prácticas con solución animada](#clases-prácticas-con-solución-animada)
+- [Fidelidad y rigor](#fidelidad-y-rigor)
 - [Cómo estudiar con la biblioteca](#cómo-estudiar-con-la-biblioteca)
-- [Fidelidad al material del curso](#fidelidad-al-material-del-curso)
-- [Estructura del proyecto](#estructura-del-proyecto)
-- [Desarrollo](#desarrollo)
+- [Para desarrolladores](#para-desarrolladores)
 - [Créditos y licencias](#créditos-y-licencias)
 - [Reportar errores](#reportar-errores)
 
 ---
 
-## Uso
+## Empezar en un minuto
 
-### Requisitos
+### Con el ejecutable (recomendado)
 
-- **Python 3** (cualquier versión actual), solo para servir los archivos en local.
-- Un **navegador moderno**: Firefox, Chrome, Chromium o Edge.
-- **No necesita internet.** KaTeX y las fuentes vienen incluidos en `vendor/`.
+En la carpeta [`Ejecutables/`](Ejecutables) está la versión 3.2.0, con toda la web dentro:
 
-### Abrir la biblioteca
+| Sistema | Archivo |
+|---|---|
+| Windows 10 u 11 (64 bits) | `curso_DiscretaI_y_computabilidad_v3.2.0.exe` |
+| Linux x86-64, cualquier distribución | `curso_DiscretaI_y_computabilidad_v3.2.0_linux` |
 
-Desde la carpeta del proyecto:
+Un doble clic abre el navegador con la biblioteca. El programa sirve las páginas solo a tu propio equipo
+(puerto 8840 o siguientes) y se cierra solo unos minutos después de cerrar la última pestaña. El progreso
+de los retos se guarda en el navegador.
+
+- **Windows:** la primera vez aparece «Windows protegió su PC», porque el programa no está firmado. Pulsa
+  «Más información» y luego «Ejecutar de todas formas».
+- **Linux:** si el doble clic no hace nada, dale permiso de ejecución con
+  `chmod +x curso_DiscretaI_y_computabilidad_v3.2.0_linux`.
+
+### Desde el código
+
+Con **Python 3** y un navegador moderno (Firefox, Chrome, Chromium o Edge):
 
 ```sh
-# Linux / macOS
-./abrir-biblioteca
-
-# Windows (o si el archivo no es ejecutable)
-python abrir-biblioteca
+./abrir-biblioteca          # Linux / macOS
+python abrir-biblioteca     # Windows
 ```
 
-El script levanta un servidor local en `http://localhost:8780/` (o el siguiente puerto libre) y abre el
-navegador. Si el navegador no se abre solo, copia en él la dirección que aparece en la terminal. Para cerrar,
-pulsa `Ctrl+C`.
+Levanta un servidor local en `http://localhost:8780/` y abre el navegador. Los `.html` no funcionan abiertos
+directamente con `file://`: los módulos de JavaScript necesitan el servidor.
 
-Las páginas no funcionan abriendo los `.html` directamente (`file://`): los módulos de JavaScript necesitan
-el servidor local.
+---
+
+## Qué hay dentro
+
+### Teoría de Números · Conferencias 1 a 6
+
+| Libro | Tema | Paradas |
+|:-:|---|---|
+| **I** | Principios · Divisibilidad | buen orden, inducción, contraejemplo mínimo, dividir es saltar, algoritmo de la división, primos, infinitos primos |
+| **II** | mcd · Diofánticas · mcm | mcd, identidad de Bézout, divisores del mcd, Euclides, Euclides al revés, diofánticas, mcm |
+| **III** | Primos · Teorema Fundamental | lema de Euclides, Teorema Fundamental, forma canónica y $6q \pm 1$, Wilson, Fermat con collares, desiertos sin primos |
+| **IV** | Congruencia | enrollar la recta, clases de restos, operar en el reloj, cancelar, polinomios, Pequeño Teorema de Fermat |
+| **V** | Residuos · Teorema Chino · Euler | sistemas residuales, $ax \equiv b$, Teorema Chino del Resto, inverso, Wilson con inversos, $\varphi$, Euler, $\varphi$ multiplicativa |
+
+Con las **clases prácticas 1 a 5**: 54 ejercicios y apartados.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/capturas/chino.webp" alt="Teorema Chino del Resto: dos relojes y una rejilla"></td>
+<td width="50%"><img src="docs/capturas/fermat.webp" alt="Pequeño Teorema de Fermat: la baraja de las horas"></td>
+</tr>
+<tr>
+<td><b>Teorema Chino del Resto.</b> Contar a la vez en un reloj de 3 y otro de 5 recorre la rejilla en diagonal y pisa cada casilla exactamente una vez. Con módulos no coprimos, como 4 y 6, quedan casillas vacías.</td>
+<td><b>Pequeño Teorema de Fermat.</b> Multiplicar por $a$ en un reloj primo solo <i>baraja</i> las horas. Los dos montones tienen el mismo producto, y de ahí sale $a^{p-1} \equiv 1 \pmod p$.</td>
+</tr>
+</table>
+
+### Combinatoria · Conferencias 7 a 9
+
+| Libro | Tema | Paradas |
+|:-:|---|:-:|
+| **VII** | Contar · Permutar · Elegir | 9 |
+| **VIII** | Palabras · Binomio · Repartos | 10 |
+| **IX** | Inclusión-exclusión · Palomar | 8 |
+
+Las propiedades de los coeficientes binomiales se demuestran como en la conferencia: **por doble conteo**,
+contando el mismo conjunto de dos maneras. Con las **clases prácticas 7 a 9** (25 ejercicios) y los cinco
+ejemplos que la Conferencia 7 deja propuestos.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/capturas/combinacion.webp" alt="Combinación: 720 comités con cargos se funden en 120"></td>
+<td width="50%"><img src="docs/capturas/pascal.webp" alt="Fórmula de Pascal: subconjuntos con y sin un elemento"></td>
+</tr>
+<tr>
+<td><b>Combinación.</b> Los 720 comités con cargos se agrupan de 6 en 6 (los órdenes de los mismos tres) y cada grupo se funde en uno: $\binom{10}{3} = \frac{720}{3!} = 120$.</td>
+<td><b>Fórmula de Pascal.</b> Cada subconjunto contiene o no un elemento fijo. Los dos grupos se cuentan por separado: $\binom{n}{k} = \binom{n-1}{k} + \binom{n-1}{k-1}$.</td>
+</tr>
+</table>
+
+### Computabilidad · Matemática Discreta II, Conferencias 9 y 10
+
+| Libro | Tema | Paradas |
+|:-:|---|:-:|
+| **X** | Máquinas de Turing: anatomía, configuraciones, criterios de aceptación, cálculo, variantes | 10 |
+| **XI** | Church-Turing, máquina universal, decidibilidad, parada, diagonalización, reducciones, Rice | 10 |
+
+Cada máquina se ve en tres vistas sincronizadas: la **cinta**, el **grafo de estados** y la **tabla de
+transiciones**. Las máquinas de la conferencia se ejecutan tal como aparecen en ella.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/capturas/turing.webp" alt="Máquina de Turing para 0^n 1^n en tres vistas"></td>
+<td width="50%"><img src="docs/capturas/diagonal.webp" alt="Diagonalización: la fila de D difiere de cada máquina"></td>
+</tr>
+<tr>
+<td><b>Tachar parejas.</b> La máquina para $0^n1^n$ en marcha: la regla activa se ilumina a la vez en el grafo y en la tabla.</td>
+<td><b>Diagonalización.</b> La fila de $D$ es la diagonal volteada, así que difiere de cada máquina $M_i$ en la columna $i$. Es la prueba de que el problema de la parada no es decidible.</td>
+</tr>
+</table>
+
+---
+
+## Cómo se aprende una idea
+
+Cada libro reúne las ideas de una conferencia en **paradas**. Cada parada se recorre en seis etapas:
+
+| Etapa | Para qué sirve |
+|---|---|
+| **La pregunta** | Un problema concreto que la idea resuelve. Antes de la teoría, la necesidad. |
+| **Míralo** | La animación, paso a paso y con un texto en cada paso. Se avanza, se retrocede y se repite. |
+| **Tócalo** | Deslizadores y clics sobre la escena para probar otros casos y buscar dónde falla. |
+| **Entiéndelo** | Idea → ejemplo con números → símbolos pieza a pieza → enunciado literal de la conferencia → demostración. |
+| **Demuéstralo** | Retos corregidos: calcular, elegir, manipular la escena y demostrar. |
+| **Lo siguiente** | El puente hacia la próxima parada. |
+
+Las demostraciones citan la conferencia paso a paso. Junto a cada paso aparece el **porqué**: el resultado
+que se usa en esa implicación. Al final de cada parada, una sección recoge las **técnicas reutilizables**
+para tus propias demostraciones.
+
+---
+
+## Un lenguaje visual con significado
+
+Las escenas usan siempre los mismos objetos para las mismas ideas, de modo que lo aprendido en un libro
+sirve para leer el siguiente:
+
+| Objeto | Representa |
+|---|---|
+| Recta con saltos | divisibilidad, algoritmo de la división, mcm |
+| Varillas y cuadrados | mcd y algoritmo de Euclides |
+| La rana de dos saltos | combinaciones lineales e identidad de Bézout |
+| Árboles de factores | Teorema Fundamental de la Aritmética |
+| Relojes | toda la aritmética modular |
+| Rejillas | Teorema Chino del Resto y función $\varphi$ |
+| Filas, fichas y fusiones | permutaciones, variaciones, combinaciones y doble conteo |
+| Cinta, grafo y tabla | máquinas de Turing |
+
+Los colores también son fijos: **violeta** para los objetos, **cian** para las posiciones o la estructura,
+**oro** para lo que se cuenta o el resultado, **rosa** para lo que se tacha o se resta y **rojo** para lo
+prohibido o el contraejemplo.
+
+---
+
+## Clases prácticas con solución animada
+
+Cada ejercicio se intenta primero sin ayuda. Las **pistas** llegan de una en una: la primera solo señala qué
+parada de la conferencia hace falta, y las siguientes ayudan a arrancar. Muchos ejercicios permiten
+**comprobar un caso concreto** antes de ver la solución.
+
+En las clases prácticas de **Combinatoria**, la solución es una animación sincronizada con el razonamiento:
+los pasos a la izquierda y la escena a la derecha. Al tocar un paso, la animación muestra exactamente ese
+paso.
+
+<div align="center">
+<img src="docs/capturas/practica.webp" alt="Solución animada: el triángulo de los repartos de caramelos" width="860">
+<br>
+<sub>Clase práctica 8, ejercicio 1: los repartos de $2n + 1$ caramelos forman un triángulo; los malos son
+las tres esquinas, y lo que queda en medio son los $\frac{n(n+1)}{2}$ buenos.</sub>
+</div>
+
+Las identidades que piden demostración se prueban con **razonamiento combinatorio**:
+
+- la suma alternada $\sum (-1)^k \binom{n}{k}$ empareja los subconjuntos pares con los impares;
+- $\sum \binom{n}{k}^2 = \binom{2n}{n}$ elige $n$ personas entre $n$ chicas y $n$ chicos;
+- $\sum k \binom{n}{k} = n\,2^{n-1}$ cuenta comités con líder de dos formas.
+
+---
+
+## Fidelidad y rigor
+
+- **Enunciados y demostraciones de las conferencias**, transcritos literalmente, con su notación.
+- **Todo lo que no está en el material original va marcado** en la propia página:
+  - *corregido*: una errata del material, con el texto original en la aclaración;
+  - *añadido*: un paso intermedio que justifica una implicación, o una demostración que la conferencia
+    deja sin hacer.
+- **Erratas y observaciones del material**, explicadas donde aparecen. Por ejemplo:
+  - en la CP 2·5(c), la identidad tal como está escrita es falsa, y se demuestra la versión correcta con el mcm;
+  - en Computabilidad, la tabla para $0^n1^n$ también acepta $0101$: reconoce los paréntesis balanceados,
+    y se añade la comprobación que falta.
+- **Cuentas comprobadas por código**: las respuestas de los ejemplos, retos y clases prácticas se verifican
+  por fuerza bruta en las pruebas, y las máquinas de Turing se ejecutan con todas las cadenas de hasta 8 o
+  10 símbolos.
+- **Las demostraciones añadidas usan las herramientas de la propia conferencia** (buen orden, algoritmo
+  de la división, doble conteo…), no maquinaria nueva.
+
+Las animaciones, las explicaciones, los retos, las pistas y las soluciones de las clases prácticas son
+elaboración propia de esta biblioteca, no del profesorado.
 
 ---
 
 ## Cómo estudiar con la biblioteca
 
-Una recomendación, basada en cómo está construida:
-
-1. **Primero la conferencia**, en clase o en el material del curso. Después, la parada para *ver* la idea:
-   Míralo paso a paso y, en Tócalo, cambia los números para comprobar que la entiendes en otros casos.
-2. Al terminar Entiéndelo, **lee «Lo que te llevas»**: ahí está lo que se puede reutilizar en otros
-   ejercicios. Después, supera los retos de Demuéstralo.
-3. En la clase práctica, **intenta el ejercicio con papel y lápiz antes de pedir ninguna pista**.
-4. Pide **una pista cada vez**. La primera solo te dice qué parte de la conferencia aplicar, y a menudo con
-   eso basta. Vuelve a intentarlo antes de pedir la siguiente.
-5. Abre la solución cuando la hayas terminado o cuando de verdad estés bloqueado. Antes de pulsar
-   «siguiente paso», intenta adivinar cuál será.
-6. Contrasta siempre tus soluciones con las de la clase práctica y consulta las dudas con los profesores.
+1. **Primero la conferencia**, en clase o en el material del curso. Después, la parada para *ver* la idea.
+2. En **Tócalo**, cambia los números hasta poder predecir lo que va a pasar antes de que pase.
+3. Antes de cada paso de una demostración, intenta adivinar cuál será el siguiente.
+4. En la clase práctica, **intenta el ejercicio con papel y lápiz** antes de pedir ninguna pista.
+5. Pide **una pista cada vez** y vuelve a intentarlo después de cada una.
+6. Abre la solución al terminar, o cuando de verdad estés bloqueado, y quédate con «Lo que te llevas».
 
 ---
 
-## Fidelidad al material del curso
+## Para desarrolladores
 
-- Los **enunciados** y las **demostraciones de las conferencias** se transcriben literalmente del material
-  del curso, con su notación. En las clases prácticas, el enunciado se transcribe literal pero con notación
-  matemática correcta (por ejemplo, $\cdot$ en lugar de `*`).
-- Todo lo que **no** está en el material original va marcado. Los rótulos de las páginas lo indican:
-  - **«corregido»**: una errata corregida (con el texto original explicado en la aclaración, cuando procede);
-  - **«añadido · no está en la conferencia»**: pasos intermedios que justifican una implicación, o
-    demostraciones que la conferencia deja sin hacer (por ejemplo, Fermat con collares o Wilson con parejas);
-  - las animaciones, las explicaciones, los retos, las pistas, las soluciones de las clases prácticas y las
-    secciones de ideas son elaboración propia de esta herramienta, **no del profesorado**.
-- Las demostraciones añadidas usan las herramientas de la propia conferencia (Principio del Buen Orden,
-  algoritmo de la división, combinaciones lineales…), no maquinaria nueva. Si una solución usa un resultado
-  de otra conferencia, lo dice y lo enlaza.
-- **Todas las cuentas numéricas** de los ejemplos y de las soluciones están **verificadas por código**, por
-  fuerza bruta cuando es posible (ver `tests/practica-cuentas.test.mjs`).
-
-Algunas observaciones sobre enunciados de las clases prácticas, explicadas en la página de cada ejercicio:
-
-| Ejercicio | Observación |
-|---|---|
-| CP 2 · 5(c) | Tal como está escrita, $(a,b,c) = \frac{abc}{(ab,bc,ca)}$ es falsa: con $a=2$, $b=3$, $c=1$ queda $1 \ne 6$. Se demuestra la versión correcta, $[a,b,c] = \frac{abc}{(ab,bc,ca)}$. |
-| CP 4 · 4 | El número de ternas depende de si $0 \in \mathbb{N}$: hay 5 con $a, b \ge 0$ y 4 con $a, b \ge 1$. Se dan ambas. |
-| CP 4 · 9 | Hace falta $a > 1$: con $a = 1$ los dos números son $0$ y su mcd no está definido. |
-| CP 4 · 5 | Se aclara la redacción del enunciado. |
-| CP 1 · 3 | «Diferencia modular» se interpreta como diferencia en valor absoluto. |
-
----
-
-## Estructura del proyecto
+### Estructura
 
 ```
-index.html                portada (tres estanterías)
-libro.html, elemento.html, ejercicio.html   páginas antiguas: solo redirigen al motor nuevo
-abrir-biblioteca          servidor local + abre el navegador (Python 3, sin dependencias)
-css/biblioteca.css        estilos de la portada
-motor/portada.js          la portada; motor/redirigir.js, los enlaces antiguos
-combinatoria/             el motor de todos los libros:
-  libro.html, concepto.html, practica.html     índice de libro, parada (seis etapas), clase práctica
-  motor/                  escena en Canvas 2D + KaTeX, etapas, retos, progreso; reloj.js y recta.js para TN
-  nucleo/                 aritmética (mcd, Bézout, Teorema Chino, φ…) y simulador de Turing
-  contenido/catalogo.js   todos los libros, con su estantería (fila) y sus paradas
-  contenido/<n>/          una parada por archivo, más practica.js
-  contenido/tn/           textos de las conferencias 1 a 6 (enunciados, demostraciones, claves, prácticas),
-                          agrupados en paradas por grupos.js y adaptados por adaptar.js
-vendor/                   KaTeX 0.18.9 y fuentes, para funcionar sin conexión
-fuentes/                  PDF originales de las conferencias y de las clases prácticas
-tests/                    pruebas unitarias (node:test) y de navegador (Chromium)
-herramientas/             render de páginas a PNG
-LICENSE                   licencia MIT del código
+index.html                 portada: las tres estanterías
+abrir-biblioteca           servidor local para desarrollo (Python 3, sin dependencias)
+combinatoria/              el motor de todos los libros
+  concepto.html            una parada (seis etapas)
+  libro.html               índice de un libro
+  practica.html            clase práctica
+  motor/                   escena en Canvas 2D + KaTeX, etapas, retos, prácticas, progreso
+  nucleo/                  aritmética (mcd, Bézout, Teorema Chino, φ) y simulador de Turing
+  contenido/catalogo.js    los libros, sus estanterías y sus paradas
+  contenido/<n>/           una parada por archivo; practica.js y, en 7–9, animaciones.js
+  contenido/tn/            textos de las conferencias 1 a 6 y sus clases prácticas
+motor/                     portada y redirección de los enlaces antiguos
+vendor/                    KaTeX y fuentes, para funcionar sin conexión
+fuentes/                   PDF de las conferencias y clases prácticas de Teoría de Números
+empaquetar/                lanzador en Go y script de los ejecutables
+herramientas/              renderizado de páginas y animaciones a PNG
+tests/                     pruebas unitarias (node:test) y de navegador (Chromium)
+Ejecutables/               versiones compiladas para Windows y Linux
+docs/capturas/             imágenes de este documento
 ```
 
-Una escena es una función pura de (paso, progreso, entradas) → lista de primitivas. Por eso avanzar,
-retroceder o cambiar los números da siempre el mismo dibujo.
-
----
-
-## Desarrollo
+Una escena es una **función pura**: recibe el paso, el progreso dentro del paso y las entradas, y devuelve
+una lista de primitivas (orbes, líneas, cajas, textos, fórmulas). Por eso avanzar, retroceder o cambiar un
+número produce siempre el mismo dibujo, y las pruebas pueden recorrer cada escena entera sin navegador.
 
 ### Pruebas
 
-Las pruebas unitarias solo necesitan **Node.js** (18 o posterior):
-
 ```sh
-node --test tests/*.test.mjs
+node --test tests/*.test.mjs      # 122 pruebas, solo necesita Node.js 18 o posterior
+sh tests/navegador.sh             # portada, enlaces, paradas y prácticas en Chromium
 ```
 
 Comprueban, entre otras cosas:
-- la aritmética del núcleo (mcd, Bézout, Teorema Chino, baraja de Fermat…);
-- en cada parada, con entradas por defecto y aleatorias, que todos los pasos dibujan y que el texto cabe;
-- las respuestas numéricas de las clases prácticas, por fuerza bruta (`tests/practica-cuentas.test.mjs`);
-- que los enlaces antiguos llevan a la parada correcta.
+- la aritmética del núcleo;
+- las respuestas de todas las clases prácticas, por fuerza bruta;
+- que cada máquina de Turing reconoce lo que dice, o falla como se afirma;
+- que cada escena dibuja todos sus pasos con todas sus entradas, sin textos fuera del lienzo;
+- que cada solución animada tiene un paso de animación por cada paso de la solución.
 
-Las pruebas de navegador abren la portada, los enlaces antiguos, cada parada de Teoría de Números en sus cuatro
-pestañas y cada ejercicio de sus clases prácticas, en Chromium sin ventana.
-Necesitan `playwright-core` y un Chromium:
-
-```sh
-npm install --prefix .superpowers/dev playwright-core
-npx --prefix .superpowers/dev playwright install chromium     # o usa un Chromium ya instalado
-CHROMIUM=/ruta/a/chrome tests/navegador.sh                     # filtro opcional: tests/navegador.sh "clase práctica"
-```
-
-`tests/navegador.sh` usa por defecto `NODE_PATH=.superpowers/dev/node_modules`. Puedes cambiarlo exportando
-`NODE_PATH` y `CHROMIUM`.
-
-### Herramientas de revisión
+### Ejecutables
 
 ```sh
-herramientas/ver.sh 'combinatoria/concepto.html?c=4-4-fermat' salida.png   # página completa a PNG
+empaquetar/construir.sh 3.2.0     # necesita Go 1.22+, rsvg-convert y Python 3
 ```
 
-### Añadir o corregir contenido
+Genera el `.exe` de Windows y el binario de Linux, con la web dentro. Sirven solo en `127.0.0.1` y usan los
+puertos 8840–8889.
 
-- Los textos de las conferencias de Teoría de Números están en `combinatoria/contenido/tn/<n>/`; la parada que
-  los usa se elige en `tn/grupos.js`.
-- Una parada nueva es un archivo en `combinatoria/contenido/<n>/` registrado en `contenido/catalogo.js`.
-- Transcribe los enunciados **mirando el PDF renderizado**, marca lo corregido o añadido, justifica cada
-  implicación y verifica cada número con un test.
+### Añadir contenido
+
+- **Una parada nueva:** un archivo en `combinatoria/contenido/<n>/`, registrado en `contenido/catalogo.js`.
+- **Una solución animada:** una entrada en `contenido/<n>/animaciones.js`, con tantos pasos como la
+  solución, y `animacion: A['id']` en el ejercicio.
+- **Transcripciones:** se hacen mirando el PDF renderizado. Lo corregido o añadido se marca, cada
+  implicación se justifica y cada número se verifica con una prueba.
 
 ---
 
 ## Créditos y licencias
 
-- **Contenido matemático original**: las conferencias y clases prácticas de Matemática Discreta I de la
-  Universidad de La Habana pertenecen a sus autores, el profesorado de la asignatura. Esta herramienta las
-  reproduce con fines exclusivamente de estudio.
-- **Bibliotecas y fuentes incluidas**:
-  - [KaTeX](https://katex.org/) 0.18.9, licencia MIT;
-  - [Noto Serif](https://fonts.google.com/noto/specimen/Noto+Serif) y
-    [JetBrains Mono](https://www.jetbrains.com/lp/mono/), SIL Open Font License 1.1 (textos en `vendor/fuentes/`).
-- **Código de esta herramienta** (motor, escenas, estilos, textos propios y pruebas): licencia
-  [MIT](LICENSE). Puedes usarlo, copiarlo, modificarlo y redistribuirlo libremente, conservando el aviso de
-  copyright. La licencia MIT cubre solo el código y los textos propios de la herramienta, no el material
-  original de la asignatura (primer punto) ni las bibliotecas y fuentes de terceros (segundo punto), que
-  mantienen sus propias licencias.
+- **Material de la asignatura.** Las conferencias y clases prácticas de Matemática Discreta de la
+  Universidad de La Habana pertenecen a sus autores, el profesorado de la asignatura. Aquí se reproducen con
+  fines de estudio.
+- **Bibliotecas y fuentes incluidas:**
+  - [KaTeX](https://katex.org/), licencia MIT;
+  - [Noto Serif](https://fonts.google.com/noto/specimen/Noto+Serif) y [JetBrains Mono](https://www.jetbrains.com/lp/mono/),
+    SIL Open Font License 1.1 (textos en `vendor/fuentes/`).
+- **Código y textos propios de la biblioteca:** licencia [MIT](LICENSE). No cubre el material de la
+  asignatura ni las bibliotecas de terceros, que mantienen sus licencias.
 
 ---
 
 ## Reportar errores
 
-Un error matemático en una herramienta de estudio puede costar horas de confusión a quien la usa. Si
-encuentras uno (una errata, un paso mal justificado, una cuenta incorrecta, una pista engañosa o una
-animación que no se corresponde con el texto), por favor repórtalo indicando:
+Un error en una herramienta de estudio puede costar horas de confusión. Si encuentras una errata, un paso
+mal justificado, una cuenta incorrecta o una animación que no corresponde al texto, abre un *issue* con:
 
-- el libro y la parada o el ejercicio (la dirección de la página basta);
+- el libro y la parada o el ejercicio (basta la dirección de la página);
 - el paso concreto, si es una demostración;
 - qué esperabas y qué aparece.
-
-Cada corrección debería venir con su prueba: un test que falle con el error y pase con la corrección.
