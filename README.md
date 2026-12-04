@@ -24,7 +24,7 @@ y ejercicios corregidos.
 | **81 paradas** en 10 libros | una idea por parada, con su animación, su demostración y sus retos |
 | **84 ejercicios** de 8 clases prácticas | pistas graduadas y solución paso a paso; en Combinatoria, animada paso a paso |
 | **Rigor verificable** | cada cuenta de los ejemplos y soluciones está comprobada por código |
-| **Sin instalación** | un ejecutable para Windows o Linux; no necesita internet |
+| **Sin instalación** | un ejecutable para Windows, Linux o macOS; no necesita internet |
 
 > [!NOTE]
 > Es material de apoyo, no material oficial de la asignatura. Ante cualquier discrepancia, mandan las
@@ -57,8 +57,9 @@ En la carpeta [`Ejecutables/`](Ejecutables) está la versión 3.2.0, con toda la
 |---|---|
 | Windows 10 u 11 (64 bits) | `curso_DiscretaI_y_computabilidad_v3.2.0.exe` |
 | Linux x86-64, cualquier distribución | `curso_DiscretaI_y_computabilidad_v3.2.0_linux` |
+| macOS 11 o posterior (Intel y Apple Silicon) | `curso_DiscretaI_y_computabilidad_v3.2.0_mac.dmg` |
 
-Un doble clic abre el navegador con la biblioteca. El programa sirve las páginas solo a tu propio equipo
+Un doble clic abre el navegador con la biblioteca, en los tres sistemas. El programa sirve las páginas solo a tu propio equipo
 (puerto 8840 o siguientes) y se cierra solo unos minutos después de cerrar la última pestaña. El progreso
 de los retos se guarda en el navegador.
 
@@ -66,6 +67,9 @@ de los retos se guarda en el navegador.
   «Más información» y luego «Ejecutar de todas formas».
 - **Linux:** si el doble clic no hace nada, dale permiso de ejecución con
   `chmod +x curso_DiscretaI_y_computabilidad_v3.2.0_linux`.
+- **macOS:** abre el `.dmg` y haz doble clic en la app (o arrástrala a Aplicaciones). La primera vez macOS
+  avisa de que no puede comprobar el desarrollador: pulsa «Aceptar», ve a *Ajustes del Sistema → Privacidad
+  y seguridad* y elige «Abrir igualmente». En macOS 14 o anterior basta con clic derecho → Abrir.
 
 ### Desde el código
 
@@ -273,7 +277,7 @@ fuentes/                   PDF de las conferencias y clases prácticas de Teorí
 empaquetar/                lanzador en Go y script de los ejecutables
 herramientas/              renderizado de páginas y animaciones a PNG
 tests/                     pruebas unitarias (node:test) y de navegador (Chromium)
-Ejecutables/               versiones compiladas para Windows y Linux
+Ejecutables/               versiones compiladas para Windows, Linux y macOS
 docs/capturas/             imágenes de este documento
 ```
 
@@ -298,10 +302,10 @@ Comprueban, entre otras cosas:
 ### Ejecutables
 
 ```sh
-empaquetar/construir.sh 3.2.0     # necesita Go 1.22+, rsvg-convert y Python 3
+PYTHON_DMG=python-con-pycdlib empaquetar/construir.sh 3.2.0   # Go 1.22+, rsvg-convert, llvm-lipo, rcodesign
 ```
 
-Genera el `.exe` de Windows y el binario de Linux, con la web dentro. Sirven solo en `127.0.0.1` y usan los
+Genera el `.exe` de Windows, el binario de Linux y el `.dmg` de macOS (app universal, firmada ad-hoc), con la web dentro. Sirven solo en `127.0.0.1` y usan los
 puertos 8840–8889.
 
 ### Añadir contenido
