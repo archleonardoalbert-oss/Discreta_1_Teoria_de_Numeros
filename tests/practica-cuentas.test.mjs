@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const mcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
-const cp = async (n) => (await import(`../libros/${n}/practica.js`)).default;
+const cp = async (n) => (await import(`../combinatoria/contenido/tn/${n}/practica.js`)).default;
 const solucion = (x, parte) => JSON.stringify((parte ? x.partes.find((p) => p.id === parte) : x.partes[0]).solucion.pasos) + JSON.stringify(x.partes.map((p) => p.aprendes));
 const ej = (c, id) => c.ejercicios.find((x) => x.id === id);
 

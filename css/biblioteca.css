@@ -158,6 +158,8 @@ a.portada:hover { transform: translateY(-8px) rotate(-1deg); text-decoration: no
 .libro-cabecera h1 { margin: 4px 0 0; font-weight: 600; font-size: 32px; color: #ece7d8; }
 ol.indice-libro { list-style: none; margin: 0; padding: 0; counter-reset: el; }
 ol.indice-libro li { counter-increment: el; border-bottom: 1px solid var(--borde); }
+ol.indice-libro li.seccion-conferencia { counter-increment: none; border-bottom: 0; padding: 26px 8px 8px; font-size: 12px; color: var(--tenue); }
+ol.indice-libro li.seccion-conferencia:first-child { padding-top: 0; }
 ol.indice-libro a { display: grid; grid-template-columns: 3ch 118px 1fr; align-items: baseline; gap: 12px; padding: 12px 8px; color: var(--texto); }
 ol.indice-libro a::before { content: counter(el); font: 12px var(--mono); color: var(--tenue); }
 ol.indice-libro a:hover { background: #ffffff05; text-decoration: none; }
@@ -209,3 +211,22 @@ ol.pasos.ocultar-futuros li.futuro { display: none; }
 .practica-en { max-width: 80ch; margin: 30px 0 0; }
 .practica-en ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; color: var(--texto-2); font-size: 16px; }
 .practica-en a { font: 13px var(--mono); }
+
+/* ============ la fila de combinatoria: su propio cielo ============ */
+.fila-cabecera { margin-top: 64px; }
+.fila-cabecera h2 { font-weight: 600; font-size: 30px; margin: 6px 0 8px; color: #ece7d8; }
+.estante-ars { border-bottom-color: #0d1024; }
+.tomo-ars { --c: #f4d345; position: relative; width: 160px; height: 228px; padding: 14px; border-radius: 4px 10px 10px 4px; color: #e6e9f6; display: flex; flex-direction: column; gap: 8px;
+  background: radial-gradient(circle at 30% 20%, #1a2050 0%, #0a0c1e 55%, #05060c 100%); border-left: 9px solid var(--c);
+  box-shadow: 6px 10px 22px #000, inset 0 0 0 1px #ffffff0a, inset 0 0 40px #b48cff14; transition: transform .3s, box-shadow .3s; overflow: hidden; }
+.tomo-ars::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image: radial-gradient(1px 1px at 20% 30%, #fff8, transparent), radial-gradient(1px 1px at 70% 15%, #fff6, transparent), radial-gradient(1px 1px at 85% 55%, #fff7, transparent), radial-gradient(1px 1px at 40% 70%, #fff5, transparent), radial-gradient(1px 1px at 60% 85%, #fff6, transparent); }
+a.tomo-ars:hover { transform: translateY(-8px) rotate(-1deg); text-decoration: none; box-shadow: 8px 18px 26px #000, 0 0 30px color-mix(in srgb, var(--c) 25%, transparent); }
+.tomo-ars .numero { font-size: 11px; letter-spacing: .14em; color: var(--c); }
+.tomo-ars .titulo { font-weight: 600; font-size: 17px; line-height: 1.3; }
+.tomo-ars .pronto { font-size: 10.5px; color: var(--tenue); }
+.tomo-ars svg { position: absolute; left: 14px; right: 14px; bottom: 14px; width: calc(100% - 28px); }
+.tomo-ars.cerrada { opacity: .5; }
+.t-oro { --c: #f4d345; } .t-cian { --c: #5fd4e8; } .t-rosa { --c: #ff7eb6; }
+.i-violeta-r { fill: #b48cff; filter: drop-shadow(0 0 3px #b48cff); } .i-oro-r { fill: #f4d345; filter: drop-shadow(0 0 4px #f4d345); }
+.tomo-ars .i-violeta { stroke: #b48cff; } .tomo-ars .i-cian { stroke: #5fd4e8; } .tomo-ars .i-eje { stroke: #5a6290; }
