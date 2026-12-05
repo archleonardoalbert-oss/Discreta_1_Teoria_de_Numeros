@@ -8,7 +8,7 @@ Teoría de Números · Combinatoria · Máquinas de Turing y decidibilidad
 ![Versión](https://img.shields.io/badge/versión-4.0.0-f4d345?style=flat-square)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-5fd4e8?style=flat-square)
 ![Sin conexión](https://img.shields.io/badge/funciona-sin%20internet-b48cff?style=flat-square)
-![Pruebas](https://img.shields.io/badge/pruebas-147%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
+![Pruebas](https://img.shields.io/badge/pruebas-164%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
 
 <img src="docs/capturas/portada.webp" alt="Portada: cuatro estanterías, una por bloque de la asignatura y otra con los exámenes" width="860">
 
@@ -23,7 +23,7 @@ y ejercicios corregidos.
 |---|---|
 | **81 paradas** en 10 libros | una idea por parada, con su animación, su demostración y sus retos |
 | **84 ejercicios** de 8 clases prácticas | pistas graduadas y solución paso a paso; en Combinatoria, animada paso a paso |
-| **Exámenes reales** del curso 2025 | cada pregunta con visualización, pistas que guían y solución animada |
+| **5 exámenes reales** de 2024 y 2025 | cada pregunta con visualización, pistas que guían y solución animada |
 | **Rigor verificable** | cada cuenta de los ejemplos y soluciones está comprobada por código |
 | **Sin instalación** | un ejecutable para Windows, Linux o macOS; no necesita internet |
 
@@ -158,7 +158,7 @@ transiciones**. Las máquinas de la conferencia se ejecutan tal como aparecen en
 ### Exámenes
 
 La cuarta estantería reúne las pruebas reales de la asignatura, ordenadas por curso y por tipo: Ordinaria,
-Extraordinario y Mundial. Un filtro deja ver solo un tipo. Por ahora están las tres pruebas del curso 2025.
+Extraordinario y Mundial. Un filtro deja ver solo un tipo. Están las tres pruebas del curso 2025 y el Extraordinario y el Mundial de 2024; la Ordinaria de 2024 no está en el archivo de exámenes.
 
 Cada examen se abre tal como se entregó, sobre una hoja de papel, con tu avance anotado al margen. Al tocar
 una pregunta se abre una mesa de trabajo a pantalla completa: el enunciado y las ayudas a la izquierda, la
@@ -320,7 +320,7 @@ número produce siempre el mismo dibujo, y las pruebas pueden recorrer cada esce
 ### Pruebas
 
 ```sh
-node --test tests/*.test.mjs      # 147 pruebas, solo necesita Node.js 18 o posterior
+node --test tests/*.test.mjs      # 164 pruebas, solo necesita Node.js 18 o posterior
 sh tests/navegador.sh             # portada, enlaces, paradas y prácticas en Chromium
 ```
 
