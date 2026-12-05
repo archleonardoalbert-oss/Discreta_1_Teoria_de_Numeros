@@ -250,3 +250,82 @@ test('estadoPregunta: resuelta con nota 1, con pistas entre 0 y 1, nueva con 0',
   assert.equal(estadoPregunta(0), 'nueva');
   assert.equal(estadoPregunta(undefined), 'nueva');
 });
+
+// ---------------------------------------------------------------- Extraordinario 2024: las cuentas, por fuerza bruta
+import { domino3, especiales, tableroColores } from '../combinatoria/contenido/examenes/extra-2024.js';
+
+test('Extra 2024 · p1: 29 divide a 22!·6! + 1 (el enunciado dice «es primo»: errata)', () => {
+  let f = 1n; for (let i = 2n; i <= 22n; i++) f *= i;
+  const N = f * 720n + 1n;
+  assert.equal(N % 29n, 0n);
+  assert.ok(N > 29n);
+});
+
+test('Extra 2024 · p2: los cubos módulo 9 son 0, 1 u 8, y ninguna suma de 3 o menos da 4 = 2002^2002 (mod 9)', () => {
+  const cubos = new Set(); for (let x = 0; x < 9; x++) cubos.add(x ** 3 % 9);
+  assert.deepEqual([...cubos].sort((a, b) => a - b), [0, 1, 8]);
+  let r = 1n; for (let i = 0; i < 2002; i++) r = (r * 2002n) % 9n;
+  assert.equal(r, 4n);
+  const sumas = new Set([0]);
+  for (let t = 1; t <= 3; t++) for (const s of [...sumas]) for (const c of cubos) sumas.add((s + c) % 9);
+  assert.ok(!sumas.has(4));
+});
+
+test('Extra 2024 · p3: dominós en 3 × 2n por fuerza bruta, bloques indivisibles y recurrencia', () => {
+  const contar = (W, cortes = false) => {
+    // rellena por columnas; con cortes = true solo cuenta los que no se pueden partir por una vertical interior
+    const memo = new Map();
+    const g = (col, mask, roto) => {
+      if (col === W) return mask === 0 ? 1 : 0;
+      if (cortes && col > 0 && mask === 0) return 0;
+      const k = `${col},${mask}`; if (memo.has(k)) return memo.get(k);
+      let t = 0;
+      const llenar = (r, cur, nxt) => {
+        if (r === 3) { t += g(col + 1, nxt); return; }
+        if (cur >> r & 1) { llenar(r + 1, cur, nxt); return; }
+        llenar(r + 1, cur | 1 << r, nxt | 1 << r);
+        if (r + 1 < 3 && !(cur >> (r + 1) & 1)) llenar(r + 2, cur | 3 << r, nxt);
+      };
+      llenar(0, mask, 0);
+      memo.set(k, t); return t;
+    };
+    return g(0, 0);
+  };
+  for (let n = 0; n <= 6; n++) assert.equal(domino3(n), contar(2 * n), `n = ${n}`);
+  assert.deepEqual([1, 2, 3, 4].map((k) => contar(2 * k, true)), [3, 2, 2, 2]);
+  assert.deepEqual([0, 1, 2, 3, 4].map(domino3), [1, 3, 11, 41, 153]);
+});
+
+test('Extra 2024 · p4: 10 puntos en 9 cuadraditos de lado 1; la diagonal mide √2', () => {
+  assert.ok(10 > 9);
+  assert.equal(Math.hypot(1, 1), Math.SQRT2);
+});
+
+test('Extra 2024 · p5: permutaciones especiales por fuerza bruta = 2^(n−1)', () => {
+  const perms = (a) => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p])));
+  for (let n = 1; n <= 7; n++) {
+    const c = perms([...Array(n)].map((_, i) => i + 1)).filter((p) => p.every((v, i) => i === n - 1 || p.slice(i + 1).some((w) => Math.abs(v - w) === 1))).length;
+    assert.equal(c, especiales(n), `n = ${n}`);
+    assert.equal(c, 2 ** (n - 1));
+  }
+});
+
+test('Extra 2024 · p6: simulando todas las partidas, los tableros llenos son 1, 3, 7, 25, 81', () => {
+  const finales = (n) => {
+    const vistos = new Set(), res = new Set();
+    const rec = (fichas) => {
+      const k = [...fichas].sort().join('|'); if (vistos.has(k)) return; vistos.add(k);
+      const filas = new Set([...fichas].map((f) => f[0])), cols = new Set([...fichas].map((f) => f[2]));
+      if (fichas.size === n) { res.add(k); return; }
+      for (let i = 0; i < n; i++) if (!filas.has(String(i))) for (let j = 0; j < n; j++) if (!cols.has(String(j))) {
+        const nuevo = new Set(fichas); nuevo.add(`${i},${j}R`);
+        if (i !== j && !filas.has(String(j)) && !cols.has(String(i))) nuevo.add(`${j},${i}A`);
+        rec(nuevo);
+      }
+    };
+    rec(new Set());
+    return res.size;
+  };
+  for (let n = 1; n <= 5; n++) assert.equal(finales(n), tableroColores(n), `n = ${n}`);
+  assert.deepEqual([1, 2, 3, 4, 5].map(tableroColores), [1, 3, 7, 25, 81]);
+});
