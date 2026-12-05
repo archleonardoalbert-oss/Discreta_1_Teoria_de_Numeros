@@ -3,10 +3,10 @@
 import { LIBROS, buscarParada, tema } from '../contenido/catalogo.js';
 import { crearProgreso, notaReto } from './progreso.js';
 import { montarEscena } from './escena.js';
+import { montarSolucion } from './solucion.js';
 import { h, leerEntero, pintarTex, tituloEstelar, zonaPistas } from './concepto.js';
 
 const html = (tag, t, clase) => h(tag, { innerHTML: t ?? '', className: clase });
-const pasoSol = (p) => h('li', {}, html('div', p.texto, 'texto'), p.porque ? html('div', p.porque, 'porque') : null);
 
 function tarjeta(ej, i, { progreso, clave }) {
   const caja = h('article', { className: 'ejercicio', id: `ej-${ej.id}` });
@@ -42,39 +42,10 @@ function tarjeta(ej, i, { progreso, clave }) {
     det.addEventListener('toggle', () => { if (det.open && !montada) montada = montarEscena(zona, ej.escena, { textos, controles, teclado: false }); });
     caja.append(det);
   }
-  // La solución animada: cada paso del razonamiento tiene su paso en la escena (ej.animacion.pasos[i] ↔ ej.solucion[i]).
-  // Tocar un paso lleva la animación a él; avanzar la animación resalta el paso que se está viendo.
-  const anim = ej.animacion;
-  if (anim && anim.pasos.length !== ej.solucion.length) throw new Error(`${ej.id}: la animación tiene ${anim.pasos.length} pasos y la solución ${ej.solucion.length}`);
-  const lista = h('ol', { className: 'razonamiento' }, ej.solucion.map(pasoSol));
-  const cola = [ej.respuesta ? h('p', { className: 'respuesta-final', innerHTML: `Respuesta: ${ej.respuesta}` }) : '', ej.tecnica ? html('p', `<b>Lo que te llevas:</b> ${ej.tecnica}`, 'tecnica-ej') : ''];
-  let montarAnimacion = null;
-  let sol;
-  if (anim) {
-    const zona = h('div', { className: 'escena-lienzo' }), leyenda = h('div', { className: 'pasos-lista' }), controles = h('div', { className: 'escena-controles' });
-    const encaje = h('div', { className: 'encaje encaje-practica' }, zona);
-    encaje.style.setProperty('--ratio', String(anim.W / anim.H));
-    const pista = h('p', { className: 'pista-sincronia', textContent: 'Toca un paso de la solución para verlo; ◀ ▶ recorren la animación.' });
-    sol = h('div', { className: 'solucion-ej solucion-sincronizada', hidden: true },
-      h('div', { className: 'sol-texto' }, lista, ...cola),
-      h('div', { className: 'sol-animacion' }, encaje, leyenda, controles, pista));
-    const items = [...lista.children];
-    montarAnimacion = () => {
-      const marcar = (api) => {
-        const i = api.estado().paso;
-        items.forEach((li, j) => { li.classList.toggle('actual', j === i); li.classList.toggle('visto', j < i); });
-      };
-      const api = montarEscena(zona, anim, { textos: leyenda, controles, teclado: false, alCambiar: marcar });
-      items.forEach((li, j) => { li.tabIndex = 0; li.addEventListener('click', () => api.irA(j)); li.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); api.irA(j); } }); });
-      marcar(api);
-      return api;
-    };
-  } else {
-    sol = h('div', { className: 'solucion-ej', hidden: true }, lista, ...cola);
-  }
-  const ver = h('button', { type: 'button', className: 'boton-secundario', textContent: anim ? 'Ver la solución animada, paso a paso' : 'Ver la solución paso a paso' });
-  ver.addEventListener('click', () => { sol.hidden = false; ver.hidden = true; pintarTex(sol); if (montarAnimacion) { montarAnimacion(); montarAnimacion = null; } if (!ej.comprobar) { progreso.registrar(clave, ej.id, 0.5); fijar(); } });
-  caja.append(ver, sol);
+  const sol = montarSolucion({ solucion: ej.solucion, animacion: ej.animacion, respuesta: ej.respuesta, tecnica: ej.tecnica, id: ej.id });
+  const ver = h('button', { type: 'button', className: 'boton-secundario', textContent: ej.animacion ? 'Ver la solución animada, paso a paso' : 'Ver la solución paso a paso' });
+  ver.addEventListener('click', () => { ver.hidden = true; sol.mostrar(); if (!ej.comprobar) { progreso.registrar(clave, ej.id, 0.5); fijar(); } });
+  caja.append(ver, sol.el);
   return caja;
 }
 
