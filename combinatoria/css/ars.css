@@ -266,3 +266,46 @@ a.estacion:hover { transform: scale(1.7); text-decoration: none; }
 .titulo-examen { font-size: 20px; }
 .datos-examen { color: var(--texto-2); font-size: 15px; }
 .vacio-examenes { color: var(--texto-2); margin-top: 26px; }
+
+/* ============ exámenes: la hoja y el modo foco ============ */
+.pagina-examen { max-width: 900px; margin: 0 auto; padding: 24px 22px 70px; transition: filter .45s var(--salida), transform .45s var(--salida), opacity .45s; }
+body.enfocado .pagina-examen { filter: blur(6px) brightness(.55); transform: scale(.96); pointer-events: none; }
+.ruta-examen { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.indicacion-examen { color: var(--texto-2); font-size: 15px; margin: 14px 0 10px; }
+.hoja-examen { background: #f4efe4; color: #1d1b19; border-radius: 4px; padding: 48px 56px 56px; box-shadow: 0 30px 80px #000a, 0 0 0 1px #00000030; font-size: 18.5px; line-height: 1.55; }
+.hoja-examen a { color: #7a1f2b; }
+.cabecera-examen { text-align: center; margin-bottom: 30px; font-size: 21px; }
+.preguntas-hoja { padding-left: 26px; margin: 0; }
+.pregunta-hoja { position: relative; padding: 10px 14px; margin: 0 -14px 10px; border-radius: 8px; cursor: pointer; transition: background .2s; }
+.pregunta-hoja:hover, .pregunta-hoja:focus-visible { background: #e7dfcd; outline: none; }
+.pregunta-hoja::marker { font-weight: 600; }
+.marca-hoja { position: absolute; right: 10px; top: 8px; font-size: 13px; color: #7a1f2b; font-style: italic; }
+.hoja-examen .katex { color: #1d1b19; }
+.foco { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; }
+.foco[hidden] { display: none; }
+.foco-fondo { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, #0a0c1680, #000d); }
+.foco-panel { position: relative; width: min(1180px, 96vw); max-height: 94vh; display: grid; grid-template-rows: auto 1fr; background: var(--fondo); border: 1px solid var(--borde-2); border-radius: 18px; box-shadow: 0 40px 120px #000, 0 0 80px #f4d34514; animation: aparece .45s var(--salida) both; overflow: hidden; }
+.foco-cabecera { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--borde); }
+.foco-titulo { text-align: center; color: var(--texto-2); font-size: 16px; letter-spacing: .04em; }
+.foco-nav, .foco-cerrar { background: var(--panel); color: var(--texto); border: 1px solid var(--borde-2); border-radius: 10px; width: 40px; height: 36px; font-size: 18px; cursor: pointer; }
+.foco-nav:disabled { opacity: .3; cursor: default; }
+.foco-contenido { overflow-y: auto; padding: 26px 34px 40px; }
+.foco-enunciado { background: #f4efe4; color: #1d1b19; border-radius: 6px; padding: 26px 30px; font-size: 21px; line-height: 1.55; box-shadow: 0 18px 50px #0008; max-width: 860px; margin: 0 auto 22px; }
+.foco-enunciado .katex { color: #1d1b19; }
+.marca-fuera { max-width: 860px; margin: 0 auto 18px; color: var(--texto-2); border-left: 3px solid var(--rosa); padding: 6px 14px; background: var(--panel); border-radius: 0 10px 10px 0; }
+.marca-fuera b { color: var(--rosa); font-weight: 400; }
+.foco-seccion { max-width: 1100px; margin: 0 auto 22px; }
+.foco-seccion:not(:has(.solucion-sincronizada:not([hidden]))) { max-width: 860px; }
+.foco-rotulo { color: var(--oro); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 8px; }
+.boton-visualizar { background: transparent; color: var(--cian); border: 1px solid var(--cian); border-radius: 10px; padding: 8px 18px; font-size: 17px; cursor: pointer; }
+.foco-visual { margin-top: 12px; }
+.foco-visual .escena-controles { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.foco-visual .paso-texto.actual { font-size: 17px; }
+.foco-conceptos { color: var(--texto-2); font-size: 16px; margin: 6px 0 0; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
+@media (max-width: 860px) {
+  .hoja-examen { padding: 28px 22px 34px; font-size: 17px; }
+  .foco-panel { width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; }
+  .foco-contenido { padding: 18px 14px 30px; }
+  .foco-enunciado { padding: 18px; font-size: 18px; }
+}

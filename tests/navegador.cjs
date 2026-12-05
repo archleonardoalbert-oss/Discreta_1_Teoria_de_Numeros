@@ -123,6 +123,58 @@ t('exámenes: lista y filtro', async (b, pg) => {
   afirmar(!errores.length, errores.join(' | '));
 });
 
+const EX = `${BASE_ARS}examen.html?e=prueba`;
+t('examen: foco y navegación con el teclado', async (b, pg) => {
+  const errores = await abrir(pg, EX);
+  await pg.waitForSelector('.pregunta-hoja');
+  await pg.click('.pregunta-hoja:nth-child(1)');
+  await pg.waitForSelector('.foco:not([hidden])');
+  afirmar(pg.url().endsWith('#p1'), `url: ${pg.url()}`);
+  await pg.keyboard.press('ArrowLeft');
+  afirmar(pg.url().endsWith('#p1'), '← en la primera no debía moverse');
+  await pg.keyboard.press('ArrowRight');
+  afirmar(pg.url().endsWith('#p2'), `→ debía ir a #p2: ${pg.url()}`);
+  await pg.waitForFunction(() => document.querySelector('.foco-titulo').textContent === 'Pregunta 2 de 3');
+  await pg.keyboard.press('ArrowLeft');
+  afirmar(pg.url().endsWith('#p1'), '← debía volver a #p1');
+  await pg.keyboard.press('Escape');
+  await pg.waitForSelector('.foco', { state: 'hidden' });
+  afirmar(!pg.url().includes('#'), `Esc debía limpiar el #: ${pg.url()}`);
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('examen: «Visualizar» solo donde hay visualización, y la escena no se lleva las flechas', async (b, pg) => {
+  const errores = await abrir(pg, `${EX}#p1`);
+  await pg.waitForSelector('.foco:not([hidden]) .boton-visualizar');
+  await pg.click('.boton-visualizar');
+  await pg.waitForSelector('.foco-visual:not([hidden]) canvas');
+  await pg.keyboard.press('ArrowRight');
+  afirmar(pg.url().endsWith('#p2'), 'con la escena abierta, → debía pasar a la pregunta 2');
+  await pg.waitForFunction(() => document.querySelector('.foco-titulo').textContent === 'Pregunta 2 de 3');
+  afirmar(!(await pg.$('.foco:not([hidden]) .boton-visualizar')), 'la pregunta 2 no debía tener «Visualizar»');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('examen: abrir por dirección, pistas y solución', async (b, pg) => {
+  const errores = await abrir(pg, `${EX}#p3`);
+  await pg.waitForFunction(() => document.querySelector('.foco-titulo')?.textContent === 'Pregunta 3 de 3');
+  afirmar(await pg.$('.foco:not([hidden]) .marca-fuera'), 'faltaba la marca «fuera del curso»');
+  await pg.click('.foco:not([hidden]) .boton-pista');
+  afirmar(await pg.$$eval('.foco:not([hidden]) .pistas li', (x) => x.length) === 1, 'una pista');
+  await pg.click('.foco:not([hidden]) .boton-secundario');
+  afirmar(await pg.$('.foco:not([hidden]) .solucion-ej:not([hidden])'), 'la solución debía verse');
+  afirmar(!(await katexRotos(pg)).length, 'fórmulas rotas');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('examen inexistente: mensaje y enlace de vuelta', async (b, pg) => {
+  const errores = await abrir(pg, `${BASE_ARS}examen.html?e=nada`);
+  await pg.waitForSelector('.mensaje');
+  afirmar((await pg.textContent('.mensaje')).replace(/\s+/g, ' ').includes('no existe'), 'mensaje');
+  afirmar(await pg.$('.mensaje a[href="examenes.html"]'), 'enlace de vuelta');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
 // ---------------------------------------------------------------- ejecución
 
 (async () => {

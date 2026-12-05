@@ -26,3 +26,28 @@ test('agrupar: el filtro deja un solo tipo y quita los cursos vacíos', () => {
 test('agrupar: un filtro desconocido se trata como «todos»', () => {
   assert.deepEqual(agrupar(prueba, 'xyz'), agrupar(prueba, 'todos'));
 });
+
+// ---------------------------------------------------------------- validar un examen
+import { validarExamen } from '../combinatoria/motor/validar-examen.js';
+import prueba1 from './fixtures/examen-prueba.js';
+
+const copia = (ex) => ({ ...ex, preguntas: ex.preguntas.map((p) => ({ ...p })) });
+
+test('validarExamen: el examen de prueba es válido', () => {
+  assert.deepEqual(validarExamen(prueba1), []);
+});
+
+test('validarExamen: hacen falta al menos 2 pistas', () => {
+  const ex = copia(prueba1); ex.preguntas[1].pistas = ['una'];
+  assert.ok(validarExamen(ex).includes('p2: hacen falta al menos 2 pistas'));
+});
+
+test('validarExamen: la animación tiene tantos pasos como la solución', () => {
+  const ex = copia(prueba1); ex.preguntas[0].solucion = [{ texto: 'un solo paso' }];
+  assert.ok(validarExamen(ex).includes('p1: la animación tiene 2 pasos y la solución 1'));
+});
+
+test('validarExamen: ningún texto lleva caracteres de control', () => {
+  const ex = copia(prueba1); ex.preguntas[2].enunciado = 'roto: \frac{1}{2}';
+  assert.ok(validarExamen(ex).includes('p3: carácter de control'));
+});
