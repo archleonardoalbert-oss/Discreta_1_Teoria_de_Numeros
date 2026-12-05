@@ -169,3 +169,59 @@ test('Extra 2025 · p5: los parques, simulados día a día con enteros grandes',
   assert.equal(totalVisitantes(366), total);
   assert.equal(total, 125250n + (500n * (2n ** 365n + 1n)) / 3n);
 });
+
+// ---------------------------------------------------------------- Mundial 2025: las cuentas, por fuerza bruta
+import { cadenasImpares, etiquetasES } from '../combinatoria/contenido/examenes/mundial-2025.js';
+
+test('Mundial 2025 · p1: los perfectos hasta 10⁵ son exactamente los 2^(a−1)(2^a − 1) con 2^a − 1 primo', () => {
+  const primo = (n) => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+  const sigma = new Array(100001).fill(0);
+  for (let d = 1; d <= 100000; d++) for (let m = 2 * d; m <= 100000; m += d) sigma[m] += d;
+  const perfectos = []; for (let n = 2; n <= 100000; n++) if (sigma[n] === n) perfectos.push(n);
+  const euclides = []; for (let a = 2; 2 ** (a - 1) * (2 ** a - 1) <= 100000; a++) if (primo(2 ** a - 1)) euclides.push(2 ** (a - 1) * (2 ** a - 1));
+  assert.deepEqual(perfectos, euclides);
+  assert.deepEqual(perfectos, [6, 28, 496, 8128]);
+});
+
+test('Mundial 2025 · p2: entre los primos < 3000, solo p = 3 hace de 1 + p + p² + p³ + p⁴ un cuadrado', () => {
+  const buenos = [];
+  for (let p = 2; p < 3000; p++) {
+    let primo = true; for (let d = 2; d * d <= p; d++) if (p % d === 0) { primo = false; break; }
+    if (!primo) continue;
+    const s = 1n + BigInt(p) + BigInt(p) ** 2n + BigInt(p) ** 3n + BigInt(p) ** 4n;
+    let r = BigInt(Math.floor(Math.sqrt(Number(s)))); while (r * r > s) r--; while ((r + 1n) * (r + 1n) <= s) r++;
+    if (r * r === s) buenos.push(p);
+  }
+  assert.deepEqual(buenos, [3]);
+});
+
+test('Mundial 2025 · p3: (4!)ⁿ divide a (4n)! para n ≤ 30, y con n = 2 hay 70 repartos en dos equipos de 4', () => {
+  let f = 1n;
+  for (let n = 1n; n <= 30n; n++) { for (let k = 4n * n - 3n; k <= 4n * n; k++) f *= k; assert.equal(f % (24n ** n), 0n, `n = ${n}`); }
+  let c = 0; for (let m = 0; m < 256; m++) { let b = 0; for (let t = m; t; t >>= 1) b += t & 1; if (b === 4) c++; }
+  assert.equal(c, 70);
+});
+
+test('Mundial 2025 · p4: toda lista de largo ntr + 1 tiene la subsecuencia, y las etiquetas la delatan', () => {
+  const largo = (l, cmp) => { const L = l.map(() => 1); for (let i = l.length - 1; i >= 0; i--) for (let j = i + 1; j < l.length; j++) if (cmp(l[i], l[j])) L[i] = Math.max(L[i], L[j] + 1); return L; };
+  for (const [n, t, r] of [[1, 1, 1], [2, 1, 1], [1, 2, 2], [2, 2, 1], [2, 1, 2], [2, 2, 2]]) {
+    const N = n * t * r + 1, V = Math.min(N, 4);
+    for (let code = 0; code < V ** N; code++) {
+      const l = []; for (let x = code, i = 0; i < N; i++, x = Math.floor(x / V)) l.push(x % V);
+      const et = etiquetasES(l);
+      assert.deepEqual(et.map((e) => e[0]), largo(l, (a, b) => a < b));
+      assert.deepEqual(et.map((e) => e[1]), largo(l, (a, b) => a > b));
+      assert.deepEqual(et.map((e) => e[2]), largo(l, (a, b) => a === b));
+      assert.ok(et.some(([i, d, e]) => i > n || d > t || e > r), `${n}, ${t}, ${r}: ${l}`);
+    }
+  }
+});
+
+test('Mundial 2025 · p5: cadenas binarias con bloques maximales impares, por fuerza bruta', () => {
+  for (let n = 1; n <= 14; n++) {
+    let c = 0;
+    for (let m = 0; m < 2 ** n; m++) { const s = m.toString(2).padStart(n, '0'); if (s.match(/0+|1+/g).every((b) => b.length % 2 === 1)) c++; }
+    assert.equal(cadenasImpares(n), c, `n = ${n}`);
+  }
+  assert.deepEqual([...Array(12)].map((_, i) => cadenasImpares(i + 1)), [2, 2, 4, 6, 10, 16, 26, 42, 68, 110, 178, 288]);
+});
