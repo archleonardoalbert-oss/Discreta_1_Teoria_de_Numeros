@@ -20,23 +20,24 @@ const RAIZ = path.resolve(__dirname, '..'), PUERTO = 8794;
       await pg.waitForFunction((k) => document.querySelector('.foco-titulo')?.textContent.startsWith(`Pregunta ${k} `), i);
       await pg.waitForTimeout(300);
       const panel = '.foco:not([hidden])';
-      if (await pg.$(`${panel} .boton-visualizar`)) {
-        await pg.click(`${panel} .boton-visualizar`);
+      const der = `${panel} .mesa-der`;
+      if (await pg.$(`${panel} [data-pestana=entender]`)) {
+        await pg.click(`${panel} [data-pestana=entender]`);
         await pg.waitForTimeout(400);
-        const pasos = await pg.$eval(`${panel} .foco-visual .escena-contador`, (e) => +e.textContent.split('/')[1]);
+        const pasos = await pg.$$eval(`${der} .tramos u`, (x) => x.length);
         for (let j = 1; j <= pasos; j++) {
-          if (j > 1) await pg.click(`${panel} .foco-visual [data-a=adelante]`);
+          if (j > 1) await pg.click(`${der} [data-a=adelante]`);
           await pg.waitForTimeout(450);
-          await (await pg.$(`${panel} .foco-visual .escena-lienzo`)).screenshot({ path: `${salida}/p${i}-vis-${j}.png` });
+          await (await pg.$(`${der} .escena-lienzo`)).screenshot({ path: `${salida}/p${i}-vis-${j}.png` });
         }
       }
-      await pg.click(`${panel} .boton-secundario`);
+      await pg.click(`${panel} [data-pestana=solucion]`);
       await pg.waitForTimeout(400);
-      const items = await pg.$$(`${panel} .solucion-sincronizada .razonamiento li`);
+      const items = await pg.$$(`${panel} .con-animacion .razonamiento li`);
       for (let j = 1; j <= items.length; j++) {
-        await pg.click(`${panel} .solucion-sincronizada .razonamiento li:nth-child(${j})`);
+        await pg.click(`${panel} .razonamiento li:nth-child(${j})`);
         await pg.waitForTimeout(450);
-        await (await pg.$(`${panel} .sol-animacion .escena-lienzo`)).screenshot({ path: `${salida}/p${i}-sol-${j}.png` });
+        await (await pg.$(`${der} .escena-lienzo`)).screenshot({ path: `${salida}/p${i}-sol-${j}.png` });
       }
       console.log('pregunta', i);
       await pg.keyboard.press('Escape');

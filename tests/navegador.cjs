@@ -126,6 +126,28 @@ t('exámenes: lista y filtro', async (b, pg) => {
   afirmar(!errores.length, errores.join(' | '));
 });
 
+t('exámenes: tarjetas con título propio, avance por pregunta y filtro con colores', async (b, pg) => {
+  await abrir(pg, `${BASE_ARS}examenes.html`);
+  await pg.evaluate(() => localStorage.setItem('ars-combinatoria-progreso', JSON.stringify({ 'examen-final-2025': { p1: 1, p2: 0.5 } })));
+  const errores = await abrir(pg, `${BASE_ARS}examenes.html`);
+  await pg.waitForSelector('.tarjeta-examen');
+  const esperado = await pg.evaluate(async () => { const m = await import('./contenido/examenes/indice.js'); return Object.fromEntries(m.EXAMENES.map((x) => [x.id, { titulo: m.tituloTarjeta(x), preguntas: x.preguntas }])); });
+  const tarjetas = await pg.$$eval('.tarjeta-examen', (xs) => xs.map((x) => ({ id: new URL(x.href).searchParams.get('e'), titulo: x.querySelector('.titulo-examen').textContent, barras: x.querySelectorAll('.avance u').length, resumen: x.querySelector('.datos-examen').textContent })));
+  for (const t of tarjetas) {
+    afirmar(t.titulo === esperado[t.id].titulo, `${t.id}: título «${t.titulo}»`);
+    afirmar(t.barras === esperado[t.id].preguntas, `${t.id}: ${t.barras} barras`);
+  }
+  const fin = tarjetas.find((t) => t.id === 'final-2025');
+  afirmar(fin.resumen === '1 resuelta · 1 con pistas', `resumen: «${fin.resumen}»`);
+  afirmar(await pg.$eval('.tarjeta-examen[href$="final-2025"] .avance u:nth-child(1)', (u) => u.classList.contains('resuelta')), 'la barra 1 debía ser resuelta');
+  afirmar(await pg.$eval('.tarjeta-examen[href$="final-2025"] .avance u:nth-child(2)', (u) => u.classList.contains('con-pistas')), 'la barra 2 debía ser con pistas');
+  afirmar(tarjetas.filter((t) => t.id !== 'final-2025').every((t) => t.resumen === 'sin empezar'), 'las demás: sin empezar');
+  const puntos = await pg.$$eval('.filtro-examenes button', (bs) => bs.map((b) => !!b.querySelector('.punto-tipo')));
+  afirmar(!puntos[0] && puntos.slice(1).every(Boolean), `puntos de color en el filtro: ${puntos}`);
+  afirmar(await pg.$('.anio-curso'), 'faltaba el año del curso');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
 t('examen en móvil: ni la hoja ni el foco se salen de lo ancho de la pantalla', async (b, pg) => {
   await pg.setViewportSize({ width: 390, height: 844 });
   for (const ruta of ['examen.html?e=extra-2025', 'examen.html?e=extra-2025#p2']) {
@@ -141,46 +163,96 @@ t('examen en móvil: ni la hoja ni el foco se salen de lo ancho de la pantalla',
 });
 
 const EX = `${BASE_ARS}examen.html?e=prueba`;
+const F = '.foco:not([hidden])';
+const tituloEs = (pg, t) => pg.waitForFunction((x) => document.querySelector('.foco-titulo')?.textContent === x, t);
+const pestanaActiva = (pg) => pg.$eval(`${F} .pestanas-foco button.actual`, (b) => b.dataset.pestana);
+
 t('examen: foco y navegación con el teclado', async (b, pg) => {
   const errores = await abrir(pg, EX);
   await pg.waitForSelector('.pregunta-hoja');
   await pg.click('.pregunta-hoja:nth-child(1)');
-  await pg.waitForSelector('.foco:not([hidden])');
+  await pg.waitForSelector(F);
   afirmar(pg.url().endsWith('#p1'), `url: ${pg.url()}`);
   await pg.keyboard.press('ArrowLeft');
   afirmar(pg.url().endsWith('#p1'), '← en la primera no debía moverse');
   await pg.keyboard.press('ArrowRight');
   afirmar(pg.url().endsWith('#p2'), `→ debía ir a #p2: ${pg.url()}`);
-  await pg.waitForFunction(() => document.querySelector('.foco-titulo').textContent === 'Pregunta 2 de 3');
-  await pg.keyboard.press('ArrowLeft');
-  afirmar(pg.url().endsWith('#p1'), '← debía volver a #p1');
+  await tituloEs(pg, 'Pregunta 2 de 3');
+  await pg.click(`${F} .foco-puntos .punto[data-i="2"]`);
+  await tituloEs(pg, 'Pregunta 3 de 3');
+  afirmar(pg.url().endsWith('#p3'), `el punto 3 debía llevar a #p3: ${pg.url()}`);
   await pg.keyboard.press('Escape');
   await pg.waitForSelector('.foco', { state: 'hidden' });
   afirmar(!pg.url().includes('#'), `Esc debía limpiar el #: ${pg.url()}`);
   afirmar(!errores.length, errores.join(' | '));
 });
 
-t('examen: «Visualizar» solo donde hay visualización, y la escena no se lleva las flechas', async (b, pg) => {
+t('examen: pestañas según lo que trae cada pregunta', async (b, pg) => {
   const errores = await abrir(pg, `${EX}#p1`);
-  await pg.waitForSelector('.foco:not([hidden]) .boton-visualizar');
-  await pg.click('.boton-visualizar');
-  await pg.waitForSelector('.foco-visual:not([hidden]) canvas');
+  await tituloEs(pg, 'Pregunta 1 de 3');
+  afirmar((await pg.$$(`${F} .pestanas-foco button`)).length === 3, 'p1 debía tener tres pestañas');
+  afirmar((await pestanaActiva(pg)) === 'entender', 'p1 debía abrir en Entender');
+  await pg.waitForSelector(`${F} .mesa-der canvas`);
   await pg.keyboard.press('ArrowRight');
-  afirmar(pg.url().endsWith('#p2'), 'con la escena abierta, → debía pasar a la pregunta 2');
-  await pg.waitForFunction(() => document.querySelector('.foco-titulo').textContent === 'Pregunta 2 de 3');
-  afirmar(!(await pg.$('.foco:not([hidden]) .boton-visualizar')), 'la pregunta 2 no debía tener «Visualizar»');
+  await tituloEs(pg, 'Pregunta 2 de 3');
+  afirmar(!(await pg.$(`${F} .pestanas-foco [data-pestana=entender]`)), 'p2 no debía tener Entender');
+  afirmar((await pestanaActiva(pg)) === 'pistas', 'p2 debía abrir en Pistas');
   afirmar(!errores.length, errores.join(' | '));
 });
 
-t('examen: abrir por dirección, pistas y solución', async (b, pg) => {
-  const errores = await abrir(pg, `${EX}#p3`);
-  await pg.waitForFunction(() => document.querySelector('.foco-titulo')?.textContent === 'Pregunta 3 de 3');
-  afirmar(await pg.$('.foco:not([hidden]) .marca-fuera'), 'faltaba la marca «fuera del curso»');
-  await pg.click('.foco:not([hidden]) .boton-pista');
-  afirmar(await pg.$$eval('.foco:not([hidden]) .pistas li', (x) => x.length) === 1, 'una pista');
-  await pg.click('.foco:not([hidden]) .boton-secundario');
-  afirmar(await pg.$('.foco:not([hidden]) .solucion-ej:not([hidden])'), 'la solución debía verse');
+t('examen: pistas, solución y progreso', async (b, pg) => {
+  const errores = await abrir(pg, `${EX}#p1`);
+  await tituloEs(pg, 'Pregunta 1 de 3');
+  await pg.click(`${F} [data-pestana=pistas]`);
+  await pg.click(`${F} .b-pista`);
+  await pg.click(`${F} .b-pista`);
+  afirmar((await pg.$$(`${F} .tarjeta-pista`)).length === 2, 'dos pistas');
+  afirmar(await pg.$(`${F} .tarjeta-pista:first-child .chips a`), 'la primera pista debía enlazar paradas');
+  afirmar(!(await pg.isVisible(`${F} .b-pista`)), 'sin pistas restantes el botón se oculta');
+  afirmar(await pg.$eval('.foco-puntos .punto[data-i="0"]', (x) => x.classList.contains('con-pistas')), 'el punto 1 debía marcar pistas');
+  await pg.click(`${F} .b-solucion`);
+  afirmar((await pestanaActiva(pg)) === 'solucion', '«Ver la solución» debía abrir la pestaña Solución');
+  await pg.waitForSelector(`${F} .mesa-der .sol-animacion canvas`);
+  await pg.click(`${F} .razonamiento li:nth-child(2)`);
+  await pg.waitForFunction(() => document.querySelectorAll('.foco:not([hidden]) .tramos u.si').length === 2);
+  afirmar(await pg.$eval('.foco-puntos .punto[data-i="0"]', (x) => x.classList.contains('resuelta')), 'el punto 1 debía marcar resuelta');
   afirmar(!(await katexRotos(pg)).length, 'fórmulas rotas');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('examen: sin animación la derecha enseña la respuesta', async (b, pg) => {
+  const errores = await abrir(pg, `${EX}#p2`);
+  await tituloEs(pg, 'Pregunta 2 de 3');
+  await pg.click(`${F} [data-pestana=solucion]`);
+  await pg.waitForSelector(`${F} .mesa-der .respuesta-grande`);
+  afirmar(!(await pg.$(`${F} .mesa-der canvas`)), 'no debía haber lienzo');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('examen: cada pregunta conserva su estado', async (b, pg) => {
+  const errores = await abrir(pg, `${EX}#p1`);
+  await tituloEs(pg, 'Pregunta 1 de 3');
+  await pg.click(`${F} [data-pestana=pistas]`);
+  await pg.click(`${F} .b-pista`);
+  await pg.keyboard.press('ArrowRight');
+  await tituloEs(pg, 'Pregunta 2 de 3');
+  await pg.keyboard.press('ArrowLeft');
+  await tituloEs(pg, 'Pregunta 1 de 3');
+  afirmar((await pestanaActiva(pg)) === 'pistas', 'debía seguir en Pistas');
+  afirmar((await pg.$$(`${F} .tarjeta-pista`)).length === 1, 'debía conservar la pista pedida');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('examen: la mesa usa la pantalla', async (b, pg) => {
+  await pg.setViewportSize({ width: 1280, height: 800 });
+  const errores = await abrir(pg, `${BASE_ARS}examen.html?e=final-2025#p5`);
+  await tituloEs(pg, 'Pregunta 5 de 5');
+  await pg.click(`${F} [data-pestana=solucion]`);
+  await pg.waitForSelector(`${F} .mesa-der canvas`);
+  await pg.waitForTimeout(300);
+  const m = await pg.evaluate(() => { const d = document.querySelector('.foco:not([hidden]) .mesa-der'); return { lienzo: d.querySelector('canvas').getBoundingClientRect().width, alto: d.scrollHeight, cabe: d.clientHeight, fondo: d.getBoundingClientRect().bottom }; });
+  afirmar(m.lienzo >= 0.55 * 1280, `el lienzo mide ${Math.round(m.lienzo)} px`);
+  afirmar(m.alto <= m.cabe + 1 && m.fondo <= 801, `la columna de la animación no cabe: ${m.alto} px para ${m.cabe} px, termina en ${Math.round(m.fondo)}`);
   afirmar(!errores.length, errores.join(' | '));
 });
 
