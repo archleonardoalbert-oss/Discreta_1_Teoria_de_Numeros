@@ -10,8 +10,6 @@ const e = (id, curso, tipo, titulo, preguntas) => ({ id, curso, tipo, titulo, pr
 
 export const EXAMENES = [
   e('final-2025', '2025', 'ordinaria', 'Prueba Final 2025', 5),
-  e('extra-2025', '2025', 'extra', 'Extraordinario 2025', 5),
-  e('mundial-2025', '2025', 'mundial', 'Mundial 2025', 5),
 ];
 
 export const nombreTipo = (id) => TIPOS.find((t) => t.id === id)?.nombre ?? id;

@@ -113,13 +113,16 @@ t('CP 8: la solución animada sigue sincronizada con los pasos', async (b, pg) =
 t('exámenes: lista y filtro', async (b, pg) => {
   const errores = await abrir(pg, `${BASE_ARS}examenes.html`);
   await pg.waitForSelector('.tarjeta-examen');
-  afirmar(await pg.$$eval('.tarjeta-examen', (x) => x.length) === 3, 'esperaba 3 tarjetas');
-  await pg.click('.filtro-examenes button:has-text("Mundial")');
-  afirmar(await pg.$$eval('.tarjeta-examen', (x) => x.length) === 1, 'el filtro Mundial debía dejar 1');
-  afirmar(pg.url().includes('tipo=mundial'), `url: ${pg.url()}`);
+  // lo esperado sale del índice real, que crece examen a examen
+  const { total, ordinarias } = await pg.evaluate(async () => { const { EXAMENES } = await import('./contenido/examenes/indice.js'); return { total: EXAMENES.length, ordinarias: EXAMENES.filter((e) => e.tipo === 'ordinaria').length }; });
+  afirmar(total >= 1 && ordinarias >= 1, 'el índice debía tener al menos una ordinaria');
+  afirmar(await pg.$$eval('.tarjeta-examen', (x) => x.length) === total, `esperaba ${total} tarjetas`);
+  await pg.click('.filtro-examenes button:has-text("Ordinaria")');
+  afirmar(await pg.$$eval('.tarjeta-examen', (x) => x.length) === ordinarias, `el filtro Ordinaria debía dejar ${ordinarias}`);
+  afirmar(pg.url().includes('tipo=ordinaria'), `url: ${pg.url()}`);
   await abrir(pg, `${BASE_ARS}examenes.html?tipo=xyz`);
   await pg.waitForSelector('.tarjeta-examen');
-  afirmar(await pg.$$eval('.tarjeta-examen', (x) => x.length) === 3, 'un tipo desconocido debía mostrar todos');
+  afirmar(await pg.$$eval('.tarjeta-examen', (x) => x.length) === total, 'un tipo desconocido debía mostrar todos');
   afirmar(!errores.length, errores.join(' | '));
 });
 
