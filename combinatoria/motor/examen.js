@@ -141,8 +141,8 @@ export async function montarExamen(raiz, id, { progreso = crearProgreso() } = {}
 
   const items = ex.preguntas.map((p) => {
     const li = h('li', { className: 'pregunta-hoja', tabIndex: 0, role: 'button', ariaLabel: `Abrir la pregunta ${p.numero}` }, html('div', p.enunciado, 'enunciado-examen'));
-    const marca = h('span', { className: 'marca-hoja' });
-    li.append(marca);
+    const marca = h('span', { className: 'sello', hidden: true });
+    li.append(marca, h('span', { className: 'abrir-hoja', ariaHidden: 'true', textContent: 'Abrir ↵' }));
     return { li, marca, p };
   });
   const hoja = h('article', { className: 'hoja-examen' }, html('header', ex.cabecera, 'cabecera-examen'), h('ol', { className: 'preguntas-hoja' }, ...items.map((x) => x.li)));
@@ -158,7 +158,12 @@ export async function montarExamen(raiz, id, { progreso = crearProgreso() } = {}
 
   let actual = -1;
   const fijarMarcas = () => {
-    items.forEach(({ marca, p }) => { const e = estadoPregunta(progreso.nota(clave, p.id)); marca.textContent = e === 'resuelta' ? 'resuelta' : e === 'pistas' ? 'con pistas' : ''; });
+    items.forEach(({ marca, p }) => {
+      const e = estadoPregunta(progreso.nota(clave, p.id));
+      marca.hidden = e === 'nueva';
+      marca.className = `sello ${e === 'resuelta' ? 'resuelta' : e === 'pistas' ? 'con-pistas' : ''}`;
+      marca.textContent = e === 'resuelta' ? 'resuelta' : e === 'pistas' ? 'con pistas' : '';
+    });
     puntos.forEach((b, i) => { const e = estadoPregunta(progreso.nota(clave, ex.preguntas[i].id)); b.classList.toggle('resuelta', e === 'resuelta'); b.classList.toggle('con-pistas', e === 'pistas'); b.classList.toggle('actual', i === actual); });
   };
   fijarMarcas();
@@ -204,8 +209,7 @@ export async function montarExamen(raiz, id, { progreso = crearProgreso() } = {}
 
   raiz.replaceChildren(h('main', { className: 'pagina-examen' },
     h('nav', { className: 'ruta-examen' }, h('a', { className: 'volver', href: 'examenes.html', textContent: '← Exámenes' }), h('span', { className: 'mono tipo-examen', textContent: `${nombreTipo(meta.tipo)} · Curso ${meta.curso}` })),
-    h('p', { className: 'indicacion-examen', textContent: 'Toca una pregunta para trabajarla.' }),
-    hoja), foco);
+    h('div', { className: 'mesa-hoja' }, hoja, h('p', { className: 'indicacion-examen', textContent: 'Toca una pregunta para trabajarla: entenderla, pedir pistas y ver la solución.' }))), foco);
   pintarTex(hoja);
   const pedida = /^#p(\d+)$/.exec(location.hash);
   if (pedida) abrir(+pedida[1] - 1, { conHistoria: false });

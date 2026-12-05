@@ -286,26 +286,9 @@ a.estacion:hover { transform: scale(1.7); text-decoration: none; }
 .vacio-examenes { color: var(--texto-2); margin-top: 26px; }
 
 /* ============ exámenes: la hoja y el modo foco ============ */
-.pagina-examen { max-width: 900px; margin: 0 auto; padding: 24px 22px 70px; transition: filter .45s var(--salida), transform .45s var(--salida), opacity .45s; }
-body.enfocado .pagina-examen { filter: blur(6px) brightness(.55); transform: scale(.96); pointer-events: none; }
-.ruta-examen { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.indicacion-examen { color: var(--texto-2); font-size: 15px; margin: 14px 0 10px; }
-.hoja-examen { background: #f4efe4; color: #1d1b19; border-radius: 4px; padding: 48px 56px 56px; box-shadow: 0 30px 80px #000a, 0 0 0 1px #00000030; font-size: 18.5px; line-height: 1.55; }
-.hoja-examen a { color: #7a1f2b; }
-.cabecera-examen { text-align: center; margin-bottom: 30px; font-size: 21px; }
-.preguntas-hoja { padding-left: 26px; margin: 0; }
-.pregunta-hoja { position: relative; padding: 10px 14px; margin: 0 -14px 10px; border-radius: 8px; cursor: pointer; transition: background .2s; }
-.pregunta-hoja:hover, .pregunta-hoja:focus-visible { background: #e7dfcd; outline: none; }
-.pregunta-hoja::marker { font-weight: 600; }
-.marca-hoja { position: absolute; right: 10px; top: 8px; font-size: 13px; color: #7a1f2b; font-style: italic; }
-.hoja-examen .katex { color: #1d1b19; }
 .marca-fuera { max-width: 860px; margin: 0 auto 18px; color: var(--texto-2); border-left: 3px solid var(--rosa); padding: 6px 14px; background: var(--panel); border-radius: 0 10px 10px 0; }
 .marca-fuera b { color: var(--rosa); font-weight: 400; }
-.boton-visualizar { background: transparent; color: var(--cian); border: 1px solid var(--cian); border-radius: 10px; padding: 8px 18px; font-size: 17px; cursor: pointer; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
-@media (max-width: 860px) {
-  .hoja-examen { padding: 28px 22px 34px; font-size: 17px; }
-}
 
 /* Una fórmula en bloque más ancha que la pantalla se desplaza dentro de su caja, sin ensanchar la página. */
 .enunciado-examen .katex-display, .foco-contenido .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 2px 0; }
@@ -377,7 +360,7 @@ body.enfocado .pagina-examen { filter: blur(6px) brightness(.55); transform: sca
 
 /* la solución en la columna izquierda: los pasos vistos legibles, el actual iluminado con su porqué */
 .mesa .sol-texto .razonamiento { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; counter-reset: paso; }
-.mesa .sol-texto .razonamiento li { counter-increment: paso; display: grid; grid-template-columns: 26px 1fr; padding: 11px 13px; border-radius: 11px; color: var(--tenue); font-size: 16.5px; line-height: 1.5; cursor: pointer; transition: background .2s, color .2s; }
+.mesa .sol-texto .razonamiento li { margin: 0; counter-increment: paso; display: grid; grid-template-columns: 26px 1fr; padding: 11px 13px; border-radius: 11px; color: var(--tenue); font-size: 16.5px; line-height: 1.5; cursor: pointer; transition: background .2s, color .2s; }
 .mesa .sol-texto .razonamiento li::before { content: counter(paso); font-family: var(--mono); font-size: 13px; padding-top: 3px; }
 .mesa .sol-texto .razonamiento li > * { grid-column: 2; }
 .mesa .sol-texto .razonamiento li.visto { color: var(--texto-2); }
@@ -441,4 +424,39 @@ body.enfocado .pagina-examen { filter: blur(6px) brightness(.55); transform: sca
   .encaje-mesa, .vista-escena .sol-animacion .encaje, .marco-lienzo .encaje-mesa { max-width: 100%; width: 100%; }
   .marco-lienzo { width: 100%; }
   .vista-escena, .vista-escena .sol-animacion { flex: none; }
+}
+
+
+/* ============ exámenes: la hoja ============ */
+.pagina-examen { max-width: 1280px; margin: 0 auto; padding: 24px 32px 80px; transition: filter .45s var(--salida), transform .45s var(--salida); }
+body.enfocado { overflow: hidden; }
+body.enfocado .pagina-examen { filter: blur(6px) brightness(.5); transform: scale(.97); pointer-events: none; }
+.ruta-examen { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.ruta-examen .tipo-examen { color: var(--texto-2); font-size: 13px; }
+.mesa-hoja { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 760px) minmax(0, 1fr); gap: 0 36px; margin-top: 26px; align-items: start; }
+.hoja-examen { grid-column: 2; background: #f3efe6; color: #1f1c18; border-radius: 6px; padding: 60px 64px 68px; font-size: 18.5px; line-height: 1.6;
+  box-shadow: 0 40px 90px -20px #000d, 0 0 0 1px #ffffff0d; }
+.hoja-examen a { color: #7a1f2b; }
+.hoja-examen .katex { color: #1f1c18; }
+.cabecera-examen { text-align: center; margin-bottom: 38px; font-size: 25px; }
+.preguntas-hoja { padding-left: 28px; margin: 0; }
+.pregunta-hoja { position: relative; padding: 12px 16px; margin: 0 -16px 8px; border-radius: 8px; cursor: pointer; transition: background .2s, box-shadow .2s; }
+.pregunta-hoja::marker { font-weight: 600; }
+.pregunta-hoja:hover, .pregunta-hoja:focus-visible { background: #1f1c180f; box-shadow: inset 3px 0 0 #b8930a; outline: none; }
+.abrir-hoja { position: absolute; right: 14px; bottom: -13px; font-size: 13px; color: #f4efe2; background: #1f1c18; padding: 3px 10px; border-radius: 7px; opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s; pointer-events: none; z-index: 1; }
+.pregunta-hoja:hover .abrir-hoja, .pregunta-hoja:focus-visible .abrir-hoja { opacity: 1; transform: none; }
+.sello { position: absolute; top: 14px; left: calc(100% + 16px + 64px + 22px); white-space: nowrap; font-family: var(--mono); font-size: 12px; padding: 2px 10px; border-radius: 99px; }
+.sello[hidden] { display: none; }
+.sello.resuelta { color: var(--cian); border: 1px solid #5fd4e873; background: #5fd4e80f; }
+.sello.con-pistas { color: var(--violeta); border: 1px solid #b48cff73; background: #b48cff0f; }
+.indicacion-examen { grid-column: 1; grid-row: 1; justify-self: end; text-align: right; color: var(--tenue); font-size: 15px; line-height: 1.6; margin: 60px 0 0; max-width: 22ch; }
+@media (max-width: 1180px) {
+  .mesa-hoja { grid-template-columns: minmax(0, 1fr); }
+  .hoja-examen, .indicacion-examen { grid-column: 1; }
+  .indicacion-examen { grid-row: 1; margin: 0 0 14px; max-width: none; }
+  .sello { position: static; display: inline-block; margin-top: 6px; }
+}
+@media (max-width: 860px) {
+  .pagina-examen { padding: 18px 14px 60px; }
+  .hoja-examen { padding: 30px 22px 36px; font-size: 17px; }
 }

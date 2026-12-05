@@ -256,6 +256,23 @@ t('examen: la mesa usa la pantalla', async (b, pg) => {
   afirmar(!errores.length, errores.join(' | '));
 });
 
+t('examen: la hoja marca el avance al margen', async (b, pg) => {
+  await abrir(pg, `${BASE_ARS}examenes.html`);
+  await pg.evaluate(() => localStorage.setItem('ars-combinatoria-progreso', JSON.stringify({ 'examen-final-2025': { p1: 1, p3: 0.5 } })));
+  for (const [ancho, fuera] of [[1440, true], [390, false]]) {
+    await pg.setViewportSize({ width: ancho, height: 900 });
+    await pg.goto('about:blank');
+    const errores = await abrir(pg, `${BASE_ARS}examen.html?e=final-2025`);
+    await pg.waitForSelector('.hoja-examen');
+    const m = await pg.evaluate(() => { const hoja = document.querySelector('.hoja-examen').getBoundingClientRect(); const s1 = document.querySelector('.pregunta-hoja:nth-child(1) .sello.resuelta'); const s3 = document.querySelector('.pregunta-hoja:nth-child(3) .sello.con-pistas'); return { hay: !!s1 && !!s3, izq: s1?.getBoundingClientRect().left, der: s1?.getBoundingClientRect().right, borde: hoja.right, otros: document.querySelectorAll('.pregunta-hoja .sello:not([hidden])').length }; });
+    afirmar(m.hay, `${ancho}: faltan los sellos de resuelta y con pistas`);
+    afirmar(m.otros === 2, `${ancho}: solo las preguntas tocadas llevan sello (hay ${m.otros})`);
+    if (fuera) afirmar(m.izq >= m.borde, `${ancho}: el sello debía quedar fuera del papel (${Math.round(m.izq)} < ${Math.round(m.borde)})`);
+    else afirmar(m.der <= m.borde, `${ancho}: el sello debía quedar dentro del papel`);
+    afirmar(!errores.length, errores.join(' | '));
+  }
+});
+
 t('examen inexistente: mensaje y enlace de vuelta', async (b, pg) => {
   const errores = await abrir(pg, `${BASE_ARS}examen.html?e=nada`);
   await pg.waitForSelector('.mensaje');
