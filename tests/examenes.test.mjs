@@ -123,3 +123,49 @@ test('Ordinaria 2025 · p5: embaldosados de 2 × n, por fuerza bruta, la suma y 
   assert.equal(sumaEmbaldosados(1000), (2n ** 1001n + 1n) / 3n);
 });
 
+
+// ---------------------------------------------------------------- Extraordinario 2025: las cuentas, por fuerza bruta
+import { ternarias, visitantesParque, totalVisitantes } from '../combinatoria/contenido/examenes/extra-2025.js';
+
+test('Extra 2025 · p1: a^p ≡ a (mod p) para p ≤ 31 y a ≤ 50', () => {
+  for (const p of [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n]) for (let a = 0n; a <= 50n; a++) assert.equal(a ** p % p, a % p, `p = ${p}, a = ${a}`);
+});
+
+test('Extra 2025 · p2: en m(m+1)…(m+n−1), m = 1…a, hay n^x · a ⁄ d múltiplos de d', () => {
+  // d libre de cuadrados, sin primos menores que n, y d | a
+  const casos = [[2, 3, 30], [2, 15, 60], [3, 5, 40], [3, 35, 70], [3, 385, 770], [4, 35, 140], [5, 7, 21], [5, 77, 154]];
+  for (const [n, d, a] of casos) {
+    const x = [2, 3, 5, 7, 11, 13].filter((p) => d % p === 0).length;
+    let c = 0;
+    for (let m = 1; m <= a; m++) { let r = 1; for (let j = 0; j < n; j++) r = (r * ((m + j) % d)) % d; if (r === 0) c++; }
+    assert.equal(c, n ** x * (a / d), `n = ${n}, d = ${d}, a = ${a}`);
+  }
+});
+
+test('Extra 2025 · p3: Σ C(n,k)² k² = C(2n−2, n−1) n² para n ≤ 12', () => {
+  const C = (a, b) => { let r = 1; for (let i = 0; i < b; i++) r = (r * (a - i)) / (i + 1); return r; };
+  for (let n = 1; n <= 12; n++) { let s = 0; for (let k = 1; k <= n; k++) s += C(n, k) ** 2 * k ** 2; assert.equal(s, C(2 * n - 2, n - 1) * n ** 2, `n = ${n}`); }
+});
+
+test('Extra 2025 · p4: listas ternarias sin 012, por fuerza bruta y por la recurrencia', () => {
+  for (let n = 0; n <= 9; n++) {
+    let c = 0;
+    for (let v = 0; v < 3 ** n; v++) { let s = ''; for (let t = v, i = 0; i < n; i++, t = Math.floor(t / 3)) s += t % 3; if (!s.includes('012')) c++; }
+    assert.equal(ternarias(n), c, `n = ${n}`);
+  }
+  assert.deepEqual([...Array(9)].map((_, i) => ternarias(i + 1)), [3, 9, 26, 75, 216, 622, 1791, 5157, 14849]);
+});
+
+test('Extra 2025 · p5: los parques, simulados día a día con enteros grandes', () => {
+  // 2024 es bisiesto: el 31 de diciembre es el día 366
+  let total = 0n;
+  for (let i = 1n; i <= 500n; i++) {
+    let [a, b] = [i, i + 1n];
+    for (let dia = 3; dia <= 366; dia++) [a, b] = [b, 2n * a - b];
+    assert.equal(visitantesParque(i, 366), b, `parque ${i}`);
+    total += b;
+  }
+  assert.equal(visitantesParque(7n, 5), 2n); // 7, 8, 6, 10, 2: día 5 = 7 + (1 − 16) ⁄ 3
+  assert.equal(totalVisitantes(366), total);
+  assert.equal(total, 125250n + (500n * (2n ** 365n + 1n)) / 3n);
+});
