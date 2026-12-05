@@ -160,10 +160,11 @@ transiciones**. Las máquinas de la conferencia se ejecutan tal como aparecen en
 La cuarta estantería reúne las pruebas reales de la asignatura, ordenadas por curso y por tipo: Ordinaria,
 Extraordinario y Mundial. Un filtro deja ver solo un tipo. Por ahora están las tres pruebas del curso 2025.
 
-Cada examen se abre tal como se entregó, sobre una hoja de papel. Al tocar una pregunta, la página se centra
-en ella y ofrece tres ayudas, de menos a más:
+Cada examen se abre tal como se entregó, sobre una hoja de papel, con tu avance anotado al margen. Al tocar
+una pregunta se abre una mesa de trabajo a pantalla completa: el enunciado y las ayudas a la izquierda, la
+animación grande a la derecha. Las ayudas van de menos a más:
 
-- **Visualizar.** Un caso pequeño del problema, para entender qué se pide. No adelanta la idea clave. Solo
+- **Entender.** Un caso pequeño del problema, para ver qué se pide. No adelanta la idea clave. Solo
   aparece en las preguntas donde un dibujo ayuda.
 - **Pistas.** La primera dice qué contenidos del curso hacen falta, con enlaces a sus paradas. La segunda
   apunta al teorema. Las siguientes guían, poco a poco, hacia un camino que lleva a la respuesta.
