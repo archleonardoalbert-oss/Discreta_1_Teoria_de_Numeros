@@ -225,3 +225,28 @@ test('Mundial 2025 · p5: cadenas binarias con bloques maximales impares, por fu
   }
   assert.deepEqual([...Array(12)].map((_, i) => cadenasImpares(i + 1)), [2, 2, 4, 6, 10, 16, 26, 42, 68, 110, 178, 288]);
 });
+
+// ---------------------------------------------------------------- la lista rediseñada: títulos, huecos y estado
+import { tituloTarjeta, faltantes, estadoPregunta } from '../combinatoria/contenido/examenes/indice.js';
+
+test('tituloTarjeta: nombre propio de cada tipo; los trabajos de control conservan su título', () => {
+  assert.equal(tituloTarjeta({ tipo: 'ordinaria', titulo: 'Prueba Final 2025' }), 'Prueba Final');
+  assert.equal(tituloTarjeta({ tipo: 'extra', titulo: 'x' }), 'Reevaluación');
+  assert.equal(tituloTarjeta({ tipo: 'mundial', titulo: 'x' }), 'Última oportunidad');
+  assert.equal(tituloTarjeta({ tipo: 'tc', titulo: 'Trabajo de control 1' }), 'Trabajo de control 1');
+});
+
+test('faltantes: los tipos principales que faltan, solo si el curso tiene alguno de ellos', () => {
+  const g = (...tipos) => ({ curso: '2024', examenes: tipos.map((tipo) => ({ tipo })) });
+  assert.deepEqual(faltantes(g('ordinaria', 'extra')), ['mundial']);
+  assert.deepEqual(faltantes(g('extra', 'mundial', 'tc')), ['ordinaria']);
+  assert.deepEqual(faltantes(g('tc', 'tc')), []);
+  assert.deepEqual(faltantes(g('ordinaria', 'extra', 'mundial')), []);
+});
+
+test('estadoPregunta: resuelta con nota 1, con pistas entre 0 y 1, nueva con 0', () => {
+  assert.equal(estadoPregunta(1), 'resuelta');
+  assert.equal(estadoPregunta(0.5), 'pistas');
+  assert.equal(estadoPregunta(0), 'nueva');
+  assert.equal(estadoPregunta(undefined), 'nueva');
+});

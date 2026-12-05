@@ -25,3 +25,17 @@ export function agrupar(examenes, filtro = 'todos') {
     .map((curso) => ({ curso, examenes: examenes.filter((x) => x.curso === curso && (f === 'todos' || x.tipo === f)).sort((a, b) => orden(a.tipo) - orden(b.tipo)) }))
     .filter((g) => g.examenes.length);
 }
+
+/** El nombre de la tarjeta: la Ordinaria es la prueba final, el Extraordinario la reevaluación y el Mundial la última oportunidad. */
+const TITULOS = { ordinaria: 'Prueba Final', extra: 'Reevaluación', mundial: 'Última oportunidad' };
+export const tituloTarjeta = (x) => TITULOS[x.tipo] ?? x.titulo;
+
+/** Los tipos principales que le faltan a un curso; un curso con solo trabajos de control no echa nada de menos. */
+const PRINCIPALES = ['ordinaria', 'extra', 'mundial'];
+export function faltantes(grupo) {
+  const hay = new Set(grupo.examenes.map((x) => x.tipo));
+  return PRINCIPALES.some((t) => hay.has(t)) ? PRINCIPALES.filter((t) => !hay.has(t)) : [];
+}
+
+/** El estado de una pregunta según su nota: 1 al ver la solución, 0,5 al pedir pistas. */
+export const estadoPregunta = (nota) => (nota >= 1 ? 'resuelta' : nota > 0 ? 'pistas' : 'nueva');
