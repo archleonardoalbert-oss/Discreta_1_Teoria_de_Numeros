@@ -5,7 +5,7 @@
 **Una biblioteca visual e interactiva para estudiar Matemática Discreta**
 Teoría de Números · Combinatoria · Máquinas de Turing y decidibilidad
 
-![Versión](https://img.shields.io/badge/versión-3.2.0-f4d345?style=flat-square)
+![Versión](https://img.shields.io/badge/versión-3.3.0-f4d345?style=flat-square)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-5fd4e8?style=flat-square)
 ![Sin conexión](https://img.shields.io/badge/funciona-sin%20internet-b48cff?style=flat-square)
 ![Pruebas](https://img.shields.io/badge/pruebas-147%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
@@ -52,13 +52,13 @@ y ejercicios corregidos.
 
 ### Con el ejecutable (recomendado)
 
-En la carpeta [`Ejecutables/`](Ejecutables) está la versión 3.2.0, con toda la web dentro:
+En la carpeta [`Ejecutables/`](Ejecutables) está la versión 3.3.0, con toda la web dentro:
 
 | Sistema | Archivo |
 |---|---|
-| Windows 10 u 11 (64 bits) | `curso_DiscretaI_y_computabilidad_v3.2.0.exe` |
-| Linux x86-64, cualquier distribución | `curso_DiscretaI_y_computabilidad_v3.2.0_linux` |
-| macOS 11 o posterior (Intel y Apple Silicon) | `curso_DiscretaI_y_computabilidad_v3.2.0_mac.dmg` |
+| Windows 10 u 11 (64 bits) | `curso_DiscretaI_y_computabilidad_v3.3.0.exe` |
+| Linux x86-64, cualquier distribución | `curso_DiscretaI_y_computabilidad_v3.3.0_linux` |
+| macOS 11 o posterior (Intel y Apple Silicon) | `curso_DiscretaI_y_computabilidad_v3.3.0_mac.dmg` |
 
 Un doble clic abre el navegador con la biblioteca, en los tres sistemas. El programa sirve las páginas solo a tu propio equipo
 (puerto 8840 o siguientes) y se cierra solo unos minutos después de cerrar la última pestaña. El progreso
@@ -67,7 +67,7 @@ de los retos se guarda en el navegador.
 - **Windows:** la primera vez aparece «Windows protegió su PC», porque el programa no está firmado. Pulsa
   «Más información» y luego «Ejecutar de todas formas».
 - **Linux:** si el doble clic no hace nada, dale permiso de ejecución con
-  `chmod +x curso_DiscretaI_y_computabilidad_v3.2.0_linux`.
+  `chmod +x curso_DiscretaI_y_computabilidad_v3.3.0_linux`.
 - **macOS:** abre el `.dmg` y haz doble clic en la app (o arrástrala a Aplicaciones). La primera vez macOS
   avisa de que no puede comprobar el desarrollador: pulsa «Aceptar», ve a *Ajustes del Sistema → Privacidad
   y seguridad* y elige «Abrir igualmente». En macOS 14 o anterior basta con clic derecho → Abrir.
@@ -334,7 +334,7 @@ Comprueban, entre otras cosas:
 ### Ejecutables
 
 ```sh
-PYTHON_DMG=python-con-pycdlib empaquetar/construir.sh 3.2.0   # Go 1.22+, rsvg-convert, llvm-lipo, rcodesign
+PYTHON_DMG=python-con-pycdlib empaquetar/construir.sh 3.3.0   # Go 1.22+, rsvg-convert, llvm-lipo, rcodesign
 ```
 
 Genera el `.exe` de Windows, el binario de Linux y el `.dmg` de macOS (app universal, firmada ad-hoc), con la web dentro. Sirven solo en `127.0.0.1` y usan los
