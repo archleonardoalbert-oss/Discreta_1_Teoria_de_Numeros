@@ -1,9 +1,9 @@
-// Portada «Biblioteca»: tres estanterías (Teoría de Números, Combinatoria, Computabilidad), un libro por tema.
+// Portada «Biblioteca»: cuatro estanterías (Teoría de Números, Combinatoria, Computabilidad y Exámenes), un libro por tema.
 import { LIBROS } from '../combinatoria/contenido/catalogo.js';
 
 // Todos los libros usan el mismo motor (combinatoria/) y el mismo tomo.
 const tomo = (l) => `
-  <${l.disponible ? `a href="combinatoria/libro.html?l=${l.numero}"` : 'div aria-disabled="true"'} class="tomo-ars t-${l.color}${l.disponible ? '' : ' cerrada'}">
+  <${l.disponible ? `a href="${l.enlace ?? `combinatoria/libro.html?l=${l.numero}`}"` : 'div aria-disabled="true"'} class="tomo-ars t-${l.color}${l.disponible ? '' : ' cerrada'}">
     <span class="numero mono">LIBRO ${l.romano}</span>
     <span class="titulo">${l.titulo}</span>
     ${l.disponible ? '' : '<span class="pronto mono">en preparación</span>'}
@@ -40,5 +40,13 @@ export function montarPortada(raiz) {
     </header>
     <section class="estante estante-ars" aria-label="Libros de computabilidad">
       ${LIBROS.filter((l) => l.fila === 'computabilidad').map(tomo).join('')}
+    </section>
+    <header class="fila-cabecera">
+      <p class="mono antetitulo">Todas las pruebas de la asignatura</p>
+      <h2>Exámenes</h2>
+      <p class="subtitulo">Las preguntas que salieron de verdad, con una visualización para entender qué piden, pistas que te guían y la solución paso a paso.</p>
+    </header>
+    <section class="estante estante-ars" aria-label="Exámenes">
+      ${LIBROS.filter((l) => l.fila === 'examenes').map(tomo).join('')}
     </section>`;
 }

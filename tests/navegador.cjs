@@ -47,11 +47,13 @@ t('sin internet: ninguna petición sale del servidor local y las fuentes cargan'
 const BASE_ARS = 'combinatoria/';
 const katexRotos = (pg) => pg.evaluate(() => [...document.querySelectorAll('.katex-error')].map((e) => e.title || e.textContent).slice(0, 3));
 
-t('portada: tres estanterías (5 de Teoría de Números, 3 de Combinatoria, 2 de Computabilidad)', async (b, pg) => {
+t('portada: cuatro estanterías (5 de Teoría de Números, 3 de Combinatoria, 2 de Computabilidad, 1 de Exámenes)', async (b, pg) => {
   const errores = await abrir(pg, 'index.html');
   await pg.waitForSelector('.tomo-ars');
   const filas = await pg.$$eval('.estante-ars', (es) => es.map((e) => e.querySelectorAll('.tomo-ars').length));
-  afirmar(JSON.stringify(filas) === '[5,3,2]', `tomos por fila: ${filas}`);
+  afirmar(JSON.stringify(filas) === '[5,3,2,1]', `tomos por fila: ${filas}`);
+  const ex = await pg.$eval('.estante-ars:last-of-type a.tomo-ars', (a) => a.getAttribute('href'));
+  afirmar(ex === 'combinatoria/examenes.html', `enlace de Exámenes: ${ex}`);
   const tn = await pg.$$eval('.estante-ars:first-of-type a.tomo-ars, .estante-ars a.tomo-ars', (as) => as.slice(0, 5).map((a) => a.getAttribute('href')));
   afirmar(JSON.stringify(tn) === JSON.stringify([1, 2, 3, 4, 5].map((n) => `combinatoria/libro.html?l=${n}`)), `enlaces: ${tn}`);
   afirmar(!errores.length, errores.join(' | '));
@@ -95,6 +97,30 @@ t('Teoría de Números: las cinco clases prácticas muestran todos sus ejercicio
     }
     afirmar(!errores.length, `cp${l.numero}: ${errores.join(' | ')}`);
   }
+});
+
+t('CP 8: la solución animada sigue sincronizada con los pasos', async (b, pg) => {
+  const errores = await abrir(pg, `${BASE_ARS}practica.html?l=8#cp8-1`);
+  await pg.click('.ejercicio .boton-secundario');
+  await pg.click('.solucion-sincronizada .razonamiento li:nth-child(3)');
+  const actual = await pg.$eval('.solucion-sincronizada .razonamiento li:nth-child(3)', (li) => li.classList.contains('actual'));
+  const contador = await pg.$eval('.sol-animacion .escena-contador', (e) => e.textContent);
+  afirmar(actual, 'el paso 3 no quedó resaltado');
+  afirmar(contador === '3 / 5', `contador: ${contador}`);
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('exámenes: lista y filtro', async (b, pg) => {
+  const errores = await abrir(pg, `${BASE_ARS}examenes.html`);
+  await pg.waitForSelector('.tarjeta-examen');
+  afirmar(await pg.$$eval('.tarjeta-examen', (x) => x.length) === 3, 'esperaba 3 tarjetas');
+  await pg.click('.filtro-examenes button:has-text("Mundial")');
+  afirmar(await pg.$$eval('.tarjeta-examen', (x) => x.length) === 1, 'el filtro Mundial debía dejar 1');
+  afirmar(pg.url().includes('tipo=mundial'), `url: ${pg.url()}`);
+  await abrir(pg, `${BASE_ARS}examenes.html?tipo=xyz`);
+  await pg.waitForSelector('.tarjeta-examen');
+  afirmar(await pg.$$eval('.tarjeta-examen', (x) => x.length) === 3, 'un tipo desconocido debía mostrar todos');
+  afirmar(!errores.length, errores.join(' | '));
 });
 
 // ---------------------------------------------------------------- ejecución

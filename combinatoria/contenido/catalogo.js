@@ -135,10 +135,16 @@ export const LIBROS = [
       p('11-10-rice', 'Rice', 'Casi nada es decidible'),
     ],
   },
+  {
+    numero: 12, romano: 'XII', fila: 'examenes', titulo: 'Exámenes', conferencia: 'Ordinarias, extraordinarios, mundiales y trabajos de control', disponible: true, practica: false,
+    color: 'oro', enlace: 'combinatoria/examenes.html',
+    ilustracion: '<rect x="30" y="6" width="44" height="40" rx="3" class="i-violeta"/><path d="M38 16h28M38 24h28M38 32h18" class="i-eje"/><circle cx="84" cy="34" r="8" class="i-oro-r"/>',
+    paradas: [],
+  },
 ];
 
 /** El nombre del tema de un libro, según su estantería. */
-export const tema = (libro) => ({ teoria: 'Teoría de Números', computabilidad: 'Computabilidad' })[libro?.fila] ?? 'Combinatoria';
+export const tema = (libro) => ({ teoria: 'Teoría de Números', computabilidad: 'Computabilidad', examenes: 'Exámenes' })[libro?.fila] ?? 'Combinatoria';
 
 export function buscarParada(id) {
   for (const libro of LIBROS) {

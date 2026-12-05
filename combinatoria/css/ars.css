@@ -252,3 +252,17 @@ a.estacion:hover { transform: scale(1.7); text-decoration: none; }
 
 /* colores de las macros de KaTeX (\cResto, \cSalto…) */
 .k-rosa { color: var(--rosa); } .k-cian { color: var(--cian); } .k-violeta { color: var(--violeta); } .k-oro { color: var(--oro); }
+
+/* ============ exámenes: la lista ============ */
+.filtro-examenes { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 8px; }
+.filtro-examenes button { background: var(--panel); color: var(--texto-2); border: 1px solid var(--borde-2); border-radius: 999px; padding: 6px 16px; font-size: 16px; cursor: pointer; }
+.filtro-examenes button.actual { color: #0a0800; background: var(--oro); border-color: var(--oro); }
+.curso-examenes h2 { font-weight: 400; font-size: 26px; margin: 30px 0 12px; color: var(--texto); }
+.tarjetas-examen { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.tarjeta-examen { display: grid; gap: 6px; padding: 18px 20px; background: var(--panel); border: 1px solid var(--borde-2); border-left: 4px solid var(--c, var(--oro)); border-radius: 12px; color: var(--texto); transition: transform .15s var(--salida), border-color .2s; }
+.tarjeta-examen:hover { transform: translateY(-2px); text-decoration: none; border-color: var(--c, var(--oro)); }
+.tarjeta-examen.t-ordinaria { --c: var(--oro); } .tarjeta-examen.t-extra { --c: var(--cian); } .tarjeta-examen.t-mundial { --c: var(--rosa); } .tarjeta-examen.t-tc { --c: var(--violeta); }
+.tipo-examen { color: var(--c); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+.titulo-examen { font-size: 20px; }
+.datos-examen { color: var(--texto-2); font-size: 15px; }
+.vacio-examenes { color: var(--texto-2); margin-top: 26px; }
