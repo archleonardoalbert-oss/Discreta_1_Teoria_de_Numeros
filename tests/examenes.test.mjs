@@ -329,3 +329,67 @@ test('Extra 2024 · p6: simulando todas las partidas, los tableros llenos son 1,
   for (let n = 1; n <= 5; n++) assert.equal(finales(n), tableroColores(n), `n = ${n}`);
   assert.deepEqual([1, 2, 3, 4, 5].map(tableroColores), [1, 3, 7, 25, 81]);
 });
+
+// ---------------------------------------------------------------- Mundial 2024: las cuentas, por fuerza bruta
+import { repartosUrnas, sinConsecutivosCirculo, hanoi } from '../combinatoria/contenido/examenes/mundial-2024.js';
+
+test('Mundial 2024 · p1: (a + b)! ⁄ (a! b!) es entero para a, b ≤ 12', () => {
+  const f = (n) => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; return r; };
+  for (let a = 1; a <= 12; a++) for (let b = 1; b <= 12; b++) assert.equal(f(a + b) % (f(a) * f(b)), 0n, `a = ${a}, b = ${b}`);
+});
+
+test('Mundial 2024 · p2: x⁵⁹ ≡ 604 (mod 2013) solo para x ≡ 10', () => {
+  const pot = (b, e, m) => { let r = 1n, x = BigInt(b) % m; let k = BigInt(e); while (k > 0n) { if (k & 1n) r = (r * x) % m; x = (x * x) % m; k >>= 1n; } return r; };
+  const sol = []; for (let x = 0; x < 2013; x++) if (pot(x, 59, 2013n) === 604n) sol.push(x);
+  assert.deepEqual(sol, [10]);
+  assert.equal(3 * 11 * 61, 2013);
+});
+
+test('Mundial 2024 · p3: 1000 parejas de consecutivos cubren {1, …, 2000}, y dos consecutivos son coprimos', () => {
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  const vistos = new Set();
+  for (let k = 1; k <= 1000; k++) { vistos.add(2 * k - 1); vistos.add(2 * k); assert.equal(gcd(2 * k - 1, 2 * k), 1); }
+  assert.equal(vistos.size, 2000);
+});
+
+test('Mundial 2024 · p4: 3 rojas, 3 azules y 3 verdes en 8 urnas sin vacías, sin usar todas a la fuerza: 10080', () => {
+  const memo = new Map();
+  const u = (k, r, a, v) => {
+    if (k === 0) return 1;
+    const c = `${k},${r},${a},${v}`; if (memo.has(c)) return memo.get(c);
+    let t = 0;
+    for (let x = 0; x <= r; x++) for (let y = 0; y <= a; y++) for (let z = 0; z <= v; z++) if (x + y + z > 0) t += u(k - 1, r - x, a - y, v - z);
+    memo.set(c, t); return t;
+  };
+  assert.equal(u(8, 3, 3, 3), 10080);
+  assert.equal(repartosUrnas(), 10080);
+});
+
+test('Mundial 2024 · p5: subconjuntos sin consecutivos ni 1 y n a la vez = F(n−1) + F(n+1)', () => {
+  for (let n = 3; n <= 14; n++) {
+    let c = 0;
+    for (let m = 0; m < 1 << n; m++) if (!(m & (m >> 1)) && !((m & 1) && (m >> (n - 1) & 1))) c++;
+    assert.equal(sinConsecutivosCirculo(n), c, `n = ${n}`);
+  }
+  assert.deepEqual([3, 4, 5, 6, 7].map(sinConsecutivosCirculo), [4, 7, 11, 18, 29]);
+});
+
+test('Mundial 2024 · p6: Torres de Hanói, el mínimo de movimientos por búsqueda en anchura = 2ⁿ − 1', () => {
+  for (let n = 1; n <= 6; n++) {
+    // estado: la torre de cada disco (disco 0 el más pequeño)
+    const inicio = '0'.repeat(n), meta = '2'.repeat(n);
+    const dist = new Map([[inicio, 0]]), cola = [inicio];
+    while (cola.length) {
+      const s = cola.shift();
+      if (s === meta) break;
+      const arriba = [-1, -1, -1];
+      for (let d = n - 1; d >= 0; d--) arriba[+s[d]] = d;
+      for (let de = 0; de < 3; de++) if (arriba[de] >= 0) for (let a = 0; a < 3; a++) if (a !== de && (arriba[a] < 0 || arriba[a] > arriba[de])) {
+        const t = s.slice(0, arriba[de]) + a + s.slice(arriba[de] + 1);
+        if (!dist.has(t)) { dist.set(t, dist.get(s) + 1); cola.push(t); }
+      }
+    }
+    assert.equal(dist.get(meta), hanoi(n), `n = ${n}`);
+    assert.equal(hanoi(n), 2 ** n - 1);
+  }
+});
