@@ -126,6 +126,20 @@ t('exámenes: lista y filtro', async (b, pg) => {
   afirmar(!errores.length, errores.join(' | '));
 });
 
+t('examen en móvil: ni la hoja ni el foco se salen de lo ancho de la pantalla', async (b, pg) => {
+  await pg.setViewportSize({ width: 390, height: 844 });
+  for (const ruta of ['examen.html?e=extra-2025', 'examen.html?e=extra-2025#p2']) {
+    await pg.goto('about:blank');
+    const errores = await abrir(pg, `${BASE_ARS}${ruta}`);
+    await pg.waitForSelector('.hoja-examen');
+    await pg.waitForTimeout(300);
+    const ancho = await pg.evaluate(() => ({ pagina: document.documentElement.scrollWidth, foco: document.querySelector('.foco-contenido')?.scrollWidth ?? 0, foc: document.querySelector('.foco-contenido')?.clientWidth ?? 0 }));
+    afirmar(ancho.pagina <= 390, `${ruta}: la página mide ${ancho.pagina}px de ancho`);
+    afirmar(ancho.foco <= ancho.foc + 1, `${ruta}: el foco mide ${ancho.foco}px para ${ancho.foc}px`);
+    afirmar(!errores.length, errores.join(' | '));
+  }
+});
+
 const EX = `${BASE_ARS}examen.html?e=prueba`;
 t('examen: foco y navegación con el teclado', async (b, pg) => {
   const errores = await abrir(pg, EX);

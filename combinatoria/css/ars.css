@@ -309,3 +309,7 @@ body.enfocado .pagina-examen { filter: blur(6px) brightness(.55); transform: sca
   .foco-contenido { padding: 18px 14px 30px; }
   .foco-enunciado { padding: 18px; font-size: 18px; }
 }
+
+/* Una fórmula en bloque más ancha que la pantalla se desplaza dentro de su caja, sin ensanchar la página. */
+.enunciado-examen .katex-display, .foco-contenido .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 2px 0; }
+.enunciado-examen, .foco-contenido { min-width: 0; overflow-wrap: anywhere; }
