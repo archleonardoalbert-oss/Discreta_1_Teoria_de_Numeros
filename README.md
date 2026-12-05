@@ -8,9 +8,9 @@ Teoría de Números · Combinatoria · Máquinas de Turing y decidibilidad
 ![Versión](https://img.shields.io/badge/versión-3.2.0-f4d345?style=flat-square)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-5fd4e8?style=flat-square)
 ![Sin conexión](https://img.shields.io/badge/funciona-sin%20internet-b48cff?style=flat-square)
-![Pruebas](https://img.shields.io/badge/pruebas-122%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
+![Pruebas](https://img.shields.io/badge/pruebas-147%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
 
-<img src="docs/capturas/portada.webp" alt="Portada: tres estanterías de libros, una por bloque de la asignatura" width="860">
+<img src="docs/capturas/portada.webp" alt="Portada: cuatro estanterías, una por bloque de la asignatura y otra con los exámenes" width="860">
 
 </div>
 
@@ -23,6 +23,7 @@ y ejercicios corregidos.
 |---|---|
 | **81 paradas** en 10 libros | una idea por parada, con su animación, su demostración y sus retos |
 | **84 ejercicios** de 8 clases prácticas | pistas graduadas y solución paso a paso; en Combinatoria, animada paso a paso |
+| **Exámenes reales** del curso 2025 | cada pregunta con visualización, pistas que guían y solución animada |
 | **Rigor verificable** | cada cuenta de los ejemplos y soluciones está comprobada por código |
 | **Sin instalación** | un ejecutable para Windows, Linux o macOS; no necesita internet |
 
@@ -154,6 +155,33 @@ transiciones**. Las máquinas de la conferencia se ejecutan tal como aparecen en
 </tr>
 </table>
 
+### Exámenes
+
+La cuarta estantería reúne las pruebas reales de la asignatura, ordenadas por curso y por tipo: Ordinaria,
+Extraordinario y Mundial. Un filtro deja ver solo un tipo. Por ahora están las tres pruebas del curso 2025.
+
+Cada examen se abre tal como se entregó, sobre una hoja de papel. Al tocar una pregunta, la página se centra
+en ella y ofrece tres ayudas, de menos a más:
+
+- **Visualizar.** Un caso pequeño del problema, para entender qué se pide. No adelanta la idea clave. Solo
+  aparece en las preguntas donde un dibujo ayuda.
+- **Pistas.** La primera dice qué contenidos del curso hacen falta, con enlaces a sus paradas. La segunda
+  apunta al teorema. Las siguientes guían, poco a poco, hacia un camino que lleva a la respuesta.
+- **Solución.** Usa solo contenidos del curso y explica el porqué de cada paso. Una animación sincronizada
+  enseña cada paso.
+
+Si una pregunta necesita algo que no se dio en el curso, como las relaciones de recurrencia, se dice
+claramente. Siempre que se puede, se resuelve por otra vía: contando, o con una suma telescópica. Las
+erratas de los enunciados originales se corrigen y quedan marcadas: al pasar el cursor se ve el texto del
+PDF.
+
+<div align="center">
+<img src="docs/capturas/examen.webp" alt="Modo foco de un examen: la solución paso a paso junto a su animación" width="860">
+<br>
+<sub>Prueba Final 2025, pregunta 5: los cubrimientos de una tira de $2 \times n$ se cuentan como filas de
+bloques. Con $n = 4$ son once, y aquí están los once.</sub>
+</div>
+
 ---
 
 ## Cómo se aprende una idea
@@ -260,17 +288,20 @@ elaboración propia de esta biblioteca, no del profesorado.
 ### Estructura
 
 ```
-index.html                 portada: las tres estanterías
+index.html                 portada: las cuatro estanterías
 abrir-biblioteca           servidor local para desarrollo (Python 3, sin dependencias)
 combinatoria/              el motor de todos los libros
   concepto.html            una parada (seis etapas)
   libro.html               índice de un libro
   practica.html            clase práctica
+  examenes.html            lista de exámenes, con filtro por tipo
+  examen.html              un examen: la hoja y el modo foco de cada pregunta
   motor/                   escena en Canvas 2D + KaTeX, etapas, retos, prácticas, progreso
   nucleo/                  aritmética (mcd, Bézout, Teorema Chino, φ) y simulador de Turing
   contenido/catalogo.js    los libros, sus estanterías y sus paradas
   contenido/<n>/           una parada por archivo; practica.js y, en 7–9, animaciones.js
   contenido/tn/            textos de las conferencias 1 a 6 y sus clases prácticas
+  contenido/examenes/      un archivo por examen y, en animaciones/, sus escenas
 motor/                     portada y redirección de los enlaces antiguos
 vendor/                    KaTeX y fuentes, para funcionar sin conexión
 fuentes/                   PDF de las conferencias y clases prácticas de Teoría de Números
@@ -288,13 +319,13 @@ número produce siempre el mismo dibujo, y las pruebas pueden recorrer cada esce
 ### Pruebas
 
 ```sh
-node --test tests/*.test.mjs      # 122 pruebas, solo necesita Node.js 18 o posterior
+node --test tests/*.test.mjs      # 147 pruebas, solo necesita Node.js 18 o posterior
 sh tests/navegador.sh             # portada, enlaces, paradas y prácticas en Chromium
 ```
 
 Comprueban, entre otras cosas:
 - la aritmética del núcleo;
-- las respuestas de todas las clases prácticas, por fuerza bruta;
+- las respuestas de todas las clases prácticas y de todos los exámenes, por fuerza bruta;
 - que cada máquina de Turing reconoce lo que dice, o falla como se afirma;
 - que cada escena dibuja todos sus pasos con todas sus entradas, sin textos fuera del lienzo;
 - que cada solución animada tiene un paso de animación por cada paso de la solución.
