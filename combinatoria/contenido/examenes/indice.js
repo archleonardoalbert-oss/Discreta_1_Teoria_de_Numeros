@@ -14,6 +14,9 @@ export const EXAMENES = [
   e('mundial-2025', '2025', 'mundial', 'Mundial 2025', 5),
   e('extra-2024', '2024', 'extra', 'Extraordinario 2024', 6),
   e('mundial-2024', '2024', 'mundial', 'Mundial 2024', 6),
+  e('tc1-2024', '2024', 'tc', 'Trabajo de control 1', 4),
+  e('tc2-2024', '2024', 'tc', 'Trabajo de control 2', 3),
+  e('tc3-2024', '2024', 'tc', 'Trabajo de control 3', 3),
 ];
 
 export const nombreTipo = (id) => TIPOS.find((t) => t.id === id)?.nombre ?? id;

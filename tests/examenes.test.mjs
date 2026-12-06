@@ -393,3 +393,76 @@ test('Mundial 2024 · p6: Torres de Hanói, el mínimo de movimientos por búsqu
     assert.equal(hanoi(n), 2 ** n - 1);
   }
 });
+
+// ---------------------------------------------------------------- Trabajos de control de 2024
+import { sumaCoprimos } from '../combinatoria/contenido/examenes/tc1-2024.js';
+import { formaCerradaA, cadenas010 } from '../combinatoria/contenido/examenes/tc3-2024.js';
+
+const mcd = (a, b) => (b ? mcd(b, a % b) : a);
+const esPrimoN = (n) => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+const binom = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 0; i < k; i++) r = (r * (n - i)) / (i + 1); return Math.round(r); };
+
+test('TC1 2024 · p1: con p, q, r primos y n ≥ 2, pⁿ + qⁿ nunca es r²', () => {
+  const P = []; for (let p = 2; P.length < 30; p++) if (esPrimoN(p)) P.push(p);
+  for (const p of P) for (const q of P) for (let n = 2n; n <= 7n; n++) {
+    const s = BigInt(p) ** n + BigInt(q) ** n;
+    let r = BigInt(Math.floor(Math.sqrt(Number(s)))); while (r * r > s) r--; while ((r + 1n) * (r + 1n) <= s) r++;
+    assert.ok(!(r * r === s && esPrimoN(Number(r))), `${p}, ${q}, ${n}`);
+  }
+});
+
+test('TC1 2024 · p2: C = A + B y A, B, C coprimos dos a dos', () => {
+  for (let a = 1; a <= 40; a++) for (let b = 1; b <= 40; b++) {
+    const g = mcd(a, b), A = a / g, B = b / g, C = (a + b) / g;
+    assert.equal(A + B, C); assert.equal(mcd(A, B), 1); assert.equal(mcd(A, C), 1); assert.equal(mcd(B, C), 1);
+  }
+});
+
+test('TC1 2024 · p3: la suma de los i ≤ 2n coprimos con n es 2nφ(n) (y 3 si n = 1)', () => {
+  for (let n = 1; n <= 150; n++) {
+    let s = 0; for (let i = 1; i <= 2 * n; i++) if (mcd(i, n) === 1) s += i;
+    assert.equal(sumaCoprimos(n), s, `n = ${n}`);
+  }
+});
+
+test('TC1 2024 · variante: con (a, b) = 1, a + b | aⁿ + bⁿ para todos si n es impar y solo para a = b = 1 si es par', () => {
+  for (let n = 1; n <= 6; n++) for (let a = 1; a <= 25; a++) for (let b = 1; b <= 25; b++) if (mcd(a, b) === 1) {
+    const divide = (BigInt(a) ** BigInt(n) + BigInt(b) ** BigInt(n)) % BigInt(a + b) === 0n;
+    assert.equal(divide, n % 2 === 1 || (a === 1 && b === 1), `n = ${n}, a = ${a}, b = ${b}`);
+  }
+});
+
+test('TC2 2024 · p2: dos binomiales de la misma fila (1 < a ≠ b < n) nunca son coprimos, y p | C(2p, p) − 2', () => {
+  for (let n = 4; n <= 40; n++) for (let a = 2; a < n; a++) for (let b = 2; b < n; b++) if (a !== b) assert.ok(mcd(binom(n, a), binom(n, b)) > 1, `${n}, ${a}, ${b}`);
+  for (const p of [2, 3, 5, 7, 11, 13]) assert.equal((binom(2 * p, p) - 2) % p, 0);
+});
+
+test('TC2 2024 · p3: Σ k(n−k) = Σ C(k, 2) = C(n+1, 3), y Σ k²C(n, k) = 2ⁿ⁻²n(n+1) (con k sin cuadrado no vale)', () => {
+  for (let n = 1; n <= 25; n++) {
+    let izq = 0, der = 0, k2 = 0, k1 = 0;
+    for (let k = 1; k <= n; k++) { izq += k * (n - k); der += binom(k, 2); k2 += k * k * binom(n, k); k1 += k * binom(n, k); }
+    assert.equal(izq, der); assert.equal(izq, binom(n + 1, 3));
+    assert.equal(4 * k2, 2 ** n * n * (n + 1));
+    if (n >= 2) assert.notEqual(4 * k1, 2 ** n * n * (n + 1));
+  }
+});
+
+test('TC3 2024 · p1: la forma cerrada coincide con la recurrencia', () => {
+  const A = [1, 5];
+  for (let n = 2; n <= 20; n++) A.push(2 * A[n - 1] - A[n - 2] + 4 + n * 2 ** n);
+  for (let n = 0; n <= 20; n++) assert.equal(formaCerradaA(n), A[n], `n = ${n}`);
+});
+
+test('TC3 2024 · p2: cadenas que empiezan y terminan en 0, sin 00 ni 111, por fuerza bruta', () => {
+  for (let n = 1; n <= 18; n++) {
+    let c = 0;
+    for (let m = 0; m < 2 ** n; m++) { const s = m.toString(2).padStart(n, '0'); if (s[0] === '0' && s[n - 1] === '0' && !s.includes('00') && !s.includes('111')) c++; }
+    assert.equal(cadenas010(n), c, `n = ${n}`);
+  }
+});
+
+test('TC3 2024 · p3: 1022 subconjuntos propios no vacíos, sumas entre 1 y 855', () => {
+  assert.equal(2 ** 10 - 2, 1022);
+  assert.equal([91, 92, 93, 94, 95, 96, 97, 98, 99].reduce((s, x) => s + x, 0), 855);
+  assert.ok(1022 > 855);
+});
