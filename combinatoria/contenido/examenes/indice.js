@@ -19,6 +19,8 @@ export const EXAMENES = [
   e('tc3-2024', '2024', 'tc', 'Trabajo de control 3', 3),
   e('tc1-2025', '2025', 'tc', 'Trabajo de control 1', 3),
   e('tc2-2025', '2025', 'tc', 'Trabajo de control 2', 3),
+  e('tc1-2025-26', '2025-26', 'tc', 'Trabajo de control 1', 3),
+  e('tc2-2025-26', '2025-26', 'tc', 'Trabajo de control 2', 3),
 ];
 
 export const nombreTipo = (id) => TIPOS.find((t) => t.id === id)?.nombre ?? id;

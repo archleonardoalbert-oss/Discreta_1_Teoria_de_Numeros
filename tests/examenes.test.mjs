@@ -519,3 +519,60 @@ test('TC2 2025 · p3: toda lista de A·B + 1 enteros distintos tiene creciente >
   const perms = (a) => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p])));
   for (const [A, B] of [[1, 1], [2, 1], [1, 2], [2, 2], [3, 2]]) for (const p of perms([...Array(A * B + 1).keys()])) assert.ok(largo(p, (x, y) => x < y) > A || largo(p, (x, y) => x > y) > B);
 });
+
+// ---------------------------------------------------------------- Trabajos de control del curso 2025-26
+import { phiNP } from '../combinatoria/contenido/examenes/tc1-2025-26.js';
+import { sumaAlternante, sinDosEnTres } from '../combinatoria/contenido/examenes/tc2-2025-26.js';
+
+test('TC-1 2025-26 · p1: φ(np) = pφ(n) si p | n y (p − 1)φ(n) si no', () => {
+  const mcdN = (a, b) => (b ? mcdN(b, a % b) : a);
+  const phi = (n) => { let c = 0; for (let i = 1; i <= n; i++) if (mcdN(i, n) === 1) c++; return c; };
+  for (const p of [2, 3, 5, 7, 11]) for (let n = 1; n <= 60; n++) assert.equal(phiNP(n, p, phi(n)), phi(n * p), `n = ${n}, p = ${p}`);
+});
+
+test('TC-1 2025-26 · p2: (20!)⁴⁶ deja resto 6 al dividir por 23', () => {
+  let f = 1n; for (let i = 2n; i <= 20n; i++) f *= i;
+  let r = 1n, b = f % 23n; for (let i = 0; i < 46; i++) r = (r * b) % 23n;
+  assert.equal(r, 6n);
+  assert.equal(f % 23n, 11n);
+});
+
+test('TC-1 2025-26 · p3: ningún n > 1 divide a 2ⁿ − 1 (hasta 5000)', () => {
+  for (let n = 2n; n <= 5000n; n++) {
+    let r = 1n, b = 2n % n, e = n; while (e > 0n) { if (e & 1n) r = (r * b) % n; b = (b * b) % n; e >>= 1n; }
+    assert.notEqual((r - 1n + n) % n, 0n, `n = ${n}`);
+  }
+});
+
+test('TC-2 2025-26 · p1: con más de 2ⁿ⁻¹ subconjuntos, dos son disjuntos (n ≤ 4, todas las familias de ese tamaño mínimo)', () => {
+  for (let n = 1; n <= 4; n++) {
+    const total = 1 << n, k = (1 << (n - 1)) + 1;
+    // recorrer todas las familias de k subconjuntos
+    const rec = (desde, elegidos) => {
+      if (elegidos.length === k) { assert.ok(elegidos.some((a, i) => elegidos.some((b, j) => i < j && (a & b) === 0)), `n = ${n}`); return; }
+      for (let s = desde; s < total; s++) rec(s + 1, [...elegidos, s]);
+    };
+    rec(0, []);
+  }
+});
+
+test('TC-2 2025-26 · p2: la suma de las sumas alternantes de todos los subconjuntos de Nₙ es n·2ⁿ⁻¹', () => {
+  for (let n = 1; n <= 12; n++) {
+    let t = 0;
+    for (let m = 0; m < 1 << n; m++) {
+      const S = []; for (let i = n; i >= 1; i--) if (m >> (i - 1) & 1) S.push(i);
+      t += S.reduce((s, x, i) => s + (i % 2 ? -x : x), 0);
+    }
+    assert.equal(sumaAlternante(n), t, `n = ${n}`);
+    assert.equal(t, n * 2 ** (n - 1));
+  }
+});
+
+test('TC-2 2025-26 · p3: subconjuntos de N₁₂ con a lo sumo un elemento en cada tres consecutivos: 129', () => {
+  for (let n = 1; n <= 16; n++) {
+    let c = 0;
+    for (let m = 0; m < 1 << n; m++) { let ok = true; for (let i = 0; i + 2 < n && ok; i++) if (((m >> i) & 1) + ((m >> (i + 1)) & 1) + ((m >> (i + 2)) & 1) > 1) ok = false; if (n === 2 && (m & 1) && (m & 2)) ok = false; if (ok) c++; }
+    assert.equal(sinDosEnTres(n), c, `n = ${n}`);
+  }
+  assert.equal(sinDosEnTres(12), 129);
+});

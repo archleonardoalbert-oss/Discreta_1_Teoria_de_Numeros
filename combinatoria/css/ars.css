@@ -262,8 +262,8 @@ a.estacion:hover { transform: scale(1.7); text-decoration: none; }
 .filtro-examenes button:hover { color: var(--texto); }
 .filtro-examenes button.actual { background: var(--panel); color: var(--texto); box-shadow: inset 0 0 0 1px var(--borde-2); }
 .punto-tipo { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.curso-examenes { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 28px; margin-top: 44px; align-items: start; }
-.anio-curso { margin: 0; padding-top: 8px; font-size: 42px; font-weight: 600; line-height: 1; color: transparent; -webkit-text-stroke: 1px #e6e9f673; letter-spacing: .01em; }
+.curso-examenes { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 28px; margin-top: 44px; align-items: start; }
+.anio-curso { margin: 0; padding-top: 8px; white-space: nowrap; font-size: 38px; font-weight: 600; line-height: 1; color: transparent; -webkit-text-stroke: 1px #e6e9f673; letter-spacing: .01em; }
 .tarjetas-examen { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
 .tarjeta-examen { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 6px; padding: 22px 22px 20px 24px; border-radius: 16px; color: var(--texto);
   background: linear-gradient(160deg, #14182ce6, #0a0c16e6); border: 1px solid var(--borde); transition: transform .2s var(--salida), border-color .2s, box-shadow .2s; }
