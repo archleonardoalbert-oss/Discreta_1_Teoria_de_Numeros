@@ -466,3 +466,56 @@ test('TC3 2024 · p3: 1022 subconjuntos propios no vacíos, sumas entre 1 y 855'
   assert.equal([91, 92, 93, 94, 95, 96, 97, 98, 99].reduce((s, x) => s + x, 0), 855);
   assert.ok(1022 > 855);
 });
+
+// ---------------------------------------------------------------- Trabajos de control de 2025
+import { mcdFactorial } from '../combinatoria/contenido/examenes/tc1-2025.js';
+import { paresMcm } from '../combinatoria/contenido/examenes/tc2-2025.js';
+
+test('TC1 2025 · p1: los cuadrados dejan resto 0 o 1 entre 4; 10083 deja 3 y no es suma de dos cuadrados', () => {
+  assert.deepEqual([0, 1, 2, 3].map((x) => (x * x) % 4), [0, 1, 0, 1]);
+  assert.equal(10083 % 4, 3);
+  for (let a = 0; a * a <= 10083; a++) { const b2 = 10083 - a * a; const b = Math.round(Math.sqrt(b2)); assert.notEqual(b * b, b2); }
+});
+
+test('TC1 2025 · p2: (n! + 1, (n+1)!) = n + 1 si n + 1 es primo y 1 si no', () => {
+  const mcdB = (a, b) => (b ? mcdB(b, a % b) : a);
+  let f = 1n;
+  for (let n = 2; n <= 40; n++) {
+    f *= BigInt(n);
+    const esperado = BigInt(mcdFactorial(n));
+    assert.equal(mcdB(f + 1n, f * BigInt(n + 1)), esperado, `n = ${n}`);
+  }
+});
+
+test('TC1 2025 · p3: solo n = 1, 3, 9 hacen que toda permutación de cifras de un múltiplo sea múltiplo', () => {
+  const perms = (s) => (s.length <= 1 ? [s] : [...new Set([...s].flatMap((c, i) => perms(s.slice(0, i) + s.slice(i + 1)).map((p) => c + p)))]);
+  const buenos = [];
+  for (let n = 1; n <= 60; n++) {
+    let ok = true;
+    for (let m = n; m < 20000 && ok; m += n) for (const p of perms(String(m))) if (Number(p) % n) { ok = false; break; }
+    if (ok) buenos.push(n);
+  }
+  assert.deepEqual(buenos, [1, 3, 9]);
+  // el múltiplo que empieza por «10»: siempre hay uno en [10·10^k, 11·10^k) con 10^k ≥ n
+  for (let n = 1; n <= 500; n++) { const k = String(n).length; const lo = 10 * 10 ** k; const m = Math.ceil(lo / n) * n; assert.ok(m < 11 * 10 ** k); }
+});
+
+test('TC2 2025 · p1: los pares (a, b) con mcm(a, b) = n son ∏(2eᵢ + 1)', () => {
+  const mcdN = (a, b) => (b ? mcdN(b, a % b) : a);
+  for (let n = 1; n <= 400; n++) {
+    let c = 0;
+    for (let a = 1; a <= n; a++) if (n % a === 0) for (let b = 1; b <= n; b++) if (n % b === 0 && (a / mcdN(a, b)) * b === n) c++;
+    assert.equal(paresMcm(n), c, `n = ${n}`);
+  }
+});
+
+test('TC2 2025 · p2: (3!)ⁿ divide a (3n)! para n ≤ 30', () => {
+  let f = 1n;
+  for (let n = 1n; n <= 30n; n++) { for (let k = 3n * n - 2n; k <= 3n * n; k++) f *= k; assert.equal(f % 6n ** n, 0n); }
+});
+
+test('TC2 2025 · p3: toda lista de A·B + 1 enteros distintos tiene creciente > A o decreciente > B', () => {
+  const largo = (l, cmp) => { const L = l.map(() => 1); for (let i = 0; i < l.length; i++) for (let j = 0; j < i; j++) if (cmp(l[j], l[i])) L[i] = Math.max(L[i], L[j] + 1); return Math.max(...L); };
+  const perms = (a) => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p])));
+  for (const [A, B] of [[1, 1], [2, 1], [1, 2], [2, 2], [3, 2]]) for (const p of perms([...Array(A * B + 1).keys()])) assert.ok(largo(p, (x, y) => x < y) > A || largo(p, (x, y) => x > y) > B);
+});
