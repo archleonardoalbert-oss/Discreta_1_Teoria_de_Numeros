@@ -534,12 +534,13 @@ t('taller: pistas de una en una y la máquina de referencia con aviso', async (b
 t('taller: la lista de retos filtra por tipo y nivel y enlaza al taller libre', async (b, pg) => {
   const errores = await abrir(pg, `${BASE_ARS}taller.html`);
   await pg.waitForSelector('.tarjeta-reto');
-  afirmar((await pg.$$('.tarjeta-reto')).length === 43, 'debían salir 43 retos');
+  afirmar((await pg.$$('.tarjeta-reto:not(.de-examen)')).length === 43, 'debían salir 43 retos');
+  afirmar(await pg.$('.retos-de-examen .tarjeta-reto[href*="ex-cotejo"]'), 'los retos de examen, en su sección');
   await pg.click('.filtros-taller [data-f=calcular]');
-  const calc = await pg.$$eval('.tarjeta-reto', (x) => x.map((t) => t.dataset.tipo));
+  const calc = await pg.$$eval('.tarjeta-reto:not(.de-examen)', (x) => x.map((t) => t.dataset.tipo));
   afirmar(calc.length > 15 && calc.every((t) => t === 'calcular'), `filtro calcular: ${calc.length}`);
   await pg.click('.filtros-taller [data-f=nivel5]');
-  afirmar((await pg.$$('.tarjeta-reto')).length === 4, 'nivel 5: cuatro retos');
+  afirmar((await pg.$$('.tarjeta-reto:not(.de-examen)')).length === 4, 'nivel 5: cuatro retos');
   afirmar(await pg.$('a[href="maquina.html?r=libre"]'), 'enlace al taller libre');
   afirmar(!errores.length, errores.join(' | '));
 });

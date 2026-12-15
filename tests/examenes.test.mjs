@@ -599,3 +599,78 @@ test('validarExamen: con numeración original los números solo tienen que crece
   assert.deepEqual(validarExamen(base), []);
   assert.ok(validarExamen({ ...base, preguntas: [...base.preguntas].reverse() }).length);
 });
+
+// ---------------------------------------------------------------- Final 2026-27
+import { coteja, sumasParciales, permutacionResidual } from '../combinatoria/contenido/examenes/final-2026-27.js';
+import { buscarReto, RETOS_EXAMEN } from '../combinatoria/contenido/taller/retos.js';
+import { leerTexto, validar as validarMT, correr, comprobar as comprobarMT } from '../combinatoria/nucleo/taller.js';
+
+test('Final 2026-27 · p1: el mcd de n¹³ − n para n ≤ 300 es 2730 = 2·3·5·7·13, los primos con p − 1 | 12', () => {
+  const mcd = (a, b) => (b ? mcd(b, a % b) : a);
+  let g = 0n;
+  for (let n = 1n; n <= 300n; n++) g = mcd(g, n ** 13n - n);
+  assert.equal(g, 2730n);
+  const primos = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37];
+  assert.deepEqual(primos.filter((p) => 12 % (p - 1) === 0), [2, 3, 5, 7, 13]);
+  assert.equal(2n ** 13n - 2n, 8190n);
+  assert.notEqual((3n ** 13n - 3n) % 9n, 0n, 'n = 3 descarta el 9');
+});
+
+test('Final 2026-27 · p2: 3960 tiene 16 divisores de tres cifras (los de su pareja entre 4 y 39) y hay 884 que no lo son', () => {
+  const div = [...Array(3960).keys()].map((i) => i + 1).filter((d) => 3960 % d === 0);
+  assert.equal(div.length, 48);
+  const tres = div.filter((d) => d >= 100 && d <= 999);
+  assert.equal(tres.length, 16);
+  assert.equal(div.filter((e) => e >= 4 && e <= 39).length, 16);
+  assert.deepEqual(tres.map((d) => 3960 / d).sort((a, b) => a - b), div.filter((e) => e >= 4 && e <= 39));
+  assert.equal(900 - tres.length, 884);
+});
+
+test('Final 2026-27 · p3: la permutación existe exactamente para n = 1 y n par (fuerza bruta hasta 9; construcción hasta 80)', () => {
+  const perms = (a) => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r])));
+  const sirve = (p, n) => new Set(sumasParciales(p).map((s) => s % n)).size === n;
+  for (let n = 1; n <= 9; n++) {
+    const existe = perms([...Array(n).keys()].map((i) => i + 1)).some((p) => sirve(p, n));
+    assert.equal(existe, n === 1 || n % 2 === 0, `n = ${n}`);
+  }
+  for (let n = 2; n <= 80; n += 2) {
+    const p = permutacionResidual(n);
+    assert.deepEqual([...p].sort((a, b) => a - b), [...Array(n).keys()].map((i) => i + 1));
+    assert.ok(sirve(p, n), `construcción n = ${n}`);
+  }
+  assert.deepEqual(permutacionResidual(6), [6, 1, 4, 3, 2, 5]);
+});
+
+test('Final 2026-27 · p4: todo K6 bicolor tiene un triángulo de un color (las 2¹⁵ coloraciones)', () => {
+  const aristas = []; for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) aristas.push([i, j]);
+  const idx = (i, j) => aristas.findIndex(([a, b]) => a === Math.min(i, j) && b === Math.max(i, j));
+  for (let m = 0; m < 1 << 15; m++) {
+    const c = (i, j) => (m >> idx(i, j)) & 1;
+    let hay = false;
+    for (let a = 0; a < 6 && !hay; a++) for (let b = a + 1; b < 6 && !hay; b++) for (let d = b + 1; d < 6 && !hay; d++) hay = c(a, b) === c(a, d) && c(a, b) === c(b, d);
+    assert.ok(hay, `coloración ${m}`);
+  }
+  assert.equal(Math.ceil(16 / 3), 6);
+});
+
+test('Final 2026-27 · p5: la máquina del cotejo decide E|w igual que el cotejador, y rechaza las entradas mal formadas', () => {
+  const r = buscarReto('ex-cotejo');
+  assert.ok(r && RETOS_EXAMEN.includes(r));
+  const M = leerTexto(r.referencia).maquina;
+  assert.deepEqual(validarMT(M), []);
+  const sobre = (alf, n) => { const out = ['']; for (let k = 1; k <= n; k++) for (let i = 0; i < alf.length ** k; i++) { let s = '', x = i; for (let j = 0; j < k; j++) { s = alf[x % alf.length] + s; x = Math.floor(x / alf.length); } out.push(s); } return out; };
+  // todas las cadenas sobre {0,1,?,*,|} hasta largo 6: bien y mal formadas
+  for (const s of sobre('01?*|', 6)) {
+    const partes = s.split('|');
+    const bien = partes.length === 2 && /^[01?]*\*?[01?]*$/.test(partes[0]) && /^[01]*$/.test(partes[1]);
+    const esperado = bien && coteja(partes[0], partes[1]);
+    assert.equal(correr(M, s).fin === 'acepta', esperado, `«${s}»`);
+  }
+  assert.ok(coteja('1?*0', '10110'));
+  assert.equal(comprobarMT(r, M).fallo, null);
+});
+
+test('Final 2026-27 · p6: el decisor de C termina siempre y no encuentra contraejemplos hasta 20 000', async () => {
+  const { enC } = await import('../combinatoria/contenido/examenes/final-2026-27.js');
+  for (let n = 0; n <= 20000; n++) assert.equal(enC(n), false, `n = ${n}`);
+});
