@@ -10,7 +10,7 @@ const prueba = [
 ];
 
 test('agrupar: cursos del más reciente al más antiguo y tipos en orden fijo', () => {
-  assert.deepEqual(TIPOS.map((t) => t.id), ['ordinaria', 'extra', 'mundial', 'tc']);
+  assert.deepEqual(TIPOS.map((t) => t.id), ['ordinaria', 'extra', 'mundial', 'tc', 'ejercicios']);
   const g = agrupar(prueba, 'todos');
   assert.deepEqual(g.map((x) => x.curso), ['2025', '2024']);
   assert.deepEqual(g[0].examenes.map((e) => e.tipo), ['ordinaria', 'extra', 'mundial', 'tc']);
@@ -575,4 +575,27 @@ test('TC-2 2025-26 · p3: subconjuntos de N₁₂ con a lo sumo un elemento en c
     assert.equal(sinDosEnTres(n), c, `n = ${n}`);
   }
   assert.equal(sinDosEnTres(12), 129);
+});
+
+// ---------------------------------------------------------------- fase 4: sin fecha, modelo B, Discreta II, numeración original
+test('agrupar: los exámenes sin curso van a un grupo «sin fecha» al final', () => {
+  const g = agrupar([{ id: 'x', curso: null, tipo: 'ejercicios' }, { id: 'y', curso: '2006-07', tipo: 'ordinaria' }, { id: 'z', curso: '2026-27', tipo: 'extra' }]);
+  assert.deepEqual(g.map((x) => x.curso), ['2026-27', '2006-07', null]);
+});
+
+test('agrupar: el filtro «md2» deja solo los de Discreta II', () => {
+  const g = agrupar([{ id: 'a', curso: '2025', tipo: 'ordinaria' }, { id: 'b', curso: '2023-24', tipo: 'ordinaria', asignatura: 'II' }], 'md2');
+  assert.deepEqual(g.flatMap((x) => x.examenes.map((e) => e.id)), ['b']);
+});
+
+test('tituloTarjeta y faltantes: modelo B, hoja de ejercicios y grupo sin fecha', () => {
+  assert.equal(tituloTarjeta({ tipo: 'extra', titulo: 'x', modelo: 'B' }), 'Reevaluación · modelo B');
+  assert.equal(tituloTarjeta({ tipo: 'ejercicios', titulo: 'Ejercicios extra' }), 'Ejercicios extra');
+  assert.deepEqual(faltantes({ curso: null, examenes: [{ tipo: 'ordinaria' }] }), []);
+});
+
+test('validarExamen: con numeración original los números solo tienen que crecer', () => {
+  const base = { numeracionOriginal: true, preguntas: [1, 5].map((numero, i) => ({ ...prueba1.preguntas[0], id: `p${i + 1}`, numero })) };
+  assert.deepEqual(validarExamen(base), []);
+  assert.ok(validarExamen({ ...base, preguntas: [...base.preguntas].reverse() }).length);
 });

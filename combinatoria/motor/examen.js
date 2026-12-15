@@ -91,7 +91,7 @@ function mesaPregunta(p, total, { registrar }) {
 
   const izq = h('div', { className: 'mesa-izq' },
     h('div', { className: 'cabeza-mesa' },
-      h('span', { className: 'foco-titulo mono', textContent: `Pregunta ${p.numero} de ${total}` }),
+      h('span', { className: 'foco-titulo mono', textContent: total ? `Pregunta ${p.numero} de ${total}` : `Pregunta ${p.numero}` }),
       h('div', { className: 'foco-enunciado' }, html('div', p.enunciado, 'enunciado-examen')),
       p.fueraDelCurso ? html('p', '<b>Fuera del curso.</b> Esto no se dio en la asignatura; aun así, aquí tienes una forma elegante de resolverlo.', 'marca-fuera') : null,
       barraPestanas),
@@ -140,12 +140,12 @@ export async function montarExamen(raiz, id, { progreso = crearProgreso() } = {}
   document.title = `${meta.titulo} · Exámenes`;
 
   const items = ex.preguntas.map((p) => {
-    const li = h('li', { className: 'pregunta-hoja', tabIndex: 0, role: 'button', ariaLabel: `Abrir la pregunta ${p.numero}` }, html('div', p.enunciado, 'enunciado-examen'));
+    const li = h('li', { className: 'pregunta-hoja', tabIndex: 0, role: 'button', ariaLabel: `Abrir la pregunta ${p.numero}`, value: p.numero }, html('div', p.enunciado, 'enunciado-examen'));
     const marca = h('span', { className: 'sello', hidden: true });
     li.append(marca, h('span', { className: 'abrir-hoja', ariaHidden: 'true', textContent: 'Abrir ↵' }));
     return { li, marca, p };
   });
-  const hoja = h('article', { className: 'hoja-examen' }, html('header', ex.cabecera, 'cabecera-examen'), h('ol', { className: 'preguntas-hoja' }, ...items.map((x) => x.li)));
+  const hoja = h('article', { className: 'hoja-examen' }, html('header', ex.cabecera, 'cabecera-examen'), ex.nota ? html('p', ex.nota, 'nota-hoja') : null, h('ol', { className: 'preguntas-hoja' }, ...items.map((x) => x.li)));
 
   // --- el foco: barra con un punto por pregunta y, debajo, la mesa de la pregunta actual
   const puntos = ex.preguntas.map((p, i) => h('button', { type: 'button', className: 'punto', textContent: String(p.numero), title: `Pregunta ${p.numero}` }));
@@ -181,7 +181,7 @@ export async function montarExamen(raiz, id, { progreso = crearProgreso() } = {}
     fijarMarcas();
     transicion(() => {
       const p = ex.preguntas[i];
-      if (!mesas.has(p.id)) mesas.set(p.id, mesaPregunta(p, total, { registrar: (n) => { progreso.registrar(clave, p.id, n); fijarMarcas(); } }));
+      if (!mesas.has(p.id)) mesas.set(p.id, mesaPregunta(p, ex.numeracionOriginal ? null : total, { registrar: (n) => { progreso.registrar(clave, p.id, n); fijarMarcas(); } }));
       const m = mesas.get(p.id);
       contenido.replaceChildren(m.el);
       foco.hidden = false; document.body.classList.add('enfocado');

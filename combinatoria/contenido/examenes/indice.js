@@ -4,9 +4,13 @@ export const TIPOS = [
   { id: 'extra', nombre: 'Extraordinario', explica: 'la reevaluación' },
   { id: 'mundial', nombre: 'Mundial', explica: 'la última oportunidad' },
   { id: 'tc', nombre: 'Trabajo de control', explica: 'durante el semestre' },
+  { id: 'ejercicios', nombre: 'Hoja de ejercicios', explica: 'para practicar' },
 ];
 
-const e = (id, curso, tipo, titulo, preguntas) => ({ id, curso, tipo, titulo, preguntas, carga: () => import(`./${id}.js`) });
+/** Filtros que no son un tipo: los exámenes de Discreta II (de los que solo entran las preguntas de computabilidad). */
+export const FILTROS_EXTRA = [{ id: 'md2', nombre: 'Discreta II' }];
+
+const e = (id, curso, tipo, titulo, preguntas, extra = {}) => ({ id, curso, tipo, titulo, preguntas, ...extra, carga: () => import(`./${id}.js`) });
 
 export const EXAMENES = [
   e('final-2025', '2025', 'ordinaria', 'Prueba Final 2025', 5),
@@ -27,21 +31,24 @@ export const nombreTipo = (id) => TIPOS.find((t) => t.id === id)?.nombre ?? id;
 
 /** Los exámenes agrupados por curso, del más reciente al más antiguo; un filtro desconocido equivale a «todos». */
 export function agrupar(examenes, filtro = 'todos') {
-  const f = TIPOS.some((t) => t.id === filtro) ? filtro : 'todos';
+  const f = [...TIPOS, ...FILTROS_EXTRA].some((t) => t.id === filtro) ? filtro : 'todos';
+  const pasa = (x) => f === 'todos' || (f === 'md2' ? x.asignatura === 'II' : x.tipo === f);
   const orden = (t) => TIPOS.findIndex((x) => x.id === t);
-  const cursos = [...new Set(examenes.map((x) => x.curso))].sort((a, b) => b.localeCompare(a));
+  // el curso más reciente primero; los que no tienen curso («sin fecha»), al final
+  const cursos = [...new Set(examenes.map((x) => x.curso ?? null))].sort((a, b) => (a === null) - (b === null) || (b ?? '').localeCompare(a ?? ''));
   return cursos
-    .map((curso) => ({ curso, examenes: examenes.filter((x) => x.curso === curso && (f === 'todos' || x.tipo === f)).sort((a, b) => orden(a.tipo) - orden(b.tipo)) }))
+    .map((curso) => ({ curso, examenes: examenes.filter((x) => (x.curso ?? null) === curso && pasa(x)).sort((a, b) => orden(a.tipo) - orden(b.tipo) || (a.asignatura === 'II') - (b.asignatura === 'II')) }))
     .filter((g) => g.examenes.length);
 }
 
 /** El nombre de la tarjeta: la Ordinaria es la prueba final, el Extraordinario la reevaluación y el Mundial la última oportunidad. */
 const TITULOS = { ordinaria: 'Prueba Final', extra: 'Reevaluación', mundial: 'Última oportunidad' };
-export const tituloTarjeta = (x) => TITULOS[x.tipo] ?? x.titulo;
+export const tituloTarjeta = (x) => (TITULOS[x.tipo] ? `${TITULOS[x.tipo]}${x.modelo ? ` · modelo ${x.modelo}` : ''}` : x.titulo);
 
 /** Los tipos principales que le faltan a un curso; un curso con solo trabajos de control no echa nada de menos. */
 const PRINCIPALES = ['ordinaria', 'extra', 'mundial'];
 export function faltantes(grupo) {
+  if (grupo.curso === null) return [];
   const hay = new Set(grupo.examenes.map((x) => x.tipo));
   return PRINCIPALES.some((t) => hay.has(t)) ? PRINCIPALES.filter((t) => !hay.has(t)) : [];
 }
