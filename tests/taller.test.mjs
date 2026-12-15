@@ -147,3 +147,9 @@ for (const r of RETOS) {
     assert.ok(Date.now() - t0 < 3000, 'comprobar tarda más de 3 s');
   });
 }
+
+test('nivel 5: máquinas de referencia grandes (al menos 200 reglas) y 43 retos en total', () => {
+  for (const r of RETOS.filter((x) => x.nivel === 5)) assert.ok(leerTexto(r.referencia).maquina.reglas.length >= 200, r.id);
+  assert.equal(RETOS.length, 43);
+  assert.deepEqual([1, 2, 3, 4, 5].map((n) => RETOS.filter((r) => r.nivel === n).length), [14, 11, 8, 6, 4]);
+});
