@@ -672,3 +672,46 @@ body.cuerpo-taller { overflow: hidden; }
 .fila-estados select { font-family: var(--mono); font-size: 15px; background: #04050acc; color: var(--texto); border: 1px solid var(--borde-2); border-radius: 8px; padding: 5px 6px; }
 .flecha-sel { color: var(--oro); padding-bottom: 7px; }
 @media (max-width: 760px) { .construir-grafo { top: 8px; left: 10px; } .herramientas-grafo { top: 52px; right: 10px; } }
+
+/* ============ taller: la guía de gestos ============ */
+.herr-grafo.nuevo { color: var(--oro); border-color: #f4d34588; animation: llama 1.8s ease-in-out infinite; }
+@keyframes llama { 50% { box-shadow: 0 0 0 5px #f4d34522, 0 0 18px #f4d34544; } }
+.enlace-guia { margin-top: 14px; font: inherit; font-size: 14px; border: 0; background: none; color: var(--cian); cursor: pointer; }
+.enlace-guia:hover { text-decoration: underline; background: none !important; }
+.guia-taller { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; overflow: auto; padding: 24px 16px;
+  background: #03040acc; backdrop-filter: blur(6px); animation: aparece .25s var(--salida) both; }
+.guia-taller[hidden] { display: none; }
+.guia-taller > * { max-width: 980px; width: 100%; }
+.guia-taller h3 { font-size: 26px; margin: 0; text-align: center; }
+.lema-guia { text-align: center; color: var(--texto-2); font-size: 16.5px; line-height: 1.55; margin: 8px auto 4px; max-width: 640px !important; }
+.rejilla-guia { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 14px 0; }
+.tarjeta-guia { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 14px;
+  background: linear-gradient(160deg, #14182cf2, #0a0c16f2); border: 1px solid var(--borde); }
+.tarjeta-guia h4 { margin: 0 0 4px; font-size: 16px; color: var(--oro); }
+.tarjeta-guia p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+.tarjeta-guia b { color: var(--texto); }
+.dibujo-guia svg { width: 120px; height: 80px; display: block; border-radius: 10px; background: #04050a; }
+.g-nodo { fill: #10132a; stroke: var(--violeta); stroke-width: 2; }
+.g-nodo.g-final { stroke: var(--verde-taller); }
+.g-arco { stroke: #8e98c8; stroke-width: 2; }
+.g-etq { fill: var(--texto); font-family: var(--mono); font-size: 11px; text-anchor: middle; }
+.g-puntero { fill: #fff; stroke: #000; stroke-width: 1; }
+.g-tecla { fill: #10132a; stroke: var(--borde-2); stroke-width: 1.5; }
+.g-aparece { transform-origin: 60px 40px; animation: g-aparece 2.4s ease-in-out infinite; }
+@keyframes g-aparece { 0%, 35% { transform: scale(0); opacity: 0; } 55%, 100% { transform: scale(1); opacity: 1; } }
+.g-doble { animation: g-doble 2.4s ease-in-out infinite; }
+@keyframes g-doble { 10%, 20% { opacity: .45; } 15%, 25% { opacity: 1; } }
+.g-traza { stroke: var(--oro); stroke-width: 2.5; stroke-dasharray: 39; animation: g-traza 2.4s ease-in-out infinite; }
+@keyframes g-traza { 0%, 15% { stroke-dashoffset: 39; } 70%, 100% { stroke-dashoffset: 0; } }
+.g-viaja { animation: g-viaja 2.4s ease-in-out infinite; }
+@keyframes g-viaja { 0%, 15% { transform: translate(45px, 40px); } 70%, 100% { transform: translate(88px, 40px); } }
+.g-desliza { animation: g-desliza 2.4s ease-in-out infinite alternate; }
+@keyframes g-desliza { 0%, 15% { transform: translate(0, 0); } 85%, 100% { transform: translate(40px, 0); } }
+.g-zoom { transform-origin: 62px 40px; animation: g-zoom 2.4s ease-in-out infinite alternate; }
+@keyframes g-zoom { from { transform: scale(.8); } to { transform: scale(1.25); } }
+.g-pulsa { animation: g-pulsa 1.6s ease-in-out infinite; }
+@keyframes g-pulsa { 50% { fill: #f4d34544; stroke: var(--oro); } }
+.pie-guia { text-align: center; color: var(--texto-2); font-size: 14.5px; }
+.pie-guia code { font-family: var(--mono); color: var(--oro); }
+.guia-taller .acciones-panel { justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .dibujo-guia * { animation: none !important; } }

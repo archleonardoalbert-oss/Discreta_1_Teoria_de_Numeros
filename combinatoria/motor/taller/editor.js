@@ -146,16 +146,61 @@ export function montarEditor(ctx) {
   const bTrans = boton('nueva-transicion', '↗ Transición', 'Añadir una regla entre dos estados (o arrastra desde el borde de un estado hasta otro)', 'principal');
   bEstado.addEventListener('click', nuevoEstado);
   bTrans.addEventListener('click', () => nuevaTransicion(bTrans));
-  zona.append(h('div', { className: 'construir-grafo' }, bEstado, bTrans));
+  const bGuia = boton('guia', '? Cómo se usa', 'Ver cómo se construye la máquina');
+  let guiaVista = false;
+  try { guiaVista = localStorage.getItem('taller-guia-vista') === '1'; } catch { /* sin almacén */ }
+  if (!guiaVista) bGuia.classList.add('nuevo');
+  zona.append(h('div', { className: 'construir-grafo' }, bEstado, bTrans, bGuia));
+
+  // ---------------------------------------------------------------- la guía de gestos
+  const C = (x, y, cls = '') => `<circle cx="${x}" cy="${y}" r="17" class="g-nodo ${cls}"/>`;
+  const PUNTERO = '<path class="g-puntero" d="M0 0 L0 15 L4 11 L7 18 L10 17 L7 10 L12 10 Z"/>';
+  const DIBUJOS = {
+    estado: `${C(60, 40, 'g-aparece')}<g class="g-mano g-doble" transform="translate(66 46)">${PUNTERO}</g>`,
+    enlazar: `${C(28, 40)}${C(102, 40)}<path class="g-traza" d="M45 40 L84 40"/><g class="g-mano g-viaja">${PUNTERO}</g>`,
+    mover: `${C(40, 40, 'g-desliza')}`,
+    editar: `${C(34, 40, 'g-final')}<path class="g-arco" d="M51 40 L84 40"/><text x="68" y="31" class="g-etq">1:0,D</text>${C(102, 40)}`,
+    vista: `<g class="g-zoom">${C(40, 40)}${C(84, 40)}<path class="g-arco" d="M57 40 L67 40"/></g>`,
+    teclas: `<rect x="14" y="24" width="42" height="32" rx="6" class="g-tecla"/><text x="35" y="45" class="g-etq">Ctrl</text><rect x="64" y="24" width="42" height="32" rx="6" class="g-tecla g-pulsa"/><text x="85" y="45" class="g-etq">Z</text>`,
+  };
+  const tarjeta = (dib, titulo, texto) => h('div', { className: 'tarjeta-guia' },
+    h('div', { className: 'dibujo-guia', innerHTML: `<svg viewBox="0 0 120 80" aria-hidden="true">${DIBUJOS[dib]}</svg>` }),
+    h('div', {}, h('h4', { textContent: titulo }), h('p', { innerHTML: texto })));
+  const bCerrarGuia = h('button', { type: 'button', className: 'b b-oro', textContent: 'Entendido' });
+  const guia = h('div', { className: 'guia-taller', hidden: true, role: 'dialog', ariaLabel: 'Cómo se construye la máquina' },
+    h('h3', { textContent: 'Cómo se construye una máquina' }),
+    h('p', { className: 'lema-guia', textContent: 'Una máquina son estados unidos por transiciones. Cada transición dice qué lee el cabezal, qué escribe encima y hacia dónde se mueve.' }),
+    h('div', { className: 'rejilla-guia' },
+      tarjeta('estado', '1 · Crear un estado', '<b>Doble clic</b> en un hueco del fondo, o el botón <b>＋ Estado</b>. El primero que crees es el inicial (lo señala una flecha).'),
+      tarjeta('enlazar', '2 · Unir dos estados', 'Pulsa sobre el <b>borde</b> (el aro) de un estado y <b>arrastra hasta otro</b>. Al soltar escribes qué lee, qué escribe y si va a la izquierda (I), se queda (P) o va a la derecha (D). Si sueltas sobre el mismo estado, la regla no cambia de estado.'),
+      tarjeta('mover', '3 · Colocar los estados', 'Pulsa en el <b>centro</b> de un estado y arrástralo. <b>✥ Ordenar</b> los coloca solos.'),
+      tarjeta('editar', '4 · Editar', '<b>Clic en un estado</b>: marcarlo inicial o final (doble aro), renombrarlo o borrarlo. <b>Clic en una flecha</b> o en su texto: ver, añadir o quitar sus reglas.'),
+      tarjeta('vista', '5 · Moverse por el grafo', '<b>Rueda</b> del ratón: zoom. <b>Arrastrar el fondo</b>: desplazar la vista. <b>⤢ Encuadrar</b> vuelve a ver la máquina entera.'),
+      tarjeta('teclas', '6 · Atajos', '<b>Ctrl+Z</b> deshace y <b>Ctrl+Y</b> rehace. En el recuadro de reglas, <b>Enter</b> añade. Con la máquina hecha: <b>←</b> <b>→</b> paso a paso y <b>espacio</b> para reproducir.')),
+    h('p', { className: 'pie-guia', innerHTML: '¿Prefieres escribir? En <b>≡ Reglas → Texto</b> va una regla por línea: <code>q0, 1 -> q1, 0, D</code>. El grafo se dibuja solo.' }),
+    h('div', { className: 'acciones-panel' }, bCerrarGuia));
+  zona.parentElement ? zona.parentElement.append(guia) : zona.append(guia);
+  const abrirGuia = () => {
+    cerrar(); guia.hidden = false; bCerrarGuia.focus(); bGuia.classList.remove('nuevo');
+    try { localStorage.setItem('taller-guia-vista', '1'); } catch { /* sin almacén */ }
+  };
+  const cerrarGuia = () => { guia.hidden = true; };
+  bGuia.addEventListener('click', abrirGuia);
+  bCerrarGuia.addEventListener('click', cerrarGuia);
+  guia.addEventListener('click', (e) => { if (e.target === guia) cerrarGuia(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !guia.hidden) cerrarGuia(); });
   const bPrimero = h('button', { type: 'button', className: 'b b-oro', textContent: '＋ Crear el primer estado' });
   bPrimero.dataset.accion = 'nuevo-estado';
   bPrimero.addEventListener('click', nuevoEstado);
+  const bGuiaVacio = h('button', { type: 'button', className: 'enlace-guia', textContent: 'Ver la guía con dibujos →' });
+  bGuiaVacio.addEventListener('click', abrirGuia);
   const vacio = h('div', { className: 'vacio-grafo' },
     h('h3', { textContent: 'Tu máquina está vacía' }),
     h('p', { textContent: 'Crea los estados y luego une cada par con una transición: qué lee, qué escribe y hacia dónde se mueve.' }),
     bPrimero,
     h('ul', {}, h('li', { textContent: 'Doble clic en el fondo: estado nuevo' }), h('li', { textContent: 'Arrastra desde el borde de un estado hasta otro: transición' }),
-      h('li', { textContent: 'Clic en un estado: inicial, final, renombrar, borrar' }), h('li', { textContent: 'O escribe las reglas como texto en «≡ Reglas»' })));
+      h('li', { textContent: 'Clic en un estado: inicial, final, renombrar, borrar' }), h('li', { textContent: 'O escribe las reglas como texto en «≡ Reglas»' })),
+    bGuiaVacio);
   zona.append(vacio);
   const actualizar = () => { const n = Object.keys(ctx.pos()).length; vacio.hidden = n > 0; bTrans.disabled = n === 0; };
 

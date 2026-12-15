@@ -379,6 +379,18 @@ t('editor: con la máquina vacía hay un aviso y se construye entera con botones
   afirmar(!errores.length, errores.join(' | '));
 });
 
+t('editor: «Cómo se usa» abre la guía de gestos en cualquier momento y se cierra', async (b, pg) => {
+  const errores = await nuevoTaller(pg);
+  await dobleClic(pg, 0.3, 0.5);
+  await pg.click('[data-accion=guia]');
+  await pg.waitForSelector('.guia-taller:not([hidden])');
+  const txt = await pg.textContent('.guia-taller');
+  for (const k of ['Doble clic', 'borde', 'centro', 'Rueda', 'Ctrl+Z']) afirmar(txt.includes(k), `la guía debía explicar «${k}»`);
+  await pg.keyboard.press('Escape');
+  afirmar(!(await pg.isVisible('.guia-taller')), 'Escape debía cerrar la guía');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
 t('editor: arrastrar del borde de un estado a otro crea una regla con el teclado', async (b, pg) => {
   const errores = await nuevoTaller(pg);
   await dobleClic(pg, 0.3, 0.5); await dobleClic(pg, 0.6, 0.5);
