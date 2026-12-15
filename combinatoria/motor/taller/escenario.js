@@ -65,13 +65,14 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
     h('label', { className: 'fila-entrada' }, h('span', { textContent: 'Entrada' }), entrada),
     zonaCinta, frase);
 
+  let editor = null;
   const zonaGrafo = h('section', { className: 'zona-grafo' });
   const grafo = crearGrafo(zonaGrafo);
   const bOrdenar = h('button', { type: 'button', className: 'herr-grafo', textContent: '✥ Ordenar', title: 'Colocar los estados automáticamente' });
   bOrdenar.dataset.accion = 'ordenar';
   const bEncuadrar = h('button', { type: 'button', className: 'herr-grafo', textContent: '⤢ Encuadrar', title: 'Ver toda la máquina' });
   zonaGrafo.append(h('div', { className: 'herramientas-grafo' }, bOrdenar, bEncuadrar),
-    h('p', { className: 'ayuda-grafo', textContent: 'doble clic: estado nuevo · arrastra desde el borde: flecha · desde el centro: mover · clic: menú · rueda: zoom' }));
+    h('p', { className: 'ayuda-grafo', textContent: 'doble clic: estado nuevo · arrastra desde el borde: transición · desde el centro: mover · clic en un estado o una flecha: editar · rueda: zoom' }));
 
   const boton = (a, t, tit) => { const b = h('button', { type: 'button', className: `r-taller${a === 'play' ? ' play' : ''}`, textContent: t, title: tit }); b.dataset.a = a; return b; };
   const bInicio = boton('inicio', '⏮', 'Volver al principio'), bAtras = boton('atras', '◀', 'Un paso atrás (←)'), bPlay = boton('play', '▶', 'Ejecutar / pausa (espacio)'), bAdelante = boton('adelante', '▶❘', 'Un paso adelante (→)'), bFin = boton('fin', '⏭', 'Hasta el final');
@@ -202,9 +203,11 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
     const usada = ej.k > 0 && ej.hist ? ej.hist[ej.k - 1] : null;
     const ri = usada ? ej.idx.get(`${usada.q}\u0000${usada.lee}`) : null;
     grafo.pintar(M, pos, { activo: ej.q, regla: ri, errores: choques() });
+    editor?.actualizar();
     if (animar && ri != null) grafo.pulso(ri, Math.min(520, ms() * 0.85));
     contador.innerHTML = `paso <b>${ej.k}</b> · estado <b>${ej.q ?? '—'}</b> · lee <b>${sim(ej.cinta.get(ej.pos) ?? BLANCO)}</b>`;
-    if (ej.problemas.length) frase.innerHTML = `<span class="rj">No se puede ejecutar:</span> ${ej.problemas[0]}`;
+    if (!Object.keys(pos).length) frase.innerHTML = 'La máquina aún no tiene estados. Empieza con <b class="c">＋ Estado</b>.';
+    else if (ej.problemas.length) frase.innerHTML = `<span class="rj">No se puede ejecutar:</span> ${ej.problemas[0]}`;
     else if (!usada) frase.innerHTML = ej.q ? `El cabezal está al principio de la entrada, en el estado <b class="c">${ej.q}</b>. Pulsa ▶ para ejecutar.` : 'La máquina aún no tiene estados.';
     else frase.innerHTML = `<b class="c">${usada.q}</b> lee <b class="o">${sim(usada.lee)}</b>: escribe <b class="rs">${sim(usada.escribe)}</b>, ${MOV[usada.mueve]}, ${usada.a === usada.q ? `sigue en <b class="c">${usada.q}</b>` : `pasa a <b class="c">${usada.a}</b>`}.`;
     const terminado = ej.hist && ej.k >= ej.hist.length;
@@ -244,7 +247,7 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
   });
 
   // ---------------------------------------------------------------- el editor y el arranque
-  montarEditor({ grafo, zona: zonaGrafo, M: () => M, pos: () => pos, cambiar, repintar: () => pintar({ animar: false }),
+  editor = montarEditor({ grafo, zona: zonaGrafo, M: () => M, pos: () => pos, cambiar, repintar: () => pintar({ animar: false }),
     mover: (id, p) => { pos = { ...pos, [id]: p }; grafo.pintar(M, pos, { activo: ej?.q, errores: choques() }); } });
   bOrdenar.addEventListener('click', () => { grafo.vista.fija = false; cambiar((m) => { m.pos = {}; }); });
   bEncuadrar.addEventListener('click', () => { grafo.vista.fija = false; pintar({ animar: false }); });

@@ -360,6 +360,25 @@ t('editor: doble clic crea estados y el primero es el inicial', async (b, pg) =>
   afirmar(!errores.length, errores.join(' | '));
 });
 
+t('editor: con la máquina vacía hay un aviso y se construye entera con botones', async (b, pg) => {
+  const errores = await nuevoTaller(pg);
+  afirmar(await pg.isVisible('.vacio-grafo'), 'con la máquina vacía debía verse el aviso de cómo empezar');
+  await pg.click('.vacio-grafo [data-accion=nuevo-estado]');
+  afirmar(!(await pg.isVisible('.vacio-grafo')), 'el aviso debía irse con el primer estado');
+  await pg.click('.construir-grafo [data-accion=nuevo-estado]');
+  afirmar((await pg.$$('.grafo-taller .nodo')).length === 2, 'dos estados con el botón');
+  await pg.click('.construir-grafo [data-accion=nueva-transicion]');
+  await pg.waitForSelector('.form-regla:not([hidden]) select.sel-de');
+  await pg.selectOption('.form-regla select.sel-de', 'q0');
+  await pg.selectOption('.form-regla select.sel-a', 'q1');
+  await pg.fill('.form-regla input[aria-label=lee]', 'a');
+  await pg.fill('.form-regla input[aria-label=escribe]', 'b');
+  await pg.click('.form-regla [data-m="-1"]');
+  await pg.click('.form-regla .anadir');
+  afirmar((await texto(pg)).includes('q0, a -> q1, b, I'), `texto: ${await texto(pg)}`);
+  afirmar(!errores.length, errores.join(' | '));
+});
+
 t('editor: arrastrar del borde de un estado a otro crea una regla con el teclado', async (b, pg) => {
   const errores = await nuevoTaller(pg);
   await dobleClic(pg, 0.3, 0.5); await dobleClic(pg, 0.6, 0.5);

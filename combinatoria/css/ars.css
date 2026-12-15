@@ -655,3 +655,20 @@ body.cuerpo-taller { overflow: hidden; }
 .tarjeta-reto small { color: var(--tenue); font-size: 13.5px; }
 .marca-resuelto { color: var(--verde-taller); font-size: 13px; }
 @media (max-width: 700px) { .pagina-retos { padding: 20px 16px 60px; } }
+
+/* ============ taller: construir con botones ============ */
+.construir-grafo { position: absolute; top: 12px; left: 18px; display: flex; gap: 8px; z-index: 2; }
+.herr-grafo.principal { font-size: 14.5px; padding: 8px 15px; color: var(--texto); border-color: #b48cff77; background: #b48cff1f; }
+.herr-grafo.principal:hover:not(:disabled) { background: #b48cff33; border-color: var(--violeta); }
+.herr-grafo:disabled { opacity: .4; cursor: default; }
+.vacio-grafo { position: absolute; inset: 0; margin: auto; width: min(460px, 88%); height: fit-content; z-index: 3; text-align: center; padding: 26px 28px;
+  border-radius: 18px; background: #0e1120e6; border: 1px dashed #b48cff66; animation: aparece .3s var(--salida) both; }
+.vacio-grafo[hidden] { display: none; }
+.vacio-grafo h3 { margin: 0 0 8px; font-size: 21px; }
+.vacio-grafo p { color: var(--texto-2); line-height: 1.55; margin: 0 0 18px; }
+.vacio-grafo ul { list-style: none; padding: 0; margin: 18px 0 0; font-size: 13.5px; color: var(--tenue); display: flex; flex-direction: column; gap: 4px; }
+.fila-estados { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 10px; }
+.fila-estados label { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--tenue); flex: 1; }
+.fila-estados select { font-family: var(--mono); font-size: 15px; background: #04050acc; color: var(--texto); border: 1px solid var(--borde-2); border-radius: 8px; padding: 5px 6px; }
+.flecha-sel { color: var(--oro); padding-bottom: 7px; }
+@media (max-width: 760px) { .construir-grafo { top: 8px; left: 10px; } .herramientas-grafo { top: 52px; right: 10px; } }

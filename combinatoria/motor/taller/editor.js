@@ -74,7 +74,7 @@ export function montarEditor(ctx) {
     colocarEn(menu, ev); menu.hidden = false;
   }
 
-  function abrirReglas(de, a, ev) {
+  function abrirReglas(de, a, ev, { elegir = false } = {}) {
     cerrar();
     const lee = h('input', { className: 'simbolo', maxLength: 1, placeholder: '□', ariaLabel: 'lee', spellcheck: false });
     const escribe = h('input', { className: 'simbolo', maxLength: 1, placeholder: '=', ariaLabel: 'escribe', spellcheck: false });
@@ -101,13 +101,63 @@ export function montarEditor(ctx) {
     bAnadir.addEventListener('click', anadir);
     form.onkeydown = (k) => { if (k.key === 'Enter') { k.preventDefault(); anadir(); } if (k.key === 'Escape') cerrar(); };
     pintarExistentes();
-    form.replaceChildren(h('p', { className: 'titulo-flotante', textContent: de === a ? `Reglas de ${de} sin cambiar de estado` : `Reglas de ${de} a ${a}` }), existentes,
+    const titulo = () => (de === a ? `Reglas de ${de} sin cambiar de estado` : `Reglas de ${de} a ${a}`);
+    const cabeza = h('p', { className: 'titulo-flotante', textContent: elegir ? 'Nueva transición' : titulo() });
+    let selectores = null;
+    if (elegir) {
+      const estados = Object.keys(ctx.pos());
+      const sel = (clase, valor) => { const x = h('select', { className: clase }, ...estados.map((e) => h('option', { value: e, textContent: e }))); x.value = valor; return x; };
+      const sDe = sel('sel-de', de), sA = sel('sel-a', a);
+      const cambio = () => { de = sDe.value; a = sA.value; pintarExistentes(); };
+      sDe.addEventListener('change', cambio); sA.addEventListener('change', cambio);
+      selectores = h('div', { className: 'fila-estados' },
+        h('label', {}, h('span', { textContent: 'desde' }), sDe), h('span', { className: 'flecha-sel', textContent: '→' }), h('label', {}, h('span', { textContent: 'hasta' }), sA));
+    }
+    form.replaceChildren(cabeza, ...(selectores ? [selectores] : []), existentes,
       h('div', { className: 'fila-regla' },
         h('label', {}, h('span', { textContent: 'lee' }), lee), h('label', {}, h('span', { textContent: 'escribe' }), escribe),
         h('span', { className: 'movs' }, ...mov), bAnadir),
       h('p', { className: 'ayuda-flotante', textContent: 'Vacío = blanco □. Si «escribe» se deja vacío, escribe lo mismo que lee. Enter añade.' }));
     colocarEn(form, ev); form.hidden = false; lee.focus();
   }
+
+  // ---------------------------------------------------------------- construir con botones
+  /** Un estado nuevo en un hueco libre: a la derecha del último, o en el centro si no hay ninguno. */
+  function nuevoEstado() {
+    const ps = Object.values(ctx.pos()), id = nombreLibre();
+    let p;
+    if (!ps.length) p = [grafo.vista.x + grafo.vista.w / 2, grafo.vista.y + grafo.vista.h / 2];
+    else {
+      const der = ps.reduce((m, q) => (q[0] > m[0] ? q : m));
+      p = [der[0] + 200, der[1]];
+      while (ps.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 120)) p = [p[0], p[1] + 140];
+    }
+    grafo.vista.fija = false;
+    ctx.cambiar((m) => { m.pos[id] = p; if (!m.M.inicial) m.M.inicial = id; });
+  }
+  const enBoton = (b) => { const r = b.getBoundingClientRect(); return { clientX: r.left, clientY: r.bottom }; };
+  function nuevaTransicion(b) {
+    const estados = Object.keys(ctx.pos());
+    if (!estados.length) { nuevoEstado(); return; }
+    abrirReglas(estados[0], estados[1] ?? estados[0], enBoton(b), { elegir: true });
+  }
+  const boton = (accion, texto, titulo, clase = '') => { const x = h('button', { type: 'button', className: `herr-grafo ${clase}`, textContent: texto, title: titulo }); x.dataset.accion = accion; return x; };
+  const bEstado = boton('nuevo-estado', '＋ Estado', 'Añadir un estado (o doble clic en el fondo)', 'principal');
+  const bTrans = boton('nueva-transicion', '↗ Transición', 'Añadir una regla entre dos estados (o arrastra desde el borde de un estado hasta otro)', 'principal');
+  bEstado.addEventListener('click', nuevoEstado);
+  bTrans.addEventListener('click', () => nuevaTransicion(bTrans));
+  zona.append(h('div', { className: 'construir-grafo' }, bEstado, bTrans));
+  const bPrimero = h('button', { type: 'button', className: 'b b-oro', textContent: '＋ Crear el primer estado' });
+  bPrimero.dataset.accion = 'nuevo-estado';
+  bPrimero.addEventListener('click', nuevoEstado);
+  const vacio = h('div', { className: 'vacio-grafo' },
+    h('h3', { textContent: 'Tu máquina está vacía' }),
+    h('p', { textContent: 'Crea los estados y luego une cada par con una transición: qué lee, qué escribe y hacia dónde se mueve.' }),
+    bPrimero,
+    h('ul', {}, h('li', { textContent: 'Doble clic en el fondo: estado nuevo' }), h('li', { textContent: 'Arrastra desde el borde de un estado hasta otro: transición' }),
+      h('li', { textContent: 'Clic en un estado: inicial, final, renombrar, borrar' }), h('li', { textContent: 'O escribe las reglas como texto en «≡ Reglas»' })));
+  zona.append(vacio);
+  const actualizar = () => { const n = Object.keys(ctx.pos()).length; vacio.hidden = n > 0; bTrans.disabled = n === 0; };
 
   // ---------------------------------------------------------------- gestos
   let gesto = null;
@@ -179,5 +229,6 @@ export function montarEditor(ctx) {
   }, { passive: false });
 
   document.addEventListener('pointerdown', (ev) => { if (!ev.target.closest('.flotante') && !svg.contains(ev.target)) cerrar(); });
-  return { cerrar };
+  actualizar();
+  return { cerrar, actualizar };
 }
