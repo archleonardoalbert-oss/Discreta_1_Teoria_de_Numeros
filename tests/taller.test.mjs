@@ -80,3 +80,70 @@ test('comprobar: la máquina buena pasa y la rota falla en la primera entrada ma
   assert.equal(mal.fallo.esperado, '10');
   assert.match(mal.fallo.motivo, /q1/);
 });
+
+// ---------------------------------------------------------------- el catálogo de retos
+import { RETOS } from '../combinatoria/contenido/taller/retos.js';
+
+// Un cálculo directo de lo esperado, escrito aparte para no fiarse del propio reto.
+const B = (s) => parseInt(s, 2);
+const DIRECTO = {
+  'termina-a': (w) => w.at(-1) === 'a',
+  'mismo-extremo': (w) => w !== '' && w[0] === w[w.length - 1],
+  'contiene-aba': (w) => /aba/.test(w),
+  'par-unos': (w) => (w.split('1').length - 1) % 2 === 0,
+  'largo-3': (w) => w.length % 3 === 0,
+  'bin-par': (w) => B(w) % 2 === 0,
+  'unario-par': (w) => w.length % 2 === 0,
+  complemento: (w) => w.replace(/[01]/g, (c) => 1 - c),
+  'a-por-b': (w) => w.split('a').join('b'),
+  'sumar1-unario': (w) => '1'.repeat(w.length + 1),
+  'restar1-unario': (w) => '1'.repeat(Math.max(0, w.length - 1)),
+  'sumar-unario': (w) => '1'.repeat(w.length - 1),
+  paridad: (w) => ((w.split('1').length - 1) % 2 ? '1' : '0'),
+  'por2-bin': (w) => (B(w) * 2).toString(2),
+  'bin-div3': (w) => B(w) % 3 === 0,
+  'dec-div3': (w) => Number(w) % 3 === 0,
+  'ceros-unos': (w) => { let i = 0; while (w[i] === '0') i++; return w.slice(i) === '1'.repeat(i) ; },
+  parentesis: (w) => { let s = w; while (s.includes('()')) s = s.replace('()', ''); return s === ''; },
+  'unario-mayor-igual': (w) => { const [a, b] = w.split('#'); return a.length >= b.length; },
+  'sumar1-bin': (w) => (B(w) + 1).toString(2),
+  'restar1-bin': (w) => (B(w) - 1).toString(2),
+  'sumar1-dec': (w) => String(Number(w) + 1),
+  'duplicar-unario': (w) => '1'.repeat(2 * w.length),
+  'contar-a': (w) => '1'.repeat(w.split('a').length - 1),
+  'restar-unario': (w) => { const [a, b] = w.split('-'); return '1'.repeat(a.length - b.length); },
+  palindromo: (w) => w === w.split('').reverse().join(''),
+  anbncn: (w) => { const k = w.length / 3; return /^a*b*c*$/.test(w) && w.split('a').length - 1 === k && w.split('b').length - 1 === k; },
+  'bin-menor': (w) => { const [x, y] = w.split('<'); return B(x) < B(y); },
+  'sumar-bin': (w) => { const [x, y] = w.split('+'); return (B(x) + B(y)).toString(2); },
+  copiar: (w) => w + '#' + w,
+  invertir: (w) => w.split('').reverse().join(''),
+  'mult-unario': (w) => { const [x, y] = w.split('*'); return '1'.repeat(x.length * y.length); },
+  'bin-a-unario': (w) => '1'.repeat(B(w)),
+};
+
+test('catálogo: ids únicos, campos completos y niveles en orden', () => {
+  assert.equal(new Set(RETOS.map((r) => r.id)).size, RETOS.length);
+  for (const r of RETOS) {
+    for (const k of ['titulo', 'enunciado', 'alfabeto', 'idea', 'referencia']) assert.ok(r[k], `${r.id}: falta ${k}`);
+    assert.ok(r.pistas.length >= 2, `${r.id}: pistas`);
+    assert.ok(['reconocer', 'calcular'].includes(r.tipo));
+    assert.ok(r.nivel >= 1 && r.nivel <= 5);
+  }
+  assert.deepEqual(RETOS.map((r) => r.nivel), [...RETOS.map((r) => r.nivel)].sort((a, b) => a - b));
+});
+
+for (const r of RETOS) {
+  test(`reto ${r.id} (nivel ${r.nivel}): lo esperado es correcto y la máquina de referencia pasa`, () => {
+    const casos = r.casos();
+    assert.ok(casos.length >= 20 && casos.length <= 2500, `${casos.length} casos`);
+    if (DIRECTO[r.id]) for (const w of casos) assert.equal(r.esperado(w), DIRECTO[r.id](w), `esperado(${w})`);
+    for (const [w, s] of r.ejemplos) assert.equal(r.esperado(w), s, `ejemplo ${w}`);
+    const { maquina, errores } = leerTexto(r.referencia);
+    assert.deepEqual(errores, []);
+    assert.deepEqual(validar(maquina), []);
+    const t0 = Date.now(), res = comprobar(r, maquina);
+    assert.equal(res.fallo, null, res.fallo && `${res.fallo.entrada}: esperaba ${res.fallo.esperado}, dio ${res.fallo.obtenido} (${res.fallo.motivo})`);
+    assert.ok(Date.now() - t0 < 3000, 'comprobar tarda más de 3 s');
+  });
+}

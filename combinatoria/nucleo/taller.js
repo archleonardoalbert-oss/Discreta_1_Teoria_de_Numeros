@@ -1,7 +1,7 @@
 // El núcleo del taller de máquinas de Turing: una cinta, un cabezal, determinista. Sin navegador: lo usan la página,
 // el comprobador (en un Worker) y las pruebas.
 //
-// Formato de texto, una línea por cosa (lo que va tras # es comentario):
+// Formato de texto, una línea por cosa (una línea que empieza por # es un comentario):
 //   inicial: q0
 //   finales: qf, qa
 //   q0, 1 -> q1, X, D        (estado, lee -> nuevo estado, escribe, mueve: I izquierda, D derecha, P quedarse)
@@ -17,8 +17,9 @@ const REGLA = /^(\S+)\s*,\s*(\S)\s*(?:->|→)\s*(\S+)\s*,\s*(\S)\s*,\s*(\S+)$/u;
 export function leerTexto(txt) {
   const maquina = { inicial: null, finales: [], reglas: [] }, errores = [];
   String(txt).split('\n').forEach((bruta, i) => {
-    const linea = bruta.replace(/#.*$/, '').trim(), n = i + 1;
-    if (!linea) return;
+    // solo es comentario una línea que empieza por #: así # queda libre como símbolo de cinta
+    const linea = bruta.trim(), n = i + 1;
+    if (!linea || linea.startsWith('#')) return;
     const cab = /^(inicial|finales)\s*:\s*(.*)$/i.exec(linea);
     if (cab) {
       const valores = cab[2].split(/[\s,]+/).filter(Boolean);
