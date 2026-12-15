@@ -281,6 +281,61 @@ t('examen inexistente: mensaje y enlace de vuelta', async (b, pg) => {
   afirmar(!errores.length, errores.join(' | '));
 });
 
+// ---------------------------------------------------------------- taller de máquinas
+const TALLER = `${BASE_ARS}maquina.html`;
+const esperarTaller = (pg) => pg.waitForFunction(() => window.pagina && document.querySelector('.grafo-taller .nodo'));
+
+t('taller: ejecutar hasta el final, volver atrás y la frase de cada paso', async (b, pg) => {
+  const errores = await abrir(pg, `${TALLER}?r=sumar1-bin&ref=1`);
+  await esperarTaller(pg);
+  await pg.fill('.entrada-taller', '1011');
+  await pg.click('[data-a=fin]');
+  let e = await pg.evaluate(() => window.pagina.estado());
+  afirmar(e.fin === 'acepta' && e.cinta === '1100', `final: ${JSON.stringify(e)}`);
+  afirmar(await pg.isVisible('.veredicto-ejec.v-acepta'), 'faltaba el veredicto verde');
+  afirmar((await pg.textContent('.veredicto-ejec')).includes('1100'), 'el veredicto debía decir el resultado');
+  const k = e.k;
+  await pg.click('[data-a=atras]');
+  e = await pg.evaluate(() => window.pagina.estado());
+  afirmar(e.k === k - 1 && e.cinta === '1000' && e.q === 'q1', `un paso atrás deshace la última escritura: ${JSON.stringify(e)}`);
+  await pg.click('[data-a=inicio]');
+  await pg.click('[data-a=adelante]');
+  const frase = await pg.textContent('.frase-paso');
+  afirmar(/q0 lee 1: escribe 1, mueve a la derecha, sigue en q0/.test(frase), `frase: ${frase}`);
+  afirmar(await pg.$('.grafo-taller .nodo.activo[data-estado="q0"]'), 'q0 debía estar activo');
+  afirmar(await pg.$('.grafo-taller .flecha.activo'), 'la flecha usada debía iluminarse');
+  afirmar((await pg.$$eval('.celda-cinta.bajo-cabezal', (x) => x.map((c) => c.textContent))).join() === '0', 'bajo el cabezal debía haber un 0');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('taller: una máquina en bucle para en el límite con el aviso «no se detiene»', async (b, pg) => {
+  const errores = await abrir(pg, `${TALLER}?r=libre`);
+  await pg.waitForFunction(() => window.pagina);
+  await pg.evaluate(() => { window.pagina.cargarTexto('inicial: q0\nq0, _ -> q0, _, D'); window.pagina.entrada(''); });
+  const t0 = Date.now();
+  await pg.click('[data-a=fin]');
+  await pg.waitForSelector('.veredicto-ejec.v-limite');
+  afirmar(Date.now() - t0 < 4000, 'tardó demasiado');
+  afirmar((await pg.textContent('.veredicto-ejec')).includes('No se detiene'), 'aviso');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('taller: con reglas en conflicto no se ejecuta y lo dice', async (b, pg) => {
+  const errores = await abrir(pg, `${TALLER}?r=libre`);
+  await pg.waitForFunction(() => window.pagina);
+  await pg.evaluate(() => window.pagina.cargarTexto('inicial: q0\nq0, a -> q0, a, D\nq0, a -> q1, b, D'));
+  afirmar((await pg.textContent('.frase-paso')).includes('dos reglas'), 'faltaba el aviso de conflicto');
+  afirmar(await pg.$eval('[data-a=play]', (x) => x.disabled), 'el botón de ejecutar debía estar desactivado');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('taller: un reto inexistente da un mensaje con enlace a la lista', async (b, pg) => {
+  const errores = await abrir(pg, `${TALLER}?r=nada`);
+  await pg.waitForSelector('.mensaje');
+  afirmar(await pg.$('.mensaje a[href="taller.html"]'), 'enlace de vuelta');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
 // ---------------------------------------------------------------- ejecución
 
 (async () => {
