@@ -336,6 +336,100 @@ t('taller: un reto inexistente da un mensaje con enlace a la lista', async (b, p
   afirmar(!errores.length, errores.join(' | '));
 });
 
+
+// ---------------------------------------------------------------- taller: el editor
+const centro = async (pg, sel) => { const b = await (await pg.$(sel)).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2, b.width / 2]; };
+const nuevoTaller = async (pg) => {
+  const errores = await abrir(pg, `${TALLER}?r=libre`);
+  await pg.waitForFunction(() => window.pagina);
+  await pg.evaluate(() => localStorage.clear());
+  await pg.evaluate(() => window.pagina.cargarTexto(''));
+  return errores;
+};
+const dobleClic = async (pg, fx, fy) => { const b = await (await pg.$('.zona-grafo')).boundingBox(); await pg.mouse.dblclick(b.x + b.width * fx, b.y + b.height * fy); };
+const arrastrar = async (pg, [x1, y1], [x2, y2]) => { await pg.mouse.move(x1, y1); await pg.mouse.down(); for (let i = 1; i <= 8; i++) await pg.mouse.move(x1 + ((x2 - x1) * i) / 8, y1 + ((y2 - y1) * i) / 8); await pg.mouse.up(); };
+const texto = (pg) => pg.evaluate(() => window.pagina.texto());
+
+t('editor: doble clic crea estados y el primero es el inicial', async (b, pg) => {
+  const errores = await nuevoTaller(pg);
+  await dobleClic(pg, 0.3, 0.5);
+  await dobleClic(pg, 0.6, 0.5);
+  const estados = await pg.$$eval('.grafo-taller .nodo', (x) => x.map((n) => n.dataset.estado));
+  afirmar(JSON.stringify(estados) === '["q0","q1"]', `estados: ${estados}`);
+  afirmar((await texto(pg)).includes('inicial: q0'), 'q0 debía ser el inicial');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('editor: arrastrar del borde de un estado a otro crea una regla con el teclado', async (b, pg) => {
+  const errores = await nuevoTaller(pg);
+  await dobleClic(pg, 0.3, 0.5); await dobleClic(pg, 0.6, 0.5);
+  const [x0, y0, r0] = await centro(pg, '.nodo[data-estado="q0"] .disco'), [x1, y1] = await centro(pg, '.nodo[data-estado="q1"] .disco');
+  await arrastrar(pg, [x0 + r0 * 0.85, y0], [x1, y1]);
+  await pg.waitForSelector('.form-regla');
+  await pg.keyboard.type('1');
+  await pg.keyboard.press('Tab'); await pg.keyboard.type('0');
+  await pg.click('.form-regla [data-m="1"]');
+  await pg.keyboard.press('Enter');
+  afirmar((await texto(pg)).includes('q0, 1 -> q1, 0, D'), `texto: ${await texto(pg)}`);
+  afirmar(await pg.$('.grafo-taller .etiqueta tspan'), 'la etiqueta debía aparecer');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('editor: menú del estado (final), deshacer y rehacer', async (b, pg) => {
+  const errores = await nuevoTaller(pg);
+  await dobleClic(pg, 0.3, 0.5); await dobleClic(pg, 0.6, 0.5);
+  await pg.click('.nodo[data-estado="q1"] .disco');
+  await pg.click('.menu-estado [data-accion=final]');
+  afirmar((await texto(pg)).includes('finales: q1'), 'q1 debía ser final');
+  afirmar(await pg.$('.nodo.final[data-estado="q1"]'), 'el nodo final se dibuja con doble aro');
+  await pg.keyboard.press('Control+z');
+  afirmar(!(await texto(pg)).includes('finales'), 'deshacer debía quitar el final');
+  await pg.keyboard.press('Control+y');
+  afirmar((await texto(pg)).includes('finales: q1'), 'rehacer debía volver a ponerlo');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('editor: arrastrar el centro de un estado lo mueve', async (b, pg) => {
+  const errores = await nuevoTaller(pg);
+  await dobleClic(pg, 0.3, 0.5);
+  const antes = await pg.evaluate(() => window.pagina._interno.pos().q0.slice());
+  const [x, y] = await centro(pg, '.nodo[data-estado="q0"] .disco');
+  await arrastrar(pg, [x, y], [x + 120, y + 60]);
+  const despues = await pg.evaluate(() => window.pagina._interno.pos().q0);
+  afirmar(despues[0] - antes[0] > 40 && despues[1] - antes[1] > 20, `posición: ${antes} → ${despues}`);
+  afirmar(!(await pg.$('.menu-estado:not([hidden])')), 'mover no debía abrir el menú');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('editor: el modo texto y el grafo se reflejan; los choques se marcan', async (b, pg) => {
+  const errores = await nuevoTaller(pg);
+  await pg.click('.barra-taller [data-cajon=reglas]');
+  await pg.click('.pestanas-reglas [data-p=texto]');
+  await pg.fill('.texto-reglas', 'inicial: a\nfinales: c\na, x -> b, y, D\nb, _ -> c, _, P');
+  await pg.waitForFunction(() => document.querySelectorAll('.grafo-taller .nodo').length === 3);
+  await pg.fill('.texto-reglas', 'inicial: a\na, x -> b, y, D\na, x -> c, x, I\nmal');
+  await pg.waitForSelector('.errores-texto li');
+  afirmar((await pg.textContent('.errores-texto')).includes('línea 4'), 'el error debía decir su línea');
+  afirmar(await pg.$('.grafo-taller tspan.choque'), 'las reglas en choque debían marcarse en rojo');
+  afirmar(await pg.$eval('[data-a=play]', (x) => x.disabled), 'con choques no se ejecuta');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('editor: la máquina se guarda al recargar y «Ordenar» separa los estados', async (b, pg) => {
+  const errores = await nuevoTaller(pg);
+  for (const [x, y] of [[0.2, 0.3], [0.22, 0.32], [0.24, 0.34], [0.26, 0.36]]) await dobleClic(pg, x, y);
+  const t1 = await texto(pg);
+  await pg.reload({ waitUntil: 'load' });
+  await esperarTaller(pg);
+  afirmar((await texto(pg)) === t1, 'la máquina debía seguir tras recargar');
+  afirmar((await pg.$$('.grafo-taller .nodo')).length === 4, 'cuatro estados tras recargar');
+  await pg.click('[data-accion=ordenar]');
+  const pos = await pg.evaluate(() => Object.values(window.pagina._interno.pos()));
+  let min = Infinity; for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) min = Math.min(min, Math.hypot(pos[i][0] - pos[j][0], pos[i][1] - pos[j][1]));
+  afirmar(min > 90, `estados demasiado juntos: ${min}`);
+  afirmar(!errores.length, errores.join(' | '));
+});
+
 // ---------------------------------------------------------------- ejecución
 
 (async () => {

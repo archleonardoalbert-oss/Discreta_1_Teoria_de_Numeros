@@ -4,6 +4,7 @@ import { BLANCO, leerTexto, escribirTexto, validar, correr, reconstruir, textoCi
 import { buscarReto } from '../../contenido/taller/retos.js';
 import { crearGrafo, colocar } from './grafo.js';
 import { crearCinta } from './cinta.js';
+import { montarEditor } from './editor.js';
 import { h } from '../concepto.js';
 
 const MOV = { [-1]: 'mueve a la izquierda', 1: 'mueve a la derecha', 0: 'se queda quieto' };
@@ -21,11 +22,32 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
 
   // ---------------------------------------------------------------- estado: la máquina y sus posiciones
   let M = { inicial: null, finales: [], reglas: [] }, pos = {};
-  const cargarTexto = (txt) => { M = leerTexto(txt).maquina; pos = colocar(M); reiniciar(); };
+  const CLAVE = `taller-maquina-${reto.id}`;
+  const foto = () => JSON.stringify({ texto: escribirTexto(M), pos });
+  const deshacer = [], rehacer = [];
+  const guardar = () => { if (!referencia) try { localStorage.setItem(CLAVE, foto()); } catch { /* sin almacén */ } };
+  const restaurar = (f) => { const d = JSON.parse(f); M = leerTexto(d.texto).maquina; pos = colocar(M, d.pos ?? {}); };
+  /** El único sitio donde cambia la máquina: guarda, apila para deshacer y reinicia la ejecución. */
+  function cambiar(fn, { soloPosiciones = false, deshacible = true } = {}) {
+    const antes = soloPosiciones ? null : foto();
+    const m = { M: structuredClone(M), pos: { ...pos } };
+    fn(m);
+    M = m.M; pos = m.pos;
+    for (const s of Object.keys(pos)) if (!pos[s]) delete pos[s];
+    pos = colocar(M, pos);
+    if (deshacible && antes) { deshacer.push(antes); if (deshacer.length > 200) deshacer.shift(); rehacer.length = 0; }
+    guardar();
+    if (soloPosiciones) pintar({ animar: false }); else reiniciar();
+    refrescarTexto();
+  }
+  const cargarTexto = (txt) => cambiar((m) => { m.M = leerTexto(txt).maquina; m.pos = {}; });
+  const deshacerUno = () => { if (!deshacer.length) return; rehacer.push(foto()); restaurar(deshacer.pop()); guardar(); reiniciar(); refrescarTexto(); };
+  const rehacerUno = () => { if (!rehacer.length) return; deshacer.push(foto()); restaurar(rehacer.pop()); guardar(); reiniciar(); refrescarTexto(); };
 
   // ---------------------------------------------------------------- piezas de la página
   const bReto = h('button', { type: 'button', className: 'b b-fantasma', textContent: '☰ Reto' });
   const bReglas = h('button', { type: 'button', className: 'b b-fantasma', textContent: '≡ Reglas' });
+  bReto.dataset.cajon = 'reto'; bReglas.dataset.cajon = 'reglas';
   const bComprobar = h('button', { type: 'button', className: 'b b-oro b-comprobar', textContent: '✓ Comprobar' });
   const barra = h('header', { className: 'barra-taller' },
     h('a', { className: 'volver-taller', href: 'taller.html', textContent: '← Retos' }),
@@ -44,6 +66,11 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
 
   const zonaGrafo = h('section', { className: 'zona-grafo' });
   const grafo = crearGrafo(zonaGrafo);
+  const bOrdenar = h('button', { type: 'button', className: 'herr-grafo', textContent: '✥ Ordenar', title: 'Colocar los estados automáticamente' });
+  bOrdenar.dataset.accion = 'ordenar';
+  const bEncuadrar = h('button', { type: 'button', className: 'herr-grafo', textContent: '⤢ Encuadrar', title: 'Ver toda la máquina' });
+  zonaGrafo.append(h('div', { className: 'herramientas-grafo' }, bOrdenar, bEncuadrar),
+    h('p', { className: 'ayuda-grafo', textContent: 'doble clic: estado nuevo · arrastra desde el borde: flecha · desde el centro: mover · clic: menú · rueda: zoom' }));
 
   const boton = (a, t, tit) => { const b = h('button', { type: 'button', className: `r-taller${a === 'play' ? ' play' : ''}`, textContent: t, title: tit }); b.dataset.a = a; return b; };
   const bInicio = boton('inicio', '⏮', 'Volver al principio'), bAtras = boton('atras', '◀', 'Un paso atrás (←)'), bPlay = boton('play', '▶', 'Ejecutar / pausa (espacio)'), bAdelante = boton('adelante', '▶❘', 'Un paso adelante (→)'), bFin = boton('fin', '⏭', 'Hasta el final');
@@ -63,7 +90,29 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
       h('b', { textContent: typeof s === 'boolean' ? (s ? 'acepta' : 'rechaza') : s === '' ? '(vacía)' : s })))) : null,
     h('div', { className: 'zona-pistas-taller' }));
   const listaReglas = h('ol', { className: 'reglas-taller' });
-  const cajonReglas = h('aside', { className: 'cajon-taller cajon-reglas', hidden: true }, h('h2', { textContent: 'Reglas' }), listaReglas);
+  const areaTexto = h('textarea', { className: 'texto-reglas', spellcheck: false, placeholder: 'inicial: q0\nfinales: qf\nq0, 1 -> q1, X, D' });
+  const erroresTexto = h('ul', { className: 'errores-texto' });
+  const bCopiar = h('button', { type: 'button', className: 'b b-fantasma', textContent: 'Copiar el texto' });
+  const pestana = (p, t) => { const b = h('button', { type: 'button', textContent: t }); b.dataset.p = p; return b; };
+  const pLista = pestana('lista', 'Lista'), pTexto = pestana('texto', 'Texto');
+  const vistaLista = h('div', {}, listaReglas), vistaTexto = h('div', { className: 'vista-texto', hidden: true }, areaTexto, erroresTexto, bCopiar,
+    h('p', { className: 'ayuda-texto', textContent: 'Una regla por línea: «q0, 1 -> q1, X, D» (I izquierda, D derecha, P quedarse). El blanco es _ o □. Las líneas que empiezan por # son comentarios.' }));
+  const elegirPestana = (p) => { pLista.classList.toggle('actual', p === 'lista'); pTexto.classList.toggle('actual', p === 'texto'); vistaLista.hidden = p !== 'lista'; vistaTexto.hidden = p !== 'texto'; if (p === 'texto') refrescarTexto(true); };
+  pLista.addEventListener('click', () => elegirPestana('lista')); pTexto.addEventListener('click', () => elegirPestana('texto'));
+  const cajonReglas = h('aside', { className: 'cajon-taller cajon-reglas', hidden: true }, h('h2', { textContent: 'Reglas' }),
+    h('div', { className: 'pestanas-reglas' }, pLista, pTexto), vistaLista, vistaTexto);
+  let editandoTexto = false;
+  function refrescarTexto(forzar = false) { if (forzar || !editandoTexto) { areaTexto.value = escribirTexto(M); erroresTexto.replaceChildren(); } }
+  areaTexto.addEventListener('input', () => {
+    const { maquina, errores } = leerTexto(areaTexto.value);
+    erroresTexto.replaceChildren(...errores.map((e) => h('li', { textContent: `línea ${e.linea}: ${e.mensaje}` })));
+    editandoTexto = true;
+    cambiar((m) => { m.M = maquina; m.pos = Object.fromEntries(Object.entries(pos).filter(([k]) => k)); });
+    editandoTexto = false;
+  });
+  areaTexto.addEventListener('blur', () => { if (!erroresTexto.children.length) refrescarTexto(true); });
+  bCopiar.addEventListener('click', () => { navigator.clipboard?.writeText(areaTexto.value); bCopiar.textContent = 'Copiado'; setTimeout(() => { bCopiar.textContent = 'Copiar el texto'; }, 1500); });
+  elegirPestana('lista');
   bReto.addEventListener('click', () => { cajonReto.hidden = !cajonReto.hidden; bReto.classList.toggle('actual', !cajonReto.hidden); });
   bReglas.addEventListener('click', () => { cajonReglas.hidden = !cajonReglas.hidden; bReglas.classList.toggle('actual', !cajonReglas.hidden); });
 
@@ -71,6 +120,8 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
 
   // ---------------------------------------------------------------- la ejecución
   let ej = null, temporizador = null;
+  /** Los índices de las reglas que chocan (mismo estado y mismo símbolo leído). */
+  const choques = () => { const v = new Map(), out = new Set(); M.reglas.forEach((r, i) => { const k = `${r.q}\u0000${r.lee}`; if (v.has(k)) { out.add(i); out.add(v.get(k)); } else v.set(k, i); }); return out; };
   const indiceRegla = () => { const m = new Map(); M.reglas.forEach((r, i) => { const k = `${r.q}\u0000${r.lee}`; if (!m.has(k)) m.set(k, i); }); return m; };
 
   function reiniciar() {
@@ -121,7 +172,7 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
     cinta.mostrar(ej.cinta, ej.pos, ej.q, { desliza, escrita, animar });
     const usada = ej.k > 0 && ej.hist ? ej.hist[ej.k - 1] : null;
     const ri = usada ? ej.idx.get(`${usada.q}\u0000${usada.lee}`) : null;
-    grafo.pintar(M, pos, { activo: ej.q, regla: ri });
+    grafo.pintar(M, pos, { activo: ej.q, regla: ri, errores: choques() });
     if (animar && ri != null) grafo.pulso(ri, Math.min(520, ms() * 0.85));
     contador.innerHTML = `paso <b>${ej.k}</b> · estado <b>${ej.q ?? '—'}</b> · lee <b>${sim(ej.cinta.get(ej.pos) ?? BLANCO)}</b>`;
     if (ej.problemas.length) frase.innerHTML = `<span class="rj">No se puede ejecutar:</span> ${ej.problemas[0]}`;
@@ -157,11 +208,21 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
   });
   document.addEventListener('keydown', (ev) => {
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && !ev.shiftKey) { ev.preventDefault(); deshacerUno(); return; }
+    if ((ev.ctrlKey || ev.metaKey) && (ev.key.toLowerCase() === 'y' || (ev.key.toLowerCase() === 'z' && ev.shiftKey))) { ev.preventDefault(); rehacerUno(); return; }
     if (ev.key === 'ArrowRight') { parar(); adelante(); } else if (ev.key === 'ArrowLeft') { parar(); atras(); } else if (ev.key === ' ') { ev.preventDefault(); play(); }
   });
 
-  // ---------------------------------------------------------------- arranque
-  cargarTexto(referencia && reto.referencia ? reto.referencia : '');
+  // ---------------------------------------------------------------- el editor y el arranque
+  montarEditor({ grafo, zona: zonaGrafo, M: () => M, pos: () => pos, cambiar, repintar: () => pintar({ animar: false }),
+    mover: (id, p) => { pos = { ...pos, [id]: p }; grafo.pintar(M, pos, { activo: ej?.q, errores: choques() }); } });
+  bOrdenar.addEventListener('click', () => { grafo.vista.fija = false; cambiar((m) => { m.pos = {}; }); });
+  bEncuadrar.addEventListener('click', () => { grafo.vista.fija = false; pintar({ animar: false }); });
+  let guardada = null;
+  if (!referencia) try { guardada = localStorage.getItem(CLAVE); } catch { /* sin almacén */ }
+  if (referencia && reto.referencia) cambiar((m) => { m.M = leerTexto(reto.referencia).maquina; m.pos = {}; }, { deshacible: false });
+  else if (guardada) { restaurar(guardada); reiniciar(); refrescarTexto(); }
+  else reiniciar();
   return {
     reto, maquina: () => M, texto: () => escribirTexto(M), cargarTexto,
     entrada: (w) => { entrada.value = w; reiniciar(); },

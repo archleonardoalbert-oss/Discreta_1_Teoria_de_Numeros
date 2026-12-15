@@ -566,3 +566,44 @@ body.cuerpo-taller { overflow: hidden; }
   .zona-cinta { --paso-celda: 46px; } .celda-cinta { width: 40px; height: 48px; font-size: 20px; }
   .mandos-taller { grid-template-columns: 1fr; justify-items: center; padding: 6px; } .contador-taller, .vel-taller { display: none; }
 }
+
+/* ============ taller: el editor ============ */
+.herramientas-grafo { position: absolute; top: 12px; right: 18px; display: flex; gap: 8px; z-index: 2; }
+.herr-grafo { font: inherit; font-size: 13.5px; padding: 6px 12px; border-radius: 9px; border: 1px solid var(--borde-2); background: #0e1120cc; color: var(--texto-2); cursor: pointer; }
+.herr-grafo:hover { color: var(--texto); border-color: var(--tenue); }
+.ayuda-grafo { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 12.5px; color: var(--tenue); margin: 0; pointer-events: none; }
+.grafo-taller .flecha.temporal { stroke: var(--oro); stroke-dasharray: 6 6; stroke-width: 2.5; pointer-events: none; }
+.grafo-taller { touch-action: none; cursor: grab; }
+.flotante { position: absolute; z-index: 6; min-width: 220px; max-width: 300px; padding: 12px 14px; border-radius: 14px; background: #0e1120f5; border: 1px solid var(--borde-2);
+  box-shadow: 0 20px 50px -14px #000e, 0 0 0 1px #ffffff08; animation: aparece .18s var(--salida) both; }
+.flotante[hidden] { display: none; }
+.titulo-flotante { font-family: var(--mono); font-size: 12.5px; color: var(--tenue); margin: 0 0 8px; }
+.menu-estado { display: flex; flex-direction: column; gap: 4px; }
+.menu-estado button { text-align: left; font: inherit; font-size: 14.5px; padding: 7px 10px; border-radius: 8px; border: 0; background: none; color: var(--texto-2); cursor: pointer; }
+.menu-estado button:hover { background: var(--panel); color: var(--texto); }
+.menu-estado button.activo { color: var(--oro); }
+.menu-estado button[data-accion=borrar] { color: #ff8a8a; }
+.campo-nombre, .form-regla .simbolo { font-family: var(--mono); font-size: 17px; background: #04050acc; border: 1px solid var(--borde-2); border-radius: 8px; color: var(--texto); padding: 5px 8px; outline: none; }
+.campo-nombre { width: 100%; } .campo-nombre.mal { border-color: var(--rojo); }
+.form-regla .simbolo { width: 42px; text-align: center; }
+.form-regla .simbolo:focus, .campo-nombre:focus { border-color: var(--oro); }
+.fila-regla { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.fila-regla label { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--tenue); }
+.movs { display: flex; gap: 3px; }
+.mov { width: 30px; height: 34px; border-radius: 7px; border: 1px solid var(--borde-2); background: var(--panel); color: var(--texto-2); font-family: var(--mono); cursor: pointer; }
+.mov.activo { background: var(--cian); color: var(--fondo); border-color: var(--cian); }
+.form-regla .anadir { padding: 7px 12px; font-size: 14px; }
+.reglas-flecha { list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-direction: column; gap: 3px; }
+.reglas-flecha li { display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); font-size: 14px; padding: 3px 4px 3px 8px; border-radius: 7px; background: #ffffff06; }
+.reglas-flecha code { color: var(--texto); }
+.quitar { border: 0; background: none; color: var(--tenue); font-size: 17px; cursor: pointer; padding: 0 6px; }
+.quitar:hover { color: var(--rojo); }
+.ayuda-flotante { font-size: 12px; color: var(--tenue); margin: 8px 0 0; line-height: 1.45; }
+.pestanas-reglas { display: flex; gap: 4px; padding: 4px; border-radius: 11px; background: #04050a99; border: 1px solid var(--borde); margin-bottom: 12px; }
+.pestanas-reglas button { flex: 1; font: inherit; font-size: 14px; padding: 6px 0; border-radius: 8px; border: 0; background: none; color: var(--tenue); cursor: pointer; }
+.pestanas-reglas button.actual { background: var(--panel); color: var(--texto); box-shadow: inset 0 0 0 1px var(--borde-2); }
+.vista-texto[hidden] { display: none; }
+.texto-reglas { width: 100%; min-height: 260px; resize: vertical; font-family: var(--mono); font-size: 14px; line-height: 1.55; background: #04050acc; color: var(--texto); border: 1px solid var(--borde-2); border-radius: 10px; padding: 10px 12px; outline: none; }
+.texto-reglas:focus { border-color: var(--oro); }
+.errores-texto { list-style: none; padding: 0; margin: 8px 0; font-size: 13.5px; color: #ff8a8a; display: flex; flex-direction: column; gap: 3px; }
+.ayuda-texto { font-size: 12.5px; color: var(--tenue); line-height: 1.5; }
