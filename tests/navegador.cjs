@@ -47,11 +47,11 @@ t('sin internet: ninguna petición sale del servidor local y las fuentes cargan'
 const BASE_ARS = 'combinatoria/';
 const katexRotos = (pg) => pg.evaluate(() => [...document.querySelectorAll('.katex-error')].map((e) => e.title || e.textContent).slice(0, 3));
 
-t('portada: cuatro estanterías (5 de Teoría de Números, 3 de Combinatoria, 2 de Computabilidad, 1 de Exámenes)', async (b, pg) => {
+t('portada: cuatro estanterías (5 de Teoría de Números, 3 de Combinatoria, 3 de Computabilidad, 1 de Exámenes)', async (b, pg) => {
   const errores = await abrir(pg, 'index.html');
   await pg.waitForSelector('.tomo-ars');
   const filas = await pg.$$eval('.estante-ars', (es) => es.map((e) => e.querySelectorAll('.tomo-ars').length));
-  afirmar(JSON.stringify(filas) === '[5,3,2,1]', `tomos por fila: ${filas}`);
+  afirmar(JSON.stringify(filas) === '[5,3,3,1]', `tomos por fila: ${filas}`);
   const ex = await pg.$eval('.estante-ars:last-of-type a.tomo-ars', (a) => a.getAttribute('href'));
   afirmar(ex === 'combinatoria/examenes.html', `enlace de Exámenes: ${ex}`);
   const tn = await pg.$$eval('.estante-ars:first-of-type a.tomo-ars, .estante-ars a.tomo-ars', (as) => as.slice(0, 5).map((a) => a.getAttribute('href')));
@@ -427,6 +427,65 @@ t('editor: la máquina se guarda al recargar y «Ordenar» separa los estados', 
   const pos = await pg.evaluate(() => Object.values(window.pagina._interno.pos()));
   let min = Infinity; for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) min = Math.min(min, Math.hypot(pos[i][0] - pos[j][0], pos[i][1] - pos[j][1]));
   afirmar(min > 90, `estados demasiado juntos: ${min}`);
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+
+// ---------------------------------------------------------------- taller: comprobar, pistas y la lista
+t('taller: «Comprobar» con la máquina de referencia aprueba todo y marca el reto resuelto', async (b, pg) => {
+  const errores = await abrir(pg, `${TALLER}?r=sumar1-bin&ref=1`);
+  await esperarTaller(pg);
+  await pg.evaluate(() => localStorage.clear());
+  await pg.click('.b-comprobar');
+  await pg.waitForSelector('.panel-comprobar.aprobado', { timeout: 15000 });
+  afirmar((await pg.textContent('.panel-comprobar')).includes('Todas'), 'debía decir que pasan todas');
+  afirmar((await pg.$$('.panel-comprobar .pruebas i.ok')).length > 10, 'cuadrícula de pruebas en verde');
+  await abrir(pg, `${BASE_ARS}taller.html`);
+  await pg.waitForSelector('.tarjeta-reto');
+  afirmar(await pg.$('.tarjeta-reto.resuelto[href*="sumar1-bin"]'), 'el reto debía salir resuelto en la lista');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('taller: una máquina rota muestra el primer fallo y «Ver esta ejecución» lo carga', async (b, pg) => {
+  const errores = await abrir(pg, `${TALLER}?r=sumar1-bin`);
+  await pg.waitForFunction(() => window.pagina);
+  await pg.evaluate(() => window.pagina.cargarTexto('inicial: q0\nfinales: qf\nq0, 0 -> q0, 0, D\nq0, 1 -> q0, 1, D\nq0, _ -> q1, _, I\nq1, 1 -> q1, 0, I\nq1, 0 -> qf, 1, P'));
+  await pg.click('.b-comprobar');
+  await pg.waitForSelector('.panel-comprobar.fallo', { timeout: 15000 });
+  const txt = (await pg.textContent('.panel-comprobar')).replace(/\s+/g, ' ');
+  afirmar(txt.includes('Esperaba') && txt.includes('10') && txt.includes('q1'), `panel: ${txt}`);
+  afirmar(await pg.$('.panel-comprobar .pruebas i.no'), 'la prueba que falla en rojo');
+  await pg.click('.panel-comprobar [data-accion=ver]');
+  afirmar(await pg.inputValue('.entrada-taller') === '1', 'debía cargar la entrada que falla');
+  afirmar(!(await pg.isVisible('.panel-comprobar')), 'el panel debía cerrarse');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('taller: pistas de una en una y la máquina de referencia con aviso', async (b, pg) => {
+  const errores = await abrir(pg, `${TALLER}?r=termina-a`);
+  await pg.waitForFunction(() => window.pagina);
+  await pg.evaluate(() => { localStorage.clear(); window.pagina.cargarTexto(''); });
+  await pg.click('.barra-taller [data-cajon=reto]');
+  await pg.click('.b-pista-taller'); await pg.click('.b-pista-taller');
+  afirmar((await pg.$$('.pista-taller')).length === 2, 'dos pistas');
+  await pg.click('[data-accion=referencia]');
+  await pg.click('[data-accion=confirmar-referencia]');
+  const t1 = await pg.evaluate(() => window.pagina.texto());
+  afirmar(t1.includes('q1, a -> qf, a, P'), `debía cargar la referencia: ${t1}`);
+  afirmar((await pg.textContent('.cajon-reto')).includes('Avanza a la derecha'), 'debía mostrar la idea de la solución');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('taller: la lista de retos filtra por tipo y nivel y enlaza al taller libre', async (b, pg) => {
+  const errores = await abrir(pg, `${BASE_ARS}taller.html`);
+  await pg.waitForSelector('.tarjeta-reto');
+  afirmar((await pg.$$('.tarjeta-reto')).length === 43, 'debían salir 43 retos');
+  await pg.click('.filtros-taller [data-f=calcular]');
+  const calc = await pg.$$eval('.tarjeta-reto', (x) => x.map((t) => t.dataset.tipo));
+  afirmar(calc.length > 15 && calc.every((t) => t === 'calcular'), `filtro calcular: ${calc.length}`);
+  await pg.click('.filtros-taller [data-f=nivel5]');
+  afirmar((await pg.$$('.tarjeta-reto')).length === 4, 'nivel 5: cuatro retos');
+  afirmar(await pg.$('a[href="maquina.html?r=libre"]'), 'enlace al taller libre');
   afirmar(!errores.length, errores.join(' | '));
 });
 

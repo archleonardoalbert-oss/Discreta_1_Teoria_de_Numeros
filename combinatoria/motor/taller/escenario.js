@@ -5,6 +5,7 @@ import { buscarReto } from '../../contenido/taller/retos.js';
 import { crearGrafo, colocar } from './grafo.js';
 import { crearCinta } from './cinta.js';
 import { montarEditor } from './editor.js';
+import { crearComprobador } from './comprobador.js';
 import { h } from '../concepto.js';
 
 const MOV = { [-1]: 'mueve a la izquierda', 1: 'mueve a la derecha', 0: 'se queda quieto' };
@@ -116,7 +117,35 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
   bReto.addEventListener('click', () => { cajonReto.hidden = !cajonReto.hidden; bReto.classList.toggle('actual', !cajonReto.hidden); });
   bReglas.addEventListener('click', () => { cajonReglas.hidden = !cajonReglas.hidden; bReglas.classList.toggle('actual', !cajonReglas.hidden); });
 
-  raiz.replaceChildren(h('main', { className: 'pagina-taller' }, barra, escenaCinta, zonaGrafo, mandos, veredicto, cajonReto, cajonReglas));
+  // pistas de una en una, la idea y la máquina de referencia (con aviso: sustituye la tuya, que vuelve con Ctrl+Z)
+  const zonaPistas = cajonReto.querySelector('.zona-pistas-taller');
+  if (reto.pistas.length) {
+    let usadas = 0;
+    const lista = h('ol', { className: 'pistas-taller' });
+    const bPista = h('button', { type: 'button', className: 'b b-violeta b-pista-taller' });
+    const pintarBoton = () => { bPista.hidden = usadas >= reto.pistas.length; bPista.textContent = `✦ Pedir una pista (${usadas + 1} de ${reto.pistas.length})`; };
+    bPista.addEventListener('click', () => { lista.append(h('li', { className: 'pista-taller', innerHTML: reto.pistas[usadas] })); usadas++; pintarBoton(); });
+    pintarBoton();
+    const bRef = h('button', { type: 'button', className: 'b b-fantasma', textContent: 'Ver la solución' });
+    bRef.dataset.accion = 'referencia';
+    const solucion = h('div', { className: 'solucion-taller' });
+    bRef.addEventListener('click', () => {
+      const ok = h('button', { type: 'button', className: 'b b-oro', textContent: 'Sí, cargarla' });
+      ok.dataset.accion = 'confirmar-referencia';
+      const no = h('button', { type: 'button', className: 'b b-fantasma', textContent: 'Mejor no' });
+      no.addEventListener('click', () => solucion.replaceChildren());
+      ok.addEventListener('click', () => {
+        cambiar((m) => { m.M = leerTexto(reto.referencia).maquina; m.pos = {}; });
+        grafo.vista.fija = false; pintar({ animar: false });
+        solucion.replaceChildren(h('h3', { textContent: 'La idea' }), h('p', { textContent: reto.idea }), h('p', { className: 'ayuda-texto', textContent: 'La máquina de referencia está cargada en el grafo. Ctrl+Z vuelve a la tuya.' }));
+      });
+      solucion.replaceChildren(h('p', { className: 'aviso-solucion', textContent: 'Se cargará una máquina que resuelve el reto en lugar de la tuya. ¿Seguro? Puedes volver a la tuya con Ctrl+Z.' }), h('div', { className: 'acciones-panel' }, ok, no));
+    });
+    zonaPistas.append(h('h2', { textContent: 'Pistas' }), lista, bPista, h('div', { className: 'pie-solucion' }, bRef), solucion);
+  }
+  const comprobador = crearComprobador({ reto, texto: () => escribirTexto(M), verEntrada: (w) => { entrada.value = w; reiniciar(); } });
+
+  raiz.replaceChildren(h('main', { className: 'pagina-taller' }, barra, escenaCinta, zonaGrafo, mandos, veredicto, cajonReto, cajonReglas, comprobador.el));
 
   // ---------------------------------------------------------------- la ejecución
   let ej = null, temporizador = null;
@@ -196,6 +225,7 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
       h('span', { textContent: r.a }), h('span', { textContent: sim(r.escribe) }), h('span', { textContent: { [-1]: 'I', 1: 'D', 0: 'P' }[r.mueve] }))));
   }
 
+  bComprobar.addEventListener('click', () => { parar(); comprobador.comprobar(); });
   bInicio.addEventListener('click', () => { parar(); irA(0); });
   bAtras.addEventListener('click', () => { parar(); atras(); });
   bPlay.addEventListener('click', play);

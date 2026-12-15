@@ -354,7 +354,7 @@ a.estacion:hover { transform: scale(1.7); text-decoration: none; }
 .b:focus-visible { outline: 2px solid var(--texto); outline-offset: 3px; }
 .b[hidden] { display: none; }
 .b-oro { background: linear-gradient(180deg, #ffe27a, #f4cf35); color: #1b1503; font-weight: 600; box-shadow: 0 6px 22px -6px #f4d3458c, inset 0 1px 0 #ffffff8c; }
-.b-oro:hover { box-shadow: 0 8px 28px -6px #f4d345b3, inset 0 1px 0 #ffffff8c; }
+.b-oro:hover, .b-oro:hover:not(:disabled) { background: linear-gradient(180deg, #ffe27a, #f4cf35); border-color: transparent; box-shadow: 0 8px 28px -6px #f4d345b3, inset 0 1px 0 #ffffff8c; }
 .b-violeta { background: #b48cff1a; border-color: #b48cff66; color: #d6c2ff; }
 .b-violeta:hover { background: #b48cff2b; }
 
@@ -607,3 +607,51 @@ body.cuerpo-taller { overflow: hidden; }
 .texto-reglas:focus { border-color: var(--oro); }
 .errores-texto { list-style: none; padding: 0; margin: 8px 0; font-size: 13.5px; color: #ff8a8a; display: flex; flex-direction: column; gap: 3px; }
 .ayuda-texto { font-size: 12.5px; color: var(--tenue); line-height: 1.5; }
+
+/* ============ taller: comprobar, pistas y lista de retos ============ */
+:root { --verde-taller: #78dc8c; }
+.panel-comprobar { position: absolute; inset: 0; margin: auto; height: fit-content; max-height: 90vh; overflow: auto; width: min(620px, 92vw); padding: 24px 26px; border-radius: 18px; z-index: 8;
+  background: #0e1120f7; border: 1px solid var(--borde-2); box-shadow: 0 40px 90px -20px #000, 0 0 0 1px #ffffff08; animation: aparece .3s var(--salida) both; }
+.panel-comprobar[hidden] { display: none; }
+.panel-comprobar h3 { margin: 0 0 14px; font-size: 21px; }
+.panel-comprobar.aprobado { border-color: #78dc8c77; box-shadow: 0 0 60px #78dc8c22, 0 40px 90px -20px #000; }
+.panel-comprobar.aprobado h3 { color: var(--verde-taller); }
+.panel-comprobar.fallo { border-color: #ff5d5d66; } .panel-comprobar.fallo h3 { color: var(--rojo); }
+.pruebas { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 16px; }
+.pruebas i { width: 13px; height: 13px; border-radius: 3px; background: var(--borde-2); transition: background .25s, box-shadow .25s; }
+.pruebas i.ok { background: var(--verde-taller); box-shadow: 0 0 6px #78dc8c66; }
+.pruebas i.no { background: var(--rojo); box-shadow: 0 0 10px var(--rojo); }
+.comparacion { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; margin: 0 0 18px; font-size: 16px; }
+.comparacion dt { color: var(--tenue); } .comparacion dd { margin: 0; color: var(--texto-2); }
+.comparacion .mono { font-family: var(--mono); color: var(--texto); } .comparacion .bien { color: var(--verde-taller); } .comparacion .mal { color: var(--rojo); }
+.panel-comprobar .porque { color: var(--texto-2); }
+.acciones-panel { display: flex; flex-wrap: wrap; gap: 10px; }
+.zona-pistas-taller h2 { margin-top: 18px; }
+.pistas-taller { padding-left: 20px; margin: 0 0 10px; display: flex; flex-direction: column; gap: 8px; }
+.pista-taller { font-size: 15px; line-height: 1.55; color: var(--texto-2); animation: aparece .3s var(--salida) both; }
+.pista-taller::marker { color: var(--violeta); }
+.b-pista-taller[hidden] { display: none; }
+.pie-solucion { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--borde); }
+.solucion-taller h3 { font-size: 15px; color: var(--oro); margin: 12px 0 4px; }
+.solucion-taller p { font-size: 15px; line-height: 1.55; color: var(--texto-2); }
+.aviso-solucion { color: #ffb44d !important; }
+
+.pagina-retos { max-width: 1180px; margin: 0 auto; padding: 28px 40px 80px; }
+.cabeza-retos { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 26px 0 10px; }
+.cabeza-retos .b { margin-left: auto; text-decoration: none; }
+.filtros-taller { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 5px; border-radius: 14px; border: 1px solid var(--borde); background: #04050a99; }
+.filtros-taller button { font: inherit; font-size: 14.5px; padding: 7px 13px; border: 0; border-radius: 10px; background: none; color: var(--tenue); cursor: pointer; }
+.filtros-taller button:hover { color: var(--texto); }
+.filtros-taller button.actual { background: var(--panel); color: var(--texto); box-shadow: inset 0 0 0 1px var(--borde-2); }
+.contador-retos { color: var(--tenue); font-size: 14px; margin: 8px 0 18px; }
+.rejilla-retos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.tarjeta-reto { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 18px 18px 16px 20px; border-radius: 14px; color: var(--texto); text-decoration: none;
+  background: linear-gradient(160deg, #14182ce6, #0a0c16e6); border: 1px solid var(--borde); transition: transform .2s var(--salida), border-color .2s; }
+.tarjeta-reto::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--c); box-shadow: 0 0 14px var(--c); }
+.tarjeta-reto:hover { transform: translateY(-3px); border-color: var(--borde-2); }
+.tarjeta-reto.resuelto { border-color: #78dc8c55; }
+.fila-reto { display: flex; justify-content: space-between; align-items: center; }
+.titulo-reto { font-size: 18px; }
+.tarjeta-reto small { color: var(--tenue); font-size: 13.5px; }
+.marca-resuelto { color: var(--verde-taller); font-size: 13px; }
+@media (max-width: 700px) { .pagina-retos { padding: 20px 16px 60px; } }
