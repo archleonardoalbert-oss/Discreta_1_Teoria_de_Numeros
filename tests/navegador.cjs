@@ -391,6 +391,30 @@ t('editor: «Cómo se usa» abre la guía de gestos en cualquier momento y se ci
   afirmar(!errores.length, errores.join(' | '));
 });
 
+t('editor: en 1366×768 el grafo ocupa más de la mitad del alto y la entrada va en la barra', async (b, pg) => {
+  await pg.setViewportSize({ width: 1366, height: 768 });
+  const errores = await nuevoTaller(pg);
+  const alto = await pg.$eval('.zona-grafo', (x) => x.getBoundingClientRect().height);
+  afirmar(alto >= 768 * 0.6, `zona del grafo: ${alto}px`);
+  afirmar(await pg.$('.barra-taller .entrada-taller'), 'la entrada debía ir en la barra superior');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('editor: «Solo el grafo» oculta la cinta, agranda el grafo y se recuerda', async (b, pg) => {
+  await pg.setViewportSize({ width: 1366, height: 768 });
+  const errores = await nuevoTaller(pg);
+  const antes = await pg.$eval('.zona-grafo', (x) => x.getBoundingClientRect().height);
+  await pg.click('[data-accion=solo-grafo]');
+  afirmar(!(await pg.isVisible('.zona-cinta')), 'la cinta debía ocultarse');
+  const despues = await pg.$eval('.zona-grafo', (x) => x.getBoundingClientRect().height);
+  afirmar(despues > antes + 80, `el grafo debía crecer: ${antes} → ${despues}`);
+  await pg.reload({ waitUntil: 'load' }); await pg.waitForFunction(() => window.pagina);
+  afirmar(!(await pg.isVisible('.zona-cinta')), 'debía recordarse tras recargar');
+  await pg.click('[data-accion=solo-grafo]');
+  afirmar(await pg.isVisible('.zona-cinta'), 'el mismo botón la devuelve');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
 t('editor: arrastrar del borde de un estado a otro crea una regla con el teclado', async (b, pg) => {
   const errores = await nuevoTaller(pg);
   await dobleClic(pg, 0.3, 0.5); await dobleClic(pg, 0.6, 0.5);

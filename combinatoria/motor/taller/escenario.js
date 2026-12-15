@@ -50,20 +50,24 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
   const bReglas = h('button', { type: 'button', className: 'b b-fantasma', textContent: '≡ Reglas' });
   bReto.dataset.cajon = 'reto'; bReglas.dataset.cajon = 'reglas';
   const bComprobar = h('button', { type: 'button', className: 'b b-oro b-comprobar', textContent: '✓ Comprobar' });
+  const hueco = h('span', { className: 'hueco' });
   const barra = h('header', { className: 'barra-taller' },
     h('a', { className: 'volver-taller', href: 'taller.html', textContent: '← Retos' }),
     h('h1', { className: 'titulo-taller', textContent: reto.titulo }),
     reto.nivel ? pips(reto.nivel) : null,
     reto.tipo !== 'libre' ? h('span', { className: `chip-tipo t-${reto.tipo}`, textContent: reto.tipo }) : null,
-    h('span', { className: 'hueco' }), bReto, bReglas, reto.tipo !== 'libre' ? bComprobar : null);
+    hueco, bReto, bReglas, reto.tipo !== 'libre' ? bComprobar : null);
 
   const entrada = h('input', { className: 'entrada-taller', type: 'text', spellcheck: false, autocomplete: 'off', placeholder: reto.ejemplos[0]?.[0] || 'escribe la entrada', value: reto.ejemplos[0]?.[0] ?? '' });
   const zonaCinta = h('div', { className: 'zona-cinta' });
   const cinta = crearCinta(zonaCinta);
   const frase = h('p', { className: 'frase-paso', ariaLive: 'polite' });
-  const escenaCinta = h('section', { className: 'escena-cinta' },
-    h('label', { className: 'fila-entrada' }, h('span', { textContent: 'Entrada' }), entrada),
-    zonaCinta, frase);
+  const filaEntrada = h('label', { className: 'fila-entrada' }, h('span', { textContent: 'Entrada' }), entrada);
+  const escenaCinta = h('section', { className: 'escena-cinta' }, zonaCinta, frase);
+  // en pantallas anchas la entrada sube a la barra y deja la altura para el grafo
+  const anchas = matchMedia('(min-width: 900px)');
+  const colocarEntrada = () => { if (anchas.matches) barra.insertBefore(filaEntrada, hueco); else escenaCinta.prepend(filaEntrada); };
+  colocarEntrada(); anchas.addEventListener?.('change', colocarEntrada);
 
   let editor = null;
   const zonaGrafo = h('section', { className: 'zona-grafo' });
@@ -71,14 +75,30 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
   const bOrdenar = h('button', { type: 'button', className: 'herr-grafo', textContent: '✥ Ordenar', title: 'Colocar los estados automáticamente' });
   bOrdenar.dataset.accion = 'ordenar';
   const bEncuadrar = h('button', { type: 'button', className: 'herr-grafo', textContent: '⤢ Encuadrar', title: 'Ver toda la máquina' });
-  zonaGrafo.append(h('div', { className: 'herramientas-grafo' }, bOrdenar, bEncuadrar),
-    h('p', { className: 'ayuda-grafo', textContent: 'doble clic: estado nuevo · arrastra desde el borde: transición · desde el centro: mover · clic en un estado o una flecha: editar · rueda: zoom' }));
+  const bSoloGrafo = h('button', { type: 'button', className: 'herr-grafo' });
+  bSoloGrafo.dataset.accion = 'solo-grafo';
+  const plegar = (si) => {
+    escenaCinta.classList.toggle('plegada', si);
+    bSoloGrafo.textContent = si ? '▤ Mostrar la cinta' : '▭ Solo el grafo';
+    bSoloGrafo.title = si ? 'Volver a ver la cinta' : 'Ocultar la cinta para tener más espacio al diseñar';
+    bSoloGrafo.classList.toggle('activo', si);
+  };
+  let plegada = false;
+  try { plegada = localStorage.getItem('taller-solo-grafo') === '1'; } catch { /* sin almacén */ }
+  plegar(plegada);
+  bSoloGrafo.addEventListener('click', () => {
+    plegada = !plegada; plegar(plegada);
+    try { localStorage.setItem('taller-solo-grafo', plegada ? '1' : '0'); } catch { /* sin almacén */ }
+    requestAnimationFrame(() => { grafo.vista.fija = false; pintar({ animar: false }); });
+  });
+  zonaGrafo.append(h('div', { className: 'herramientas-grafo' }, bSoloGrafo, bOrdenar, bEncuadrar));
 
   const boton = (a, t, tit) => { const b = h('button', { type: 'button', className: `r-taller${a === 'play' ? ' play' : ''}`, textContent: t, title: tit }); b.dataset.a = a; return b; };
   const bInicio = boton('inicio', '⏮', 'Volver al principio'), bAtras = boton('atras', '◀', 'Un paso atrás (←)'), bPlay = boton('play', '▶', 'Ejecutar / pausa (espacio)'), bAdelante = boton('adelante', '▶❘', 'Un paso adelante (→)'), bFin = boton('fin', '⏭', 'Hasta el final');
   const velocidad = h('input', { type: 'range', min: '1', max: '40', value: '4', className: 'velocidad', ariaLabel: 'velocidad' });
   const contador = h('span', { className: 'contador-taller' });
   const veredicto = h('div', { className: 'veredicto-ejec', hidden: true });
+  zonaGrafo.append(veredicto);
   const mandos = h('footer', { className: 'mandos-taller' },
     contador,
     h('span', { className: 'botones-taller' }, bInicio, bAtras, bPlay, bAdelante, bFin),
@@ -146,7 +166,7 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
   }
   const comprobador = crearComprobador({ reto, texto: () => escribirTexto(M), verEntrada: (w) => { entrada.value = w; reiniciar(); } });
 
-  raiz.replaceChildren(h('main', { className: 'pagina-taller' }, barra, escenaCinta, zonaGrafo, mandos, veredicto, cajonReto, cajonReglas, comprobador.el));
+  raiz.replaceChildren(h('main', { className: 'pagina-taller' }, barra, escenaCinta, zonaGrafo, mandos, cajonReto, cajonReglas, comprobador.el));
 
   // ---------------------------------------------------------------- la ejecución
   let ej = null, temporizador = null;
