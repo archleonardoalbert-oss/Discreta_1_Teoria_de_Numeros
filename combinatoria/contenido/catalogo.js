@@ -136,6 +136,12 @@ export const LIBROS = [
     ],
   },
   {
+    numero: 13, romano: 'XIII', fila: 'computabilidad', titulo: 'Taller de máquinas', conferencia: '43 retos para diseñar máquinas de Turing', disponible: true, practica: false,
+    color: 'cian', enlace: 'combinatoria/taller.html',
+    ilustracion: '<circle cx="26" cy="26" r="11" class="i-violeta"/><circle cx="92" cy="26" r="11" class="i-cian"/><path d="M38 26h40" class="i-eje"/><path d="M74 21l6 5-6 5" class="i-eje"/><circle cx="58" cy="26" r="4" class="i-oro-r"/>',
+    paradas: [],
+  },
+  {
     numero: 12, romano: 'XII', fila: 'examenes', titulo: 'Exámenes', conferencia: 'Ordinarias, extraordinarios, mundiales y trabajos de control', disponible: true, practica: false,
     color: 'oro', enlace: 'combinatoria/examenes.html',
     ilustracion: '<rect x="30" y="6" width="44" height="40" rx="3" class="i-violeta"/><path d="M38 16h28M38 24h28M38 32h18" class="i-eje"/><circle cx="84" cy="34" r="8" class="i-oro-r"/>',
