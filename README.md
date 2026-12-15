@@ -8,7 +8,7 @@ Teoría de Números · Combinatoria · Máquinas de Turing y decidibilidad
 ![Versión](https://img.shields.io/badge/versión-4.0.0-f4d345?style=flat-square)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-5fd4e8?style=flat-square)
 ![Sin conexión](https://img.shields.io/badge/funciona-sin%20internet-b48cff?style=flat-square)
-![Pruebas](https://img.shields.io/badge/pruebas-192%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
+![Pruebas](https://img.shields.io/badge/pruebas-245%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
 
 <img src="docs/capturas/portada.webp" alt="Portada: cuatro estanterías, una por bloque de la asignatura y otra con los exámenes" width="860">
 
@@ -24,6 +24,7 @@ y ejercicios corregidos.
 | **81 paradas** en 10 libros | una idea por parada, con su animación, su demostración y sus retos |
 | **84 ejercicios** de 8 clases prácticas | pistas graduadas y solución paso a paso; en Combinatoria, animada paso a paso |
 | **12 exámenes reales** de 2024 a 2025-26 | pistas que guían, solución paso a paso y, donde ayuda, visualización y animación |
+| **Taller de máquinas de Turing** | 43 retos de dificultad 1 a 5: dibujas la máquina, la ves ejecutarse paso a paso y se comprueba sola |
 | **Rigor verificable** | cada cuenta de los ejemplos y soluciones está comprobada por código |
 | **Sin instalación** | un ejecutable para Windows, Linux o macOS; no necesita internet |
 
@@ -183,6 +184,33 @@ PDF.
 bloques. Con $n = 4$ son once, y aquí están los once.</sub>
 </div>
 
+### Taller de máquinas
+
+El tomo XIII, en la estantería de Computabilidad, es un taller para diseñar máquinas de Turing de una cinta
+y un cabezal. Tiene 43 retos con dificultad de 1 a 5: 14 de nivel 1 y solo 4 de nivel 5, que piden
+máquinas de cientos de reglas. Hay dos clases:
+
+- **Reconocer.** La máquina acepta o rechaza una cadena: termina en $a$, $a^n b^n c^n$, $ww$, primo en unario…
+- **Calcular.** La máquina deja un resultado en la cinta: sumar 1 en binario, sumar en base 3, multiplicar
+  y dividir en decimal, pasar de decimal a binario, la raíz entera…
+
+La máquina se construye en el grafo: doble clic crea un estado, arrastrar desde su borde hasta otro crea
+una flecha, y cada flecha lleva sus reglas («lee 1, escribe 0, va a la izquierda»). También se puede
+escribir como texto, una regla por línea; las dos vistas se reflejan al instante, y las reglas en
+conflicto se marcan en rojo. Se puede deshacer, y la máquina de cada reto se guarda sola.
+
+Al ejecutarla, la cinta, el cabezal y la flecha activa se mueven a la vez, y una frase cuenta cada paso:
+«q1 lee 1: escribe 0, mueve a la izquierda, sigue en q1». Se puede ir hacia atrás y cambiar la velocidad.
+**Comprobar** la ejecuta con cientos de entradas. Si una falla, dice cuál, qué se esperaba, qué dejó la
+máquina y por qué, y con un clic esa ejecución se ve paso a paso. Cada reto trae pistas de una en una y una
+máquina de referencia, comprobada con las mismas entradas.
+
+<div align="center">
+<img src="docs/capturas/taller.webp" alt="Taller de máquinas: la cinta, el cabezal y el grafo con la regla activa iluminada" width="860">
+<br>
+<sub>Sumar 1 en binario: q1 recorre los unos del final hacia la izquierda y los cambia por ceros.</sub>
+</div>
+
 ---
 
 ## Cómo se aprende una idea
@@ -297,12 +325,15 @@ combinatoria/              el motor de todos los libros
   practica.html            clase práctica
   examenes.html            lista de exámenes, con filtro por tipo
   examen.html              un examen: la hoja y el modo foco de cada pregunta
+  taller.html              lista de retos del taller de máquinas
+  maquina.html             el taller: editor, ejecución paso a paso y comprobación
   motor/                   escena en Canvas 2D + KaTeX, etapas, retos, prácticas, progreso
   nucleo/                  aritmética (mcd, Bézout, Teorema Chino, φ) y simulador de Turing
   contenido/catalogo.js    los libros, sus estanterías y sus paradas
   contenido/<n>/           una parada por archivo; practica.js y, en 7–9, animaciones.js
   contenido/tn/            textos de las conferencias 1 a 6 y sus clases prácticas
   contenido/examenes/      un archivo por examen y, en animaciones/, sus escenas
+  contenido/taller/        los 43 retos por nivel y las piezas de sus máquinas de referencia
 motor/                     portada y redirección de los enlaces antiguos
 vendor/                    KaTeX y fuentes, para funcionar sin conexión
 fuentes/                   PDF de las conferencias y clases prácticas de Teoría de Números
@@ -320,8 +351,8 @@ número produce siempre el mismo dibujo, y las pruebas pueden recorrer cada esce
 ### Pruebas
 
 ```sh
-node --test tests/*.test.mjs      # 192 pruebas, solo necesita Node.js 18 o posterior
-sh tests/navegador.sh             # portada, enlaces, paradas y prácticas en Chromium
+node --test tests/*.test.mjs      # 245 pruebas, solo necesita Node.js 18 o posterior
+sh tests/navegador.sh             # portada, paradas, prácticas, exámenes y taller en Chromium
 ```
 
 Comprueban, entre otras cosas:
@@ -329,7 +360,8 @@ Comprueban, entre otras cosas:
 - las respuestas de todas las clases prácticas y de todos los exámenes, por fuerza bruta;
 - que cada máquina de Turing reconoce lo que dice, o falla como se afirma;
 - que cada escena dibuja todos sus pasos con todas sus entradas, sin textos fuera del lienzo;
-- que cada solución animada tiene un paso de animación por cada paso de la solución.
+- que cada solución animada tiene un paso de animación por cada paso de la solución;
+- que la máquina de referencia de cada reto del taller pasa todas sus entradas.
 
 ### Ejecutables
 
