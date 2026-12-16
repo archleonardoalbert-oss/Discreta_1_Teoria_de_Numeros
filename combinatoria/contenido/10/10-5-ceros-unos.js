@@ -4,6 +4,7 @@ import { ev } from '../../motor/tiempo.js';
 import { cinta, cintaEditable, editarEntrada, grafo, maquinaEnMarcha, tabla } from '../../motor/cinta.js';
 import { cadenas, ejecutar } from '../../nucleo/turing.js';
 import { CEROS_UNOS_TABLA as T, CEROS_UNOS_REVISA as V } from './maquinas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const DUR = 520;
@@ -102,15 +103,5 @@ export default {
     { titulo: 'Tachar para contar', texto: 'Para comparar cantidades, tacha un símbolo de cada lado por vuelta. La cinta hace de contador.' },
     { titulo: 'Prueba la máquina con cadenas que no deberían pasar', texto: 'Comprobar que acepta las buenas no basta: hay que buscar cadenas malas que la engañen. Las cadenas «casi buenas», como 0101, son las mejores.' },
   ],
-  retos: [
-    { id: 'vueltas', tipo: 'calcular', enunciado: 'Con la entrada $0^5 1^5$, ¿cuántas X hay en la cinta cuando la máquina acepta?', respuesta: 10, pistas: ['Se tacha todo.'], explicacion: 'Las 10 casillas acaban en X.' },
-    { id: 'pasos-01', tipo: 'calcular', enunciado: '¿Cuántos pasos da la tabla con la entrada 01 hasta trabarse?', respuesta: 7, pistas: ['Tacha el 0, tacha el 1, vuelve al blanco, recorre las X.'], explicacion: '$q_0$ tacha el 0 (1); $q_1$ tacha el 1 y retrocede (2); $q_2$ cruza la X (3) y, en el blanco, vuelve a la derecha (4); $q_0$ cruza las dos X (5, 6) y lee el blanco: pasa a $q_3$ (7), donde se traba.' },
-    { id: 'engana', tipo: 'manipular', enunciado: 'En el paso 7, escribe una cadena distinta de 0101 que la tabla original acepte y la corregida rechace.', cumple: (e) => { const w = e.estado.entrada; return w !== '0101' && ejecutar(T, w).fin === 'acepta' && ejecutar(V, w).fin !== 'acepta'; }, pendiente: (e) => `Con «${e.estado.entrada || 'ε'}» las dos máquinas coinciden.`, pistas: ['Busca otra cadena de paréntesis balanceados que no sea 0ⁿ1ⁿ.'], explicacion: 'Por ejemplo 001011, 010011 o 010101.' },
-    { id: 'falla', tipo: 'elegir', enunciado: '¿Qué comprobación le falta a la tabla de la conferencia?', opciones: ['Que no haya un 0 a la derecha de un 1', 'Que la cadena no sea vacía', 'Que haya al menos un 1', 'Que el número de 0 sea par'], correcta: 0, explicacion: 'Empareja bien las cantidades, pero no mira el orden.' },
-    { id: 'parentesis', tipo: 'demostrar', enunciado: 'Demuestra que la tabla rechaza toda cadena con más 0 que 1.', pistas: ['¿Qué hace $q_1$ cuando no encuentra un 1?'], solucion: [
-      { texto: 'Cada vuelta completa tacha exactamente un 0 y un 1.', porque: 'Una vuelta va de $q_0$ a $q_1$ (tacha un 0) y de $q_1$ a $q_2$ (tacha un 1).' },
-      { texto: 'Si hay más 0, en alguna vuelta $q_0$ tacha un 0 y $q_1$ ya no encuentra ningún 1: llega al blanco.', porque: 'Se acabaron los 1.' },
-      { texto: '$q_1$ no tiene regla para el blanco y no es final: se traba y rechaza.', porque: 'Criterio de estado final.' },
-    ] },
-  ],
+  retos: RETOS['10-5-ceros-unos'],
 };

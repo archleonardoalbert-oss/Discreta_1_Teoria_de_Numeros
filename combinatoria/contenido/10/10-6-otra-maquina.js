@@ -4,6 +4,7 @@ import { ev } from '../../motor/tiempo.js';
 import { cintaEditable, editarEntrada, grafo, maquinaEnMarcha, tabla } from '../../motor/cinta.js';
 import { ejecutar } from '../../nucleo/turing.js';
 import { EJERCICIO_LITERAL as F, EJERCICIO_CORREGIDO as C, CEROS_UNOS_TABLA as T } from './maquinas.js';
+import RETOS from './retos.js';
 
 const DUR = 560;
 const dur = (M, w) => (ejecutar(M, w).reglas.length + 2) * DUR;
@@ -81,15 +82,5 @@ export default {
     { titulo: 'Tracea el caso más pequeño que importa', texto: 'Para revisar una máquina, prueba primero la cadena más corta del lenguaje que no sea trivial (aquí, 01 o 0011) y la más corta que no esté (aquí, 1 o 10). Casi todos los errores salen ahí.' },
     { titulo: '¿Quién va a buscar qué?', texto: 'En las máquinas de ida y vuelta, cada estado tiene una misión: «voy a la izquierda a por un 0», «voy a la derecha a por un 1». Escríbelo junto a cada estado y revisa que cada flecha lleve al estado con la misión correcta.' },
   ],
-  retos: [
-    { id: 'x-final', tipo: 'calcular', enunciado: 'Con la máquina corregida y la entrada 000111, ¿cuántas X hay en la cinta cuando acepta?', respuesta: 6, pistas: ['Todo queda tachado.'], explicacion: 'Las 6 casillas.' },
-    { id: 'estados', tipo: 'calcular', enunciado: '¿Cuántos estados tiene la máquina corregida de esta parada?', respuesta: 5, pistas: ['Cuéntalos en el grafo.'], explicacion: '$q_0, \\ldots, q_4$: 5, uno más que la tabla de la parada anterior.' },
-    { id: 'diferencia', tipo: 'manipular', enunciado: 'En el paso 6, escribe una cadena que la figura literal acepte y que no sea de la forma $0^n1^n$.', cumple: (e) => ejecutar(F, e.estado.entrada).fin === 'acepta' && !en0n1n(e.estado.entrada), pendiente: (e) => `Con «${e.estado.entrada || 'ε'}» la figura ${ejecutar(F, e.estado.entrada).fin === 'acepta' ? 'acepta, pero está en el lenguaje' : 'rechaza'}.`, pistas: ['Prueba con un solo 1.'], explicacion: 'La cadena 1: $q_0$ la tacha, $q_1$ va a $q_3$ y acepta.' },
-    { id: 'quien', tipo: 'elegir', enunciado: 'En la máquina corregida, ¿qué estado va a la izquierda en busca de un 0?', opciones: ['$q_2$', '$q_1$', '$q_3$', '$q_0$'], correcta: 0, explicacion: '$q_2$ salta X hacia la izquierda y, al encontrar un 0, lo tacha y pasa a $q_1$.' },
-    { id: 'orden', tipo: 'demostrar', enunciado: 'Explica por qué la máquina corregida rechaza 0101.', pistas: ['Sigue la cinta tras la primera pareja.'], solucion: [
-      { texto: '$q_0$ salta el 0 y tacha el primer 1: 0 X 0 1. $q_2$ va a la izquierda y tacha el 0 de la posición 1: X X 0 1.', porque: 'Primera pareja.' },
-      { texto: '$q_1$ va a la derecha saltando X y encuentra el 0 de la posición 3.', porque: '$q_1$ solo salta X.' },
-      { texto: '$q_1$ no tiene regla para 0: se traba en un estado no final y rechaza.', porque: 'Un 0 a la derecha de un 1 ya tachado rompe el bloque de X.' },
-    ] },
-  ],
+  retos: RETOS['10-6-otra-maquina'],
 };

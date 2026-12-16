@@ -4,6 +4,7 @@ import { ev } from '../../motor/tiempo.js';
 import { cinta, cintaEditable, editarEntrada, grafo, instante, maquinaEnMarcha } from '../../motor/cinta.js';
 import { contenido, ejecutar } from '../../nucleo/turing.js';
 import { ROTAR as M } from './maquinas.js';
+import RETOS from './retos.js';
 
 const DUR = 480;
 const dur = (w) => (ejecutar(M, w).reglas.length + 2) * DUR;
@@ -72,15 +73,5 @@ export default {
     { titulo: 'Recordar en el estado', texto: 'Si hay que llevar un dato de un sitio a otro y el dato es de un conjunto finito y pequeño, crea un estado por cada valor posible. El estado actual «es» el dato.' },
     { titulo: 'Usar el espacio de la izquierda', texto: 'La cinta es infinita en las dos direcciones. Escribir delante del principio evita desplazar la cadena entera.' },
   ],
-  retos: [
-    { id: 'estados-k', tipo: 'calcular', enunciado: 'Si el alfabeto tuviera 5 letras, ¿cuántos estados de transporte ($r_x$) harían falta?', respuesta: 5, pistas: ['Uno por letra.'], explicacion: 'Uno por cada letra que se puede llevar: 5.' },
-    { id: 'pasos-abc', tipo: 'calcular', enunciado: '¿Cuántos pasos da la máquina con abc?', respuesta: 8, pistas: ['3 hasta el blanco, 1 para volver, 1 para borrar, 2 para cruzar a y b, 1 para escribir.'], explicacion: '3 + 1 + 1 + 2 + 1 = 8.' },
-    { id: 'termina-b', tipo: 'manipular', enunciado: 'En el paso 4, escribe una cadena de 4 letras que, rotada, empiece por b y termine por c.', cumple: (e) => { const w = e.estado.entrada; return w.length === 4 && rotada(w)[0] === 'b' && rotada(w).at(-1) === 'c'; }, pendiente: (e) => `«${e.estado.entrada || 'ε'}» rotada es «${rotada(e.estado.entrada) || 'ε'}».`, pistas: ['La última letra pasa a ser la primera; la penúltima, la última.'], explicacion: 'Por ejemplo aacb → baac.' },
-    { id: 'memoria', tipo: 'elegir', enunciado: '¿Por qué no se puede usar un solo estado de transporte para las tres letras?', opciones: ['Porque al llegar al blanco no sabría qué letra escribir', 'Porque sería más lento', 'Porque la cinta se acabaría', 'Sí se podría'], correcta: 0, explicacion: 'La letra no está en la cinta (se borró): solo el estado puede recordarla.' },
-    { id: 'izquierda', tipo: 'demostrar', enunciado: 'Describe una máquina que rote a la <em>izquierda</em>: abc → bca.', pistas: ['Ahora la primera letra va al final.'], solucion: [
-      { texto: '$q_0$: lee la primera letra $x$, escribe \\$, se mueve a la derecha y pasa a $r_x$. (Con \\$, la cadena es vacía: final.)', porque: 'Recordar la primera letra.' },
-      { texto: '$r_x$: avanza a la derecha sobre a, b, c; con \\$, escribe $x$ y pasa a un estado final.', porque: 'El primer blanco a la derecha está justo después de la última letra.' },
-      { texto: 'La cinta queda con la cadena sin su primera letra, seguida de esa letra: la rotación a la izquierda.', porque: 'Mismo truco, en espejo.' },
-    ] },
-  ],
+  retos: RETOS['10-9-rotar'],
 };

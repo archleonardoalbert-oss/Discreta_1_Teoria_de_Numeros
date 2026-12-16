@@ -4,6 +4,7 @@ import { ev, mix } from '../../motor/tiempo.js';
 import { cinta, colorSimbolo } from '../../motor/cinta.js';
 import { ejecutar } from '../../nucleo/turing.js';
 import { TERMINA_A as M } from './maquinas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 export const CADENAS = ['abba', 'abab', 'ba', 'b', ''];
@@ -91,15 +92,5 @@ export default {
     { titulo: 'Tracear con fotos', texto: 'Para entender una máquina, escribe sus configuraciones en filas. Cada fila cambia solo en tres cosas: el estado, la casilla del cabezal y su posición.' },
     { titulo: 'Aceptar = trabarse en un final', texto: 'Con el criterio de la conferencia, aceptar exige dos cosas: no haber regla aplicable y estar en un estado de $F$.' },
   ],
-  retos: [
-    { id: 'fotos-abba', tipo: 'calcular', enunciado: '¿Cuántas configuraciones (contando la inicial) tiene la ejecución de «termina en a» con la entrada abba?', respuesta: 7, pistas: ['Son 6 pasos.'], explicacion: '6 pasos dan 7 configuraciones: $C_0, \\ldots, C_6$.' },
-    { id: 'posicion', tipo: 'calcular', enunciado: 'Si $(q, c, 4) \\vdash (q\', c\', j)$ con una regla que mueve a la izquierda, ¿cuánto vale $j$?', respuesta: 3, pistas: ['I resta 1.'], explicacion: '$j = 4 - 1 = 3$.' },
-    { id: 'rechazo', tipo: 'manipular', enunciado: 'En el paso 5, elige una entrada que la máquina no reconozca y que tenga al menos una letra.', cumple: (e) => CADENAS[e.c].length > 0 && ejecutar(M, CADENAS[e.c]).fin !== 'acepta', pendiente: (e) => `Con «${CADENAS[e.c] || 'ε'}» ${ejecutar(M, CADENAS[e.c]).fin === 'acepta' ? 'la reconoce' : 'no tiene letras'}.`, pistas: ['Una que termine en b.'], explicacion: 'abab o b: terminan en b y la máquina se traba en $q_1$.' },
-    { id: 'tres-datos', tipo: 'elegir', enunciado: '¿Por qué una configuración no necesita guardar las reglas de la máquina?', opciones: ['Porque las reglas no cambian durante la ejecución: son parte de la máquina, no del instante', 'Porque las reglas están en la cinta', 'Porque solo hay una regla', 'Sí que las necesita'], correcta: 0, explicacion: 'La máquina (sus reglas) es fija; lo que cambia de un instante a otro es el estado, la cinta y la posición.' },
-    { id: 'finito', tipo: 'demostrar', enunciado: 'Demuestra que, en cada configuración de una ejecución que empieza con una entrada finita, solo hay un número finito de casillas no blancas.', pistas: ['¿Cuántas casillas puede cambiar un paso?'], solucion: [
-      { texto: 'Al principio, las casillas no blancas son las de la entrada: un número finito.', porque: 'La entrada es una cadena, y las cadenas son finitas.' },
-      { texto: 'Cada paso cambia como mucho una casilla: la del cabezal.', porque: 'Una regla escribe un solo símbolo.' },
-      { texto: 'Tras $k$ pasos hay como mucho $|w| + k$ casillas no blancas.', porque: 'Inducción sobre $k$. Por eso $c \\in \\gamma^*$ en la definición: el contenido es una cadena finita.' },
-    ] },
-  ],
+  retos: RETOS['10-3-configuracion'],
 };

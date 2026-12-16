@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, ROJO, BLANCO, mezcla } from '../../moto
 import { caja, circulo, linea, luz, orbe, tex, texto, trazo } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { cadenas } from '../../nucleo/turing.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const esCuadrado = (x) => Number.isInteger(Math.sqrt(x));
@@ -122,15 +123,5 @@ export default {
     { titulo: 'Problemas como funciones o como lenguajes', texto: 'Una pregunta de sí o no sobre números es una función que vale 1 o 0; sobre cadenas, es un lenguaje (las cadenas cuya respuesta es sí). Las dos formas se usan indistintamente.' },
     { titulo: 'Buscar sin cota', texto: 'Un procedimiento que «prueba 0, 1, 2… hasta encontrar» termina si lo que busca existe y no termina si no existe. Es la forma típica de una función parcialmente calculable.' },
   ],
-  retos: [
-    { id: 'largo-3', tipo: 'calcular', enunciado: '¿Cuántas cadenas de largo 3 hay sobre $\\Sigma = \\{a, b, c\\}$?', respuesta: 27, pistas: ['Son palabras de tamaño 3 con 3 letras (Conferencia 8 de MD I).'], explicacion: '$3^3 = 27$.' },
-    { id: 'hasta-2', tipo: 'calcular', enunciado: '¿Cuántas cadenas de largo como mucho 2 hay sobre $\\{a, b\\}$, contando la vacía?', respuesta: 7, pistas: ['1 + 2 + 4.'], explicacion: '$\\varepsilon$, a, b, aa, ab, ba, bb: 7.' },
-    { id: 'para', tipo: 'manipular', enunciado: 'En el paso 3, pon un $x$ mayor que 10 con el que el procedimiento sí se detenga.', cumple: (e) => e.x > 10 && esCuadrado(e.x), pendiente: (e) => `Con x = ${e.x} ${esCuadrado(e.x) ? 'para, pero es pequeño' : 'no para'}.`, pistas: ['Busca un cuadrado.'], explicacion: '$x = 16$: prueba $y = 0, \\ldots, 4$ y para.' },
-    { id: 'total', tipo: 'elegir', enunciado: '¿Cuál de estas funciones de $\\mathbb{N}$ en $\\mathbb{N}$ es calculable?', opciones: ['$f(x) = x^2$', '$f(x) = \\sqrt{x}$ (solo donde es entera)', '$f(x) = x - 5$ (solo si $x \\ge 5$)', '$f(x) = x / 2$ (solo si $x$ es par)'], correcta: 0, explicacion: 'Las otras no son totales: les faltan entradas en el dominio. Son parcialmente calculables.' },
-    { id: 'generador-reconocedor', tipo: 'demostrar', enunciado: 'Si tienes un generador de $L$ que produce sus cadenas una a una (todas, alguna vez), construye un procedimiento que responda «sí» cuando una cadena $w$ está en $L$.', pistas: ['Espera a que salga $w$.'], solucion: [
-      { texto: 'Pon el generador en marcha y compara cada cadena que produce con $w$.', porque: 'Es un procedimiento mecánico.' },
-      { texto: 'Si $w \\in L$, en algún momento sale y respondes «sí».', porque: 'El generador produce todas las cadenas de $L$.' },
-      { texto: 'Si $w \\notin L$, nunca sale y el procedimiento no se detiene: solo garantiza el «sí».', porque: 'Es un reconocedor que no siempre responde. En la Conferencia 10 esto se llamará «reconocible».' },
-    ] },
-  ],
+  retos: RETOS['10-1-calcular'],
 };

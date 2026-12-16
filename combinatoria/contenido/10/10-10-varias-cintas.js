@@ -4,6 +4,7 @@ import { ev, mix } from '../../motor/tiempo.js';
 import { cinta, cintaEditable, editarEntrada, grafo, maquinaEnMarcha } from '../../motor/cinta.js';
 import { ejecutar } from '../../nucleo/turing.js';
 import { PALINDROMO_LITERAL as L, PALINDROMO as F } from './maquinas.js';
+import RETOS from './retos.js';
 
 const DUR = 560;
 const dur = (M, w) => (ejecutar(M, w).reglas.length + 2) * DUR;
@@ -111,15 +112,5 @@ export default {
     { titulo: 'Una cinta auxiliar como memoria', texto: 'Con una segunda cinta puedes guardar una copia, un contador o la pila de un algoritmo, sin estropear la entrada.' },
     { titulo: 'Leer una copia invertida', texto: 'Si copias al revés, para obtener el orden invertido hay que leer la copia en el mismo sentido en que se escribió. Leerla al revés deshace la inversión.' },
   ],
-  retos: [
-    { id: 'pal-4', tipo: 'calcular', enunciado: '¿Cuántos palíndromos de largo 4 hay sobre {a, b}?', respuesta: 4, pistas: ['Las dos primeras letras deciden las dos últimas.'], explicacion: '$2^2 = 4$: aaaa, abba, baab, bbbb.' },
-    { id: 'literal-acepta', tipo: 'calcular', enunciado: '¿Cuántas de las 8 cadenas de largo 3 sobre {a, b} acepta la tabla de la conferencia?', respuesta: 8, pistas: ['Mira el paso 3.'], explicacion: 'Todas: compara cada cadena consigo misma.' },
-    { id: 'discrepa', tipo: 'manipular', enunciado: 'En el paso 7, escribe una cadena de 5 letras en la que las dos versiones de la máquina discrepen.', cumple: (e) => { const w = e.estado.entrada; return w.length === 5 && (ejecutar(L, w).fin === 'acepta') !== (ejecutar(F, w).fin === 'acepta'); }, pendiente: (e) => `Con «${e.estado.entrada || 'ε'}» coinciden o no tiene 5 letras.`, pistas: ['Cualquier cadena de 5 letras que no sea palíndromo.'], explicacion: 'Por ejemplo aabbb: la tabla la acepta y la corregida la rechaza.' },
-    { id: 'no-det', tipo: 'elegir', enunciado: '¿Cuándo acepta una máquina no determinista?', opciones: ['Si alguna rama de su cómputo acepta', 'Si todas las ramas aceptan', 'Si la mayoría acepta', 'Si la primera rama acepta'], correcta: 0, explicacion: 'Basta un camino de elecciones que lleve a aceptar.' },
-    { id: 'sin-segunda', tipo: 'demostrar', enunciado: 'Describe cómo reconocer palíndromos con una sola cinta.', pistas: ['Compara y tacha los extremos.'], solucion: [
-      { texto: 'Lee el primer símbolo $x$, bórralo y recuérdalo en el estado.', porque: 'Memoria en el estado, como en la rotación.' },
-      { texto: 'Ve al último símbolo. Si es distinto de $x$, rechaza; si es igual, bórralo.', porque: 'Se comparan los extremos.' },
-      { texto: 'Vuelve al principio y repite. Si la cinta queda vacía (o queda un símbolo), acepta.', porque: 'Cada vuelta quita dos símbolos que coinciden.' },
-    ] },
-  ],
+  retos: RETOS['10-10-varias-cintas'],
 };

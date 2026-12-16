@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, BLANCO, TEXTO, mezcla } from '../../mot
 import { caja, linea, poligono, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { cinta } from '../../motor/cinta.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const MOVS = ['I', 'P', 'D'];
@@ -90,15 +91,5 @@ export default {
     { titulo: 'Leer una regla', texto: 'Una regla son dos datos de entrada (estado, símbolo leído) y tres de salida (nuevo estado, símbolo escrito, movimiento). Si te pierdes en una tabla, léela siempre en ese orden.' },
     { titulo: 'Finito por dentro, infinito por fuera', texto: 'Los estados y las reglas son finitos; la cinta no. Todo lo que la máquina «recuerda» de más tiene que escribirlo en la cinta.' },
   ],
-  retos: [
-    { id: 'reglas-max', tipo: 'calcular', enunciado: 'Una máquina tiene 4 estados y su alfabeto de cinta tiene 3 símbolos. ¿Cuántas reglas puede tener como mucho?', respuesta: 12, pistas: ['Una regla por pareja (estado, símbolo).'], explicacion: '$4 \\cdot 3 = 12$: $\\delta$ es una función de $Q \\times \\Gamma$.' },
-    { id: 'posicion', tipo: 'calcular', enunciado: 'El cabezal está en la casilla 5 y aplica, en este orden, reglas con movimientos D, D, I, P, D. ¿En qué casilla acaba?', respuesta: 7, pistas: ['D suma 1, I resta 1, P no cambia.'], explicacion: '$5 + 1 + 1 - 1 + 0 + 1 = 7$.' },
-    { id: 'quedarse', tipo: 'manipular', enunciado: 'En el paso 5, haz que el cabezal se quede sobre la b que acaba de escribir.', cumple: (e) => e.mov === 1, pendiente: () => 'Ese movimiento lo saca de la casilla.', pistas: ['Es la P.'], explicacion: 'P: quedarse en la posición.' },
-    { id: 'gamma', tipo: 'elegir', enunciado: '¿Por qué $\\Sigma \\subset \\Gamma$ y no al revés?', opciones: ['Porque la máquina puede escribir en la cinta símbolos que no vienen en la entrada, como X o el blanco', 'Porque la entrada es más larga que la cinta', 'Porque $\\Gamma$ es infinito', 'Da igual el orden'], correcta: 0, explicacion: 'La entrada solo usa $\\Sigma$; la cinta, además, el blanco y las marcas auxiliares.' },
-    { id: 'determinista', tipo: 'demostrar', enunciado: 'Explica por qué una máquina de Turing, con una entrada fija, hace siempre lo mismo cada vez que se ejecuta.', pistas: ['¿De qué depende cada paso?'], solucion: [
-      { texto: 'Cada paso depende solo del estado actual y del símbolo bajo el cabezal.', porque: 'Así está definida $\\delta$.' },
-      { texto: '$\\delta$ es una función: para esa pareja hay como mucho una regla, así que el paso siguiente está determinado.', porque: 'No hay elección posible.' },
-      { texto: 'Por inducción sobre el número de pasos, toda la ejecución está determinada por la entrada.', porque: 'El primer paso lo fija la configuración inicial, y cada paso fija el siguiente.' },
-    ] },
-  ],
+  retos: RETOS['10-2-anatomia'],
 };

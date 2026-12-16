@@ -4,6 +4,7 @@ import { ev } from '../../motor/tiempo.js';
 import { maquinaEnMarcha } from '../../motor/cinta.js';
 import { contenido, ejecutar } from '../../nucleo/turing.js';
 import { SUMA_UNO, SUMA_XY } from './maquinas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const DUR = 620;
@@ -79,15 +80,5 @@ export default {
     { titulo: 'Elegir la representación', texto: 'Cómo se escriben los datos en la cinta decide lo difícil que es la máquina. En unario, sumar es trivial; en binario la máquina sería más corta en pasos pero más complicada en reglas.' },
     { titulo: 'Arreglar al final', texto: 'A veces es más fácil hacer «un poco de más» y corregirlo después: convertir el separador en 1 sobra un palote, que se borra al final.' },
   ],
-  retos: [
-    { id: 'pasos-x1', tipo: 'calcular', enunciado: '¿Cuántos pasos da la máquina de $x + 1$ con $x = 5$?', respuesta: 6, pistas: ['Uno por cada 1 y uno para escribir.'], explicacion: '5 pasos sobre los unos y 1 para escribir en el blanco: 6.' },
-    { id: 'pasos-xy', tipo: 'calcular', enunciado: '¿Cuántos pasos da la máquina de $x + y$ con $x = 3$ y $y = 2$?', respuesta: 8, pistas: ['Recorre los 6 símbolos, vuelve 1 y borra.'], explicacion: '6 pasos hasta el blanco (cambiando el 0 por 1 por el camino), 1 para volver y 1 para borrar: 8.' },
-    { id: 'siete', tipo: 'manipular', enunciado: 'En los deslizadores, elige $x$ y $y$ con $x + y = 7$ e $y \\ge 3$.', cumple: (e) => e.x + e.y === 7 && e.y >= 3, pendiente: (e) => `Ahora x + y = ${e.x + e.y}.`, pistas: ['Por ejemplo, 4 + 3.'], explicacion: 'Con 4 + 3 o 3 + 4, la cinta acaba con 7 unos.' },
-    { id: 'cero', tipo: 'elegir', enunciado: 'Con $x = 2$ y $y = 0$, ¿qué 1 borra la máquina al final?', opciones: ['El que antes era el separador', 'El primero', 'Ninguno', 'El segundo'], correcta: 0, explicacion: 'La entrada es 110 → 111; el último 1, que era el 0, se borra: 11.' },
-    { id: 'doble', tipo: 'demostrar', enunciado: 'Describe una máquina que calcule $f(x) = 2x$ en unario (no hace falta la tabla completa).', pistas: ['Por cada 1 de la entrada, escribe dos al final.'], solucion: [
-      { texto: 'Marca el primer 1 sin marcar (por ejemplo, cambiándolo por X) y ve al final.', porque: 'Igual que tachar en $0^n1^n$.' },
-      { texto: 'Escribe dos símbolos nuevos (por ejemplo, Y Y) después del último símbolo, y vuelve al principio.', porque: 'Cada X produce dos Y.' },
-      { texto: 'Cuando no quedan 1 sin marcar, borra las X y cambia cada Y por 1. Quedan $2x$ unos.', porque: 'Una pasada final de limpieza.' },
-    ] },
-  ],
+  retos: RETOS['10-8-sumar'],
 };
