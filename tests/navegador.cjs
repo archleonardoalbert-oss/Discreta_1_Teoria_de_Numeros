@@ -47,15 +47,64 @@ t('sin internet: ninguna petición sale del servidor local y las fuentes cargan'
 const BASE_ARS = 'combinatoria/';
 const katexRotos = (pg) => pg.evaluate(() => [...document.querySelectorAll('.katex-error')].map((e) => e.title || e.textContent).slice(0, 3));
 
-t('portada: cuatro estanterías (5 de Teoría de Números, 3 de Combinatoria, 3 de Computabilidad, 1 de Exámenes)', async (b, pg) => {
+t('portada: cuatro capítulos con sus libros, sus enlaces y las cifras del catálogo', async (b, pg) => {
   const errores = await abrir(pg, 'index.html');
-  await pg.waitForSelector('.tomo-ars');
-  const filas = await pg.$$eval('.estante-ars', (es) => es.map((e) => e.querySelectorAll('.tomo-ars').length));
-  afirmar(JSON.stringify(filas) === '[5,3,3,1]', `tomos por fila: ${filas}`);
-  const ex = await pg.$eval('.estante-ars:last-of-type a.tomo-ars', (a) => a.getAttribute('href'));
-  afirmar(ex === 'combinatoria/examenes.html', `enlace de Exámenes: ${ex}`);
-  const tn = await pg.$$eval('.estante-ars:first-of-type a.tomo-ars, .estante-ars a.tomo-ars', (as) => as.slice(0, 5).map((a) => a.getAttribute('href')));
+  await pg.waitForSelector('.capitulo');
+  const libros = await pg.$$eval('.capitulo', (cs) => cs.map((c) => c.querySelectorAll('.libro').length));
+  afirmar(JSON.stringify(libros) === '[5,3,3,0]', `libros por capítulo: ${libros}`);
+  afirmar((await pg.$$('.indice .ficha')).length === 4, 'cuatro fichas en el índice');
+  const tn = await pg.$$eval('#c1 .libro > a:first-child', (as) => as.map((a) => a.getAttribute('href')));
   afirmar(JSON.stringify(tn) === JSON.stringify([1, 2, 3, 4, 5].map((n) => `combinatoria/libro.html?l=${n}`)), `enlaces: ${tn}`);
+  afirmar(await pg.$('#c3 a[href="combinatoria/taller.html"]'), 'el taller, en Computabilidad');
+  afirmar(await pg.$('#c4 a[href="combinatoria/examenes.html"]'), 'los exámenes, en el capítulo 04');
+  await pg.waitForFunction(() => document.querySelector('[data-cifra=ejercicios]')?.textContent !== '—');
+  const cifras = await pg.$$eval('.cifras b', (bs) => bs.map((x) => x.textContent));
+  afirmar(JSON.stringify(cifras) === '["81","84","43","24"]', `cifras: ${cifras}`);
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('portada: sin progreso, el botón dice «Empezar por el Libro I» y lleva a la primera parada', async (b, pg) => {
+  const errores = await abrir(pg, 'index.html');
+  await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForSelector('.portada .boton.oro');
+  const boton = await pg.$eval('.portada .boton.oro', (a) => [a.textContent, a.getAttribute('href')]);
+  afirmar(boton[0] === 'Empezar por el Libro I' && boton[1] === 'combinatoria/concepto.html?c=1-1-buen-orden', `botón: ${boton}`);
+  afirmar(!(await pg.$('.seguir')), 'sin «Sigue donde lo dejaste»');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('portada: con progreso, el botón continúa en la parada y la etapa exactas, y marca el libro', async (b, pg) => {
+  const errores = await abrir(pg, 'index.html');
+  await pg.evaluate(() => {
+    localStorage.setItem('ars-ultimo-sitio', JSON.stringify({ url: 'concepto.html?c=4-3-operar#demuestra', titulo: 'Operar en el reloj', detalle: 'Libro IV · Demuéstralo', t: 1 }));
+    localStorage.setItem('ars-paradas-terminadas', JSON.stringify(['4-1-congruencia', '4-2-clases']));
+  });
+  await pg.reload(); await pg.waitForSelector('.portada .boton.oro');
+  const boton = await pg.$eval('.portada .boton.oro', (a) => [a.textContent, a.getAttribute('href')]);
+  afirmar(boton[0] === 'Continuar: Operar en el reloj' && boton[1] === 'combinatoria/concepto.html?c=4-3-operar#demuestra', `botón: ${boton}`);
+  afirmar((await pg.$eval('#c1 .libro.aqui .romano', (x) => x.textContent)) === 'IV', 'el Libro IV, marcado «estás aquí»');
+  afirmar((await pg.$eval('#c1 .libro.aqui .cuenta', (x) => x.textContent)) === '2/6', 'dos de seis paradas terminadas');
+  afirmar(await pg.$('.seguir a[href="combinatoria/concepto.html?c=4-3-operar#demuestra"]'), '«Sigue donde lo dejaste» con el mismo enlace');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('portada: visitar una etapa de una parada la deja como sitio para continuar', async (b, pg) => {
+  const errores = await abrir(pg, `${BASE_ARS}concepto.html?c=2-4-euclides#entiende`);
+  await pg.waitForFunction(() => location.hash === '#entiende' && localStorage.getItem('ars-ultimo-sitio'));
+  await abrir(pg, 'index.html');
+  await pg.waitForSelector('.portada .boton.oro');
+  const href = await pg.$eval('.portada .boton.oro', (a) => a.getAttribute('href'));
+  afirmar(href === 'combinatoria/concepto.html?c=2-4-euclides#entiende', `continúa en: ${href}`);
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('portada: un sitio guardado que ya no existe se ignora, y en móvil no hay scroll horizontal', async (b, pg) => {
+  await pg.setViewportSize({ width: 390, height: 844 });
+  const errores = await abrir(pg, 'index.html');
+  await pg.evaluate(() => localStorage.setItem('ars-ultimo-sitio', JSON.stringify({ url: 'concepto.html?c=no-existe#mira', titulo: 'Fantasma', t: 1 })));
+  await pg.reload(); await pg.waitForSelector('.portada .boton.oro');
+  afirmar((await pg.textContent('.portada .boton.oro')) === 'Empezar por el Libro I', 'un sitio inexistente no se ofrece');
+  const ancho = await pg.evaluate(() => document.documentElement.scrollWidth);
+  afirmar(ancho <= 390, `scroll horizontal: ${ancho}`);
   afirmar(!errores.length, errores.join(' | '));
 });
 

@@ -1,6 +1,7 @@
 // Un examen: la hoja tal como salió y, al tocar una pregunta, la «mesa de trabajo» a pantalla completa.
 // A la izquierda, el enunciado y tres pestañas (Entender, Pistas, Solución); a la derecha, la escena grande que
 // corresponde a la pestaña: la visualización del caso pequeño, o la animación de la solución, paso a paso.
+import { crearUltimo } from './ultimo.js';
 import { EXAMENES, estadoPregunta, nombreTipo } from '../contenido/examenes/indice.js';
 import { buscarParada } from '../contenido/catalogo.js';
 import { crearProgreso } from './progreso.js';
@@ -130,7 +131,7 @@ function mesaPregunta(p, total, { registrar }) {
   return { el: mesa, alMostrar() { vistas[activa].montar(); pintarTex(izq); } };
 }
 
-export async function montarExamen(raiz, id, { progreso = crearProgreso() } = {}) {
+export async function montarExamen(raiz, id, { progreso = crearProgreso(), ultimo = crearUltimo() } = {}) {
   const cargado = id ? await cargarExamen(id).catch(() => null) : null;
   if (!cargado) {
     raiz.replaceChildren(h('main', { className: 'mensaje' }, tituloEstelar('Ese examen no existe'), h('a', { className: 'boton-seguir', href: 'examenes.html', textContent: 'Ver todos los exámenes' })));
@@ -188,6 +189,7 @@ export async function montarExamen(raiz, id, { progreso = crearProgreso() } = {}
       m.alMostrar();
     });
     if (conHistoria) history.replaceState(null, '', `${location.pathname}${location.search}#p${ex.preguntas[i].numero}`);
+    ultimo.registrar({ url: `examen.html?e=${ex.id}#p${ex.preguntas[i].numero}`, titulo: meta.titulo, detalle: ex.preguntas[i].opcional ? 'Pregunta opcional' : `Pregunta ${ex.preguntas[i].numero}` });
   };
   const salir = () => {
     if (actual < 0) return;

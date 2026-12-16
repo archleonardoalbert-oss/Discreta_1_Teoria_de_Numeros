@@ -1,5 +1,6 @@
 // La clase práctica: un ejercicio cada vez. Primero lo intentas; las pistas van de menos a más (la primera recuerda
 // qué parada de la conferencia se usa), puedes comprobar un caso concreto y al final ves la solución paso a paso.
+import { crearUltimo } from './ultimo.js';
 import { LIBROS, buscarParada, tema } from '../contenido/catalogo.js';
 import { crearProgreso, notaReto } from './progreso.js';
 import { montarEscena } from './escena.js';
@@ -49,7 +50,7 @@ function tarjeta(ej, i, { progreso, clave }) {
   return caja;
 }
 
-export async function montarPractica(raiz, numero, { progreso = crearProgreso() } = {}) {
+export async function montarPractica(raiz, numero, { progreso = crearProgreso(), ultimo = crearUltimo() } = {}) {
   const libro = LIBROS.find((l) => l.numero === numero && l.practica);
   if (!libro) { raiz.replaceChildren(h('main', { className: 'mensaje' }, tituloEstelar('Aún no está escrita'), h('a', { className: 'boton-seguir', href: '../index.html', textContent: 'Volver a la biblioteca' }))); return; }
   const cp = (await import(`../contenido/${numero}/practica.js`)).default;
@@ -65,7 +66,7 @@ export async function montarPractica(raiz, numero, { progreso = crearProgreso() 
       return b;
     }));
   };
-  const mostrar = (i) => { actual = Math.max(0, Math.min(tarjetas.length - 1, i)); hueco.replaceChildren(tarjetas[actual]); pintar(); pintarTex(hueco); history.replaceState(null, '', `${location.pathname}?l=${numero}#${cp.ejercicios[actual].id}`); };
+  const mostrar = (i) => { actual = Math.max(0, Math.min(tarjetas.length - 1, i)); hueco.replaceChildren(tarjetas[actual]); pintar(); pintarTex(hueco); history.replaceState(null, '', `${location.pathname}?l=${numero}#${cp.ejercicios[actual].id}`);  ultimo.registrar({ url: `practica.html?l=${numero}#${cp.ejercicios[actual].id}`, titulo: `Clase práctica ${numero}`, detalle: `Libro ${libro.romano} · ejercicio ${cp.ejercicios[actual].corto ?? actual + 1}` }); };
   const ant = h('button', { type: 'button', className: 'boton-atras', textContent: '← Anterior' }), sig = h('button', { type: 'button', className: 'boton-seguir', textContent: 'Siguiente →' });
   ant.addEventListener('click', () => mostrar(actual - 1)); sig.addEventListener('click', () => mostrar(actual + 1));
   raiz.replaceChildren(h('main', { className: 'pagina-practica' },
