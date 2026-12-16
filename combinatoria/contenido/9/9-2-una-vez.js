@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, mezcla } from '../../motor/colores.js';
 import { caja, circulo, linea, luz, orbe, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { combinaciones, subconjuntos } from '../../nucleo/cuentas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const SUB = '₀₁₂₃₄₅₆';
@@ -112,16 +113,5 @@ export default {
     { titulo: 'Sigue a un elemento', texto: 'Para comprobar una fórmula que suma y resta conjuntos, mira cuántas veces cuenta a un elemento cualquiera según en cuántos conjuntos está. Si siempre da lo que debe, la fórmula es correcta.' },
     { titulo: 'Signos alternados = emparejar', texto: 'Una suma alternada de coeficientes binomiales casi siempre se anula por un emparejamiento que cambia el tamaño en 1. Lo que queda sin pareja es el resultado.' },
   ],
-  retos: [
-    { id: 'cinco', tipo: 'calcular', enunciado: 'Un elemento está en 5 de los conjuntos. ¿Cuántas veces aparece restado en total en la fórmula (sumando todos los términos con signo menos)?', respuesta: 15, pistas: ['Se resta en las intersecciones de 2 y de 4 conjuntos.'], explicacion: '$\\binom{5}{2} + \\binom{5}{4} = 10 + 5 = 15$. Y sumado: $5 + 10 + 1 = 16$. $16 - 15 = 1$.' },
-    { id: 'fuera', tipo: 'calcular', enunciado: '¿Cuántas veces cuenta la fórmula a un elemento que no está en ningún conjunto?', respuesta: 0, pistas: ['¿En qué término aparece?'], explicacion: 'En ninguno: 0 veces.' },
-    { id: 'cinco-esc', tipo: 'manipular', enunciado: 'En la escena, pon $k = 5$ y llega al último paso: comprueba que sobra una sola ficha.', cumple: (e) => e.k === 5, pendiente: () => 'Mueve el deslizador hasta $k = 5$.', pistas: ['El deslizador está debajo de la escena.'], explicacion: '$5 - 10 + 10 - 5 + 1 = 1$.' },
-    { id: 'por-que-k0', tipo: 'elegir', enunciado: 'En la demostración, ¿por qué se suma y se resta $\\binom{k}{0}$?', opciones: ['Para completar la suma alternada de toda la fila, que vale 0', 'Porque $x$ está en el universo', 'Para que la suma empiece en 1', 'Porque $\\binom{k}{0} = 0$'], correcta: 0, explicacion: 'Con $\\binom{k}{0}$ dentro del corchete, el corchete es $-\\sum_{j=0}^{k}(-1)^j\\binom{k}{j} = 0$.' },
-    { id: 'complemento', tipo: 'demostrar', enunciado: 'Demuestra, siguiendo a un elemento, que $|A_1^c \\cap A_2^c| = |U| - |A_1| - |A_2| + |A_1 \\cap A_2|$.', pistas: ['Separa los elementos según estén en 0, 1 o 2 de los conjuntos.'], solucion: [
-      { texto: 'Si $x$ no está en ninguno: el lado derecho lo cuenta $1 - 0 - 0 + 0 = 1$, y está en el izquierdo.', porque: 'Solo aparece en $|U|$.' },
-      { texto: 'Si está en uno solo: $1 - 1 + 0 = 0$, y no está en el izquierdo.', porque: 'Aparece en $|U|$ y en un $|A_i|$.' },
-      { texto: 'Si está en los dos: $1 - 1 - 1 + 1 = 0$.', porque: 'Aparece en todos los términos.' },
-      { texto: 'Cada elemento se cuenta igual en los dos lados: son iguales.', porque: 'Sumar sobre todos los elementos del universo.' },
-    ] },
-  ],
+  retos: RETOS['9-2-una-vez'],
 };

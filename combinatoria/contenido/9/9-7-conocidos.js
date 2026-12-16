@@ -1,6 +1,7 @@
 import { CIAN, GRIS, ORO, VIOLETA, ROSA, mezcla } from '../../motor/colores.js';
 import { caja, circulo, linea, orbe, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const L = 'ABCDEFGH';
@@ -99,15 +100,5 @@ export default {
     { titulo: 'Casillas incompatibles', texto: 'Si dos casillas no pueden estar ocupadas a la vez, cuentan como una sola. Es el truco para pasar de $n$ casillas a $n - 1$.' },
     { titulo: 'Mira los extremos', texto: 'En argumentos de palomar, los valores extremos (el mínimo y el máximo posibles) suelen ser los que se excluyen mutuamente.' },
   ],
-  retos: [
-    { id: 'valores', tipo: 'calcular', enunciado: 'En un grupo de 10 personas, ¿cuántos números de conocidos distintos puede haber como mucho?', respuesta: 9, pistas: ['El 0 y el 9 no pueden estar a la vez.'], explicacion: 'Como mucho 9 valores: $\\{0, \\ldots, 8\\}$ o $\\{1, \\ldots, 9\\}$.' },
-    { id: 'sexta', tipo: 'calcular', enunciado: 'En un grupo de 6 personas, cinco de ellas tienen 5, 4, 3, 2 y 1 conocidos. ¿Cuántos conocidos tiene la sexta?', respuesta: 3, pistas: ['El de 5 conoce a todos. Entonces el de 1, ¿a quién conoce?', 'El de 4 conoce a todos menos al de 1. ¿Y el de 2?'], explicacion: 'El de 5 conoce a todos, así que el de 1 solo lo conoce a él. El de 4 conoce a todos menos al de 1, así que el de 2 solo conoce al de 5 y al de 4. El de 3 conoce al de 5, al de 4 y le falta uno: tiene que ser la sexta. La sexta conoce al de 5, al de 4 y al de 3: <b>3</b>, y coincide con alguien, como dice el palomar.' },
-    { id: 'dos-iguales', tipo: 'manipular', enunciado: 'En el último paso, con $n = 5$, consigue que <em>solo</em> dos personas compartan número de conocidos y las otras tres tengan números distintos.', cumple: (e) => { if (e.n !== 5) return false; const g = grados(5, aristasDe(e, 5)), c = {}; g.forEach((d) => (c[d] = (c[d] ?? 0) + 1)); const v = Object.values(c).sort(); return v.join() === '1,1,1,2'; }, pendiente: (e) => (e.n !== 5 ? 'Pon $n = 5$.' : `Ahora los números son ${grados(5, aristasDe(e, 5)).join(', ')}.`), pistas: ['Por ejemplo: 1, 2, 2, 3, 4.'], explicacion: 'Ese es el mínimo de coincidencias que el palomar permite.' },
-    { id: 'extremos', tipo: 'elegir', enunciado: '¿Por qué no pueden estar ocupadas a la vez las casillas 0 y $n - 1$?', opciones: ['Porque quien conoce a todos conoce también al de 0, y conocerse es mutuo', 'Porque $0 + (n-1) = n - 1$', 'Porque nadie se conoce a sí mismo', 'Sí pueden'], correcta: 0, explicacion: 'Esa es justo la hipótesis «si A conoce a B entonces B conoce a A».' },
-    { id: 'no-mutuo', tipo: 'demostrar', enunciado: 'Muestra con un ejemplo que, si conocer <em>no</em> fuera mutuo, el resultado podría fallar.', pistas: ['Con 2 personas: A conoce a B pero B no conoce a A.'], solucion: [
-      { texto: 'Toma dos personas: A conoce a B, y B no conoce a A.', porque: 'Una relación no simétrica.' },
-      { texto: 'A tiene 1 conocido y B tiene 0: números distintos.', porque: 'Cada uno cuenta a quién conoce él.' },
-      { texto: 'El argumento falla porque el de $n - 1 = 1$ (A) ya no obliga al de 0 a conocer a alguien.', porque: 'La exclusión de extremos usa la simetría.' },
-    ] },
-  ],
+  retos: RETOS['9-7-conocidos'],
 };

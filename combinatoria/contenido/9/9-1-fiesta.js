@@ -1,6 +1,7 @@
 import { CIAN, GRIS, ORO, VIOLETA, ROSA, mezcla } from '../../motor/colores.js';
 import { caja, circulo, linea, luz, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 export const D = { x: 420, y: 320, r: 150 }, E = { x: 670, y: 320, r: 210 };
@@ -86,15 +87,5 @@ export default {
     { titulo: 'Suma, resta lo repetido', texto: 'Si una suma cuenta algunos elementos varias veces, corrige restando exactamente las veces de más. Inclusión-exclusión es hacerlo de forma sistemática.' },
     { titulo: 'Ninguno = total − al menos uno', texto: '«Los que no cumplen ninguna condición» es el total menos la unión. Es la forma más común de usar el principio.' },
   ],
-  retos: [
-    { id: 'multiplos', tipo: 'calcular', enunciado: '¿Cuántos números del 1 al 100 son divisibles por 2 o por 3?', respuesta: 67, pistas: ['50 por 2, 33 por 3, 16 por 6.'], explicacion: '$50 + 33 - 16 = 67$.' },
-    { id: 'ninguno', tipo: 'calcular', enunciado: '¿Cuántos números del 1 al 100 no son divisibles ni por 2, ni por 3, ni por 5?', respuesta: 26, pistas: ['Por 2: 50, por 3: 33, por 5: 20. Por 6: 16, por 10: 10, por 15: 6. Por 30: 3.'], explicacion: '$100 - (50 + 33 + 20 - 16 - 10 - 6 + 3) = 100 - 74 = 26$.' },
-    { id: 'cincuenta', tipo: 'manipular', enunciado: 'En la escena, ¿cuántos tendrían que tomar las dos asignaturas para que vayan exactamente 50 a la fiesta?', cumple: (e) => 200 - (190 - e.ambos) === 50, pendiente: (e) => `Con ${e.ambos}, van ${200 - (190 - e.ambos)}.`, pistas: ['Van a la fiesta $200 - (190 - x) = 10 + x$.'], explicacion: '$x = 40$: $200 - 150 = 50$.' },
-    { id: 'signo', tipo: 'elegir', enunciado: 'Con 4 conjuntos, ¿qué signo lleva el término $|A_1 \\cap A_2 \\cap A_3|$?', opciones: ['$+$', '$-$', 'No aparece', 'Depende de los conjuntos'], correcta: 0, explicacion: 'Las intersecciones de un número impar de conjuntos suman: $(-1)^{3+1} = +1$.' },
-    { id: 'tres', tipo: 'demostrar', enunciado: 'Deduce la fórmula para $|A \\cup B \\cup C|$ aplicando dos veces la de dos conjuntos.', pistas: ['$A \\cup B \\cup C = (A \\cup B) \\cup C$.'], solucion: [
-      { texto: '$|(A \\cup B) \\cup C| = |A \\cup B| + |C| - |(A \\cup B) \\cap C|$.', porque: 'Fórmula de dos conjuntos.' },
-      { texto: '$(A \\cup B) \\cap C = (A \\cap C) \\cup (B \\cap C)$, y su tamaño es $|A \\cap C| + |B \\cap C| - |A \\cap B \\cap C|$.', porque: 'Distributiva y fórmula de dos conjuntos otra vez.' },
-      { texto: 'Sustituyendo $|A \\cup B| = |A| + |B| - |A \\cap B|$ sale la fórmula de tres conjuntos.', porque: 'Sumar y reordenar.' },
-    ] },
-  ],
+  retos: RETOS['9-1-fiesta'],
 };

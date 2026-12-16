@@ -1,6 +1,7 @@
 import { CIAN, GRIS, ORO, VIOLETA, ROSA, mezcla } from '../../motor/colores.js';
 import { linea, orbe, poligono, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const L = 'ABCDEF';
@@ -114,15 +115,5 @@ export default {
     { titulo: 'Palomar en cascada', texto: 'Usa el palomar para encontrar un grupo grande con una propiedad común, y luego razona dentro de ese grupo.' },
     { titulo: 'Busca el contraejemplo del caso anterior', texto: 'Para ver que un número es el menor posible, construye un ejemplo con uno menos que no cumpla la propiedad.' },
   ],
-  retos: [
-    { id: 'lineas', tipo: 'calcular', enunciado: '¿Cuántas formas hay de colorear las 15 líneas de 6 personas con 2 colores?', respuesta: 32768, pistas: ['Cada línea elige color.'], explicacion: '$2^{15} = 32\\,768$, y todas tienen un triángulo de un color.' },
-    { id: 'triangulos', tipo: 'calcular', enunciado: '¿Cuántos tríos de personas (triángulos) hay en un grupo de 6?', respuesta: 20, pistas: ['$\\binom{6}{3}$.'], explicacion: '20 triángulos; el teorema asegura que al menos uno es de un solo color (de hecho, siempre hay al menos 2).' },
-    { id: 'pentagono', tipo: 'manipular', enunciado: 'En el último paso, con 5 personas, colorea las líneas sin que quede ningún triángulo de un solo color.', cumple: (e) => e.n === 5 && !triangulo(5, coloresDe(e, 5)), pendiente: (e) => (e.n !== 5 ? 'Pon 5 personas.' : 'Todavía hay un triángulo de un color.'), pistas: ['El contorno del pentágono de un color y la estrella de dentro del otro.'], explicacion: 'Es el único coloreado sin triángulos, salvo renombrar a las personas: el contorno de un pentágono de un color y su estrella del otro.' },
-    { id: 'por-que-3', tipo: 'elegir', enunciado: 'En la demostración, ¿por qué A tiene al menos 3 relaciones del mismo tipo?', opciones: ['Palomar: 5 relaciones, 2 tipos, $\\lceil 5/2 \\rceil = 3$', 'Porque hay 6 personas', 'Porque 3 es la mitad de 6', 'Porque conocerse es mutuo'], correcta: 0, explicacion: 'Las palomas son las 5 líneas de A; las casillas, los 2 colores.' },
-    { id: 'siete', tipo: 'demostrar', enunciado: 'Demuestra que en un grupo de 7 personas también hay 3 que se conocen o 3 que no se conocen.', pistas: ['¿Hace falta algo nuevo?'], solucion: [
-      { texto: 'Elige 6 de las 7 personas cualesquiera.', porque: 'Un subgrupo.' },
-      { texto: 'Por el ejemplo de la conferencia, entre esas 6 hay un trío de un solo tipo.', porque: 'El teorema vale para cualquier grupo de 6.' },
-      { texto: 'Ese trío también está en el grupo de 7.', porque: 'Una propiedad que aparece en un subgrupo aparece en el grupo.' },
-    ] },
-  ],
+  retos: RETOS['9-8-seis'],
 };
