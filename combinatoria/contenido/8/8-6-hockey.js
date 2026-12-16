@@ -3,6 +3,7 @@ import { caja, linea, luz, tex, texto, trazo } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { combinaciones, subconjuntos } from '../../nucleo/cuentas.js';
 import { enRejilla } from './8-4-pascal.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 
@@ -95,15 +96,5 @@ export default {
     { titulo: 'Clasifica por el mayor', texto: 'Para contar subconjuntos, caminos o palabras, clasifícalos por su último elemento (el mayor, la última posición, el último paso). Cada clase es un problema más pequeño.' },
     { titulo: 'Sumas de una diagonal', texto: 'Una suma $\\sum_j \\binom{j}{k}$ con $k$ fijo es el palo de hockey. Si la reconoces, la suma se colapsa en un solo número.' },
   ],
-  retos: [
-    { id: 'triangulares', tipo: 'calcular', enunciado: 'Calcula $\\binom{2}{2} + \\binom{3}{2} + \\cdots + \\binom{9}{2}$.', respuesta: 120, pistas: ['Es el palo de hockey con $k = 2$, $n = 9$.'], explicacion: '$\\binom{10}{3} = 120$.' },
-    { id: 'gauss', tipo: 'calcular', enunciado: 'Calcula $1 + 2 + \\cdots + 20$ como un palo de hockey.', respuesta: 210, pistas: ['$j = \\binom{j}{1}$.'], explicacion: '$\\sum_{j=1}^{20} \\binom{j}{1} = \\binom{21}{2} = 210$.' },
-    { id: 'treinta-y-cinco', tipo: 'manipular', enunciado: 'En la escena, busca $n$ y $k$ con 35 subconjuntos en total.', cumple: (e) => combinaciones(e.n + 1, Math.min(e.k, e.n - 1) + 1) === 35, pendiente: (e) => `Ahora hay ${combinaciones(e.n + 1, Math.min(e.k, e.n - 1) + 1)}.`, pistas: ['$35 = \\binom{7}{3} = \\binom{7}{4}$.'], explicacion: '$n = 6$ y $k = 2$ o $k = 3$.' },
-    { id: 'cual-clase', tipo: 'elegir', enunciado: 'El subconjunto $\\{2, 5, 6\\}$ de $\\{1, \\ldots, 7\\}$, ¿en qué sumando se cuenta?', opciones: ['$\\binom{5}{2}$: el mayor es 6 y los otros dos salen de $\\{1, \\ldots, 5\\}$', '$\\binom{6}{2}$', '$\\binom{2}{2}$', 'En dos sumandos'], correcta: 0, explicacion: 'Mayor en la posición 6 = $j + 1$, así que $j = 5$.' },
-    { id: 'clasifica', tipo: 'demostrar', enunciado: 'Demuestra contando que $\\sum_{j=0}^{n-1} 2^j = 2^n - 1$.', pistas: ['Clasifica los subconjuntos no vacíos de $\\{1, \\ldots, n\\}$ por su mayor elemento.'], solucion: [
-      { texto: 'Hay $2^n - 1$ subconjuntos no vacíos de $\\{1, \\ldots, n\\}$.', porque: 'Todos menos el vacío.' },
-      { texto: 'Si el mayor es $j + 1$, el resto es cualquier subconjunto de $\\{1, \\ldots, j\\}$: $2^j$ opciones.', porque: 'Cada uno de los $j$ elementos de debajo está o no está.' },
-      { texto: 'Sumando sobre $j = 0, \\ldots, n - 1$ se cuentan todos, una vez cada uno.', porque: 'Cada subconjunto no vacío tiene un único mayor.' },
-    ] },
-  ],
+  retos: RETOS['8-6-hockey'],
 };

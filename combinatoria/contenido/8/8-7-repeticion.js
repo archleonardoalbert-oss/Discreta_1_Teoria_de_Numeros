@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, mezcla } from '../../motor/colores.js';
 import { caja, linea, luz, orbe, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { factorial, permutaciones } from '../../nucleo/cuentas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const L = 'abcd';
@@ -166,15 +167,5 @@ export default {
     { titulo: 'Etiqueta, cuenta y quita las etiquetas', texto: 'Si hay objetos iguales, ponles subíndices para que sean distintos, cuenta, y divide entre las formas de permutar los subíndices. Es la misma fusión de la combinación.' },
     { titulo: 'Un número de algo es un entero', texto: 'Para probar que $a \\mid b$, busca algo que se cuente con $\\frac{b}{a}$. Si cuenta objetos, es entero.' },
   ],
-  retos: [
-    { id: 'banana', tipo: 'calcular', enunciado: '¿Cuántas palabras distintas se forman con las letras de BANANA?', respuesta: 60, pistas: ['B: 1, A: 3, N: 2.'], explicacion: '$\\frac{6!}{1!\\,3!\\,2!} = \\frac{720}{12} = 60$.' },
-    { id: 'grupos', tipo: 'calcular', enunciado: 'Hay que repartir 10 personas en un equipo rojo de 5, uno azul de 3 y uno verde de 2. ¿De cuántas formas?', respuesta: 2520, pistas: ['Teorema de las particiones con tamaños fijos.'], explicacion: '$\\frac{10!}{5!\\,3!\\,2!} = 2520$.' },
-    { id: 'noventa', tipo: 'manipular', enunciado: 'En la escena, busca el multiconjunto que da <span class="o">90</span> palabras.', cumple: (e) => 720 / tam(MULTIS[e.m]) === 90, pendiente: (e) => `Ese da ${720 / tam(MULTIS[e.m])}.`, pistas: ['$720 / 90 = 8 = 2! \\cdot 2! \\cdot 2!$.'], explicacion: 'Tres tipos con dos copias cada uno: $\\frac{6!}{2!\\,2!\\,2!} = 90$.' },
-    { id: 'por-que-entero', tipo: 'elegir', enunciado: 'En el ejemplo $k!^{(k-1)!} \\mid (k!)!$, ¿por qué el cociente es entero?', opciones: ['Porque cuenta las permutaciones distintas de un multiconjunto', 'Porque $k!$ es par', 'Por el pequeño teorema de Fermat', 'Porque $(k-1)! < k!$'], correcta: 0, explicacion: 'Un número de palabras no puede ser fraccionario.' },
-    { id: 'multinomial-2', tipo: 'demostrar', enunciado: 'Demuestra que $\\frac{n!}{n_1!\\,n_2!} = \\binom{n}{n_1}$ cuando $n_1 + n_2 = n$, contando palabras.', pistas: ['Una palabra con $n_1$ letras a y $n_2$ letras b, ¿qué queda decidido al elegir dónde van las a?'], solucion: [
-      { texto: 'El lado izquierdo cuenta las palabras con $n_1$ letras a y $n_2$ letras b.', porque: 'Permutaciones con repetición.' },
-      { texto: 'Una de esas palabras queda determinada por el conjunto de las $n_1$ posiciones de las a: el resto son b.', porque: 'Es una biyección entre palabras y subconjuntos de tamaño $n_1$ de las $n$ posiciones.' },
-      { texto: 'Hay $\\binom{n}{n_1}$ de esos subconjuntos.', porque: 'Definición de combinación.' },
-    ] },
-  ],
+  retos: RETOS['8-7-repeticion'],
 };

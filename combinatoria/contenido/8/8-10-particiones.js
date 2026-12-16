@@ -1,6 +1,7 @@
 import { CIAN, GRIS, ORO, VIOLETA, ROSA, TEXTO, mezcla } from '../../motor/colores.js';
 import { circulo, linea, orbe, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 
@@ -111,15 +112,5 @@ export default {
     { titulo: 'Cajas idénticas: divide entre los nombres', texto: 'Si sabes contar con cajas distintas y sin vacías, divide entre $k!$ para pasar a cajas idénticas: cada partición se puede nombrar de $k!$ formas.' },
     { titulo: 'Las cuatro preguntas del reparto', texto: '¿Objetos distintos o iguales? ¿Cajas distintas o idénticas? ¿Se permiten vacías? Con esas tres respuestas sabes qué fórmula usar: $k^n$, $\\binom{n+k-1}{k-1}$, $\\binom{n-1}{k-1}$, $S(n,k)$…' },
   ],
-  retos: [
-    { id: 's42', tipo: 'calcular', enunciado: '¿Cuántas formas hay de repartir 4 amigos en exactamente 2 grupos (sin nombre, no vacíos)?', respuesta: 7, pistas: ['Cuenta con la recurrencia: $S(4,2) = S(3,1) + 2S(3,2)$.'], explicacion: '$1 + 2 \\cdot 3 = 7$.' },
-    { id: 'b4', tipo: 'calcular', enunciado: '¿Cuánto vale $B(4)$?', respuesta: 15, pistas: ['$S(4,1) + S(4,2) + S(4,3) + S(4,4)$.'], explicacion: '$1 + 7 + 6 + 1 = 15$.' },
-    { id: 'cincuenta-y-dos', tipo: 'manipular', enunciado: 'En la escena, pon el $n$ con 52 particiones.', cumple: (e) => bell(e.n) === 52, pendiente: (e) => `Con $n = ${e.n}$ hay ${bell(e.n)}.`, pistas: ['Es el mayor.'], explicacion: '$B(5) = 52$.' },
-    { id: 'cual-cuenta', tipo: 'elegir', enunciado: 'Se reparten 5 juguetes distintos entre 3 niños y cada niño recibe al menos uno. ¿Cuál es la respuesta?', opciones: ['$3!\\,S(5,3) = 150$', '$S(5,3) = 25$', '$3^5 = 243$', '$\\binom{4}{2} = 6$'], correcta: 0, porQueNo: { 1: 'Los niños son distintos: hay que dar nombre a los grupos.', 2: 'Así se permitiría que un niño se quedara sin nada.', 3: 'Eso sería con juguetes iguales.' }, explicacion: 'Primero se parten los juguetes en 3 grupos ($S(5,3) = 25$) y luego se asigna cada grupo a un niño ($3! = 6$).' },
-    { id: 'n-2', tipo: 'demostrar', enunciado: 'Demuestra contando que $S(n, 2) = 2^{n-1} - 1$.', pistas: ['El grupo del elemento 1 decide la partición.'], solucion: [
-      { texto: 'En una partición en 2 grupos, llama $G$ al grupo que contiene al 1. El otro es el complemento.', porque: 'Nombrar el grupo del 1 elimina la simetría entre los dos grupos.' },
-      { texto: '$G$ contiene al 1 y cualquier subconjunto de $\\{2, \\ldots, n\\}$, salvo todo: si no, el otro grupo quedaría vacío.', porque: 'Los dos grupos deben ser no vacíos.' },
-      { texto: 'Hay $2^{n-1}$ subconjuntos de $\\{2, \\ldots, n\\}$, menos 1: $2^{n-1} - 1$.', porque: 'Principio del producto, restando el caso prohibido.' },
-    ] },
-  ],
+  retos: RETOS['8-10-particiones'],
 };

@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, mezcla } from '../../motor/colores.js';
 import { linea, luz, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { combinaciones } from '../../nucleo/cuentas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 
@@ -123,15 +124,5 @@ export default {
     { titulo: 'Cortar una fila', texto: 'Muchas estructuras «ordenadas en trozos» (composiciones, palabras divididas en bloques, días partidos en turnos) se cuentan eligiendo dónde cortar.' },
     { titulo: 'Inducción constructiva', texto: 'Para probar que algo se duplica, describe cómo cada objeto de tamaño $n - 1$ produce dos de tamaño $n$, y comprueba que así sale cada objeto exactamente una vez.' },
   ],
-  retos: [
-    { id: 'comp-7', tipo: 'calcular', enunciado: '¿Cuántas composiciones tiene 7?', respuesta: 64, pistas: ['$2^{n-1}$.'], explicacion: '$2^6 = 64$.' },
-    { id: 'comp-3-partes', tipo: 'calcular', enunciado: '¿Cuántas composiciones de 10 tienen exactamente 3 partes?', respuesta: 36, pistas: ['Cortar en 2 de los 9 huecos.'], explicacion: '$\\binom{9}{2} = 36$.' },
-    { id: 'treinta-y-dos', tipo: 'manipular', enunciado: 'En la escena, pon el $n$ que tiene 32 composiciones.', cumple: (e) => 2 ** (e.n - 1) === 32, pendiente: (e) => `Con $n = ${e.n}$ hay ${2 ** (e.n - 1)}.`, pistas: ['$32 = 2^5$.'], explicacion: '$n = 6$: $2^5 = 32$.' },
-    { id: 'debil', tipo: 'elegir', enunciado: '¿Cuántas composiciones <em>débiles</em> de 4 en 3 partes hay?', opciones: ['$\\binom{6}{2} = 15$', '$\\binom{3}{2} = 3$', '$2^3 = 8$', '$3^4 = 81$'], correcta: 0, explicacion: 'Débil: se permiten ceros. Estrellas y barras con $n = 4$, $k = 3$: $\\binom{6}{2} = 15$.' },
-    { id: 'pares', tipo: 'demostrar', enunciado: 'Demuestra que el número de composiciones de $n$ con todas las partes iguales a 1 o 2 cumple $f(n) = f(n-1) + f(n-2)$.', pistas: ['Fíjate en la última parte.'], solucion: [
-      { texto: 'Si la última parte es 1, quitarla da una composición de $n - 1$ con partes 1 o 2, y al revés.', porque: 'Biyección quitando y poniendo la última parte.' },
-      { texto: 'Si la última parte es 2, quitarla da una de $n - 2$.', porque: 'Igual.' },
-      { texto: 'Los dos casos son disjuntos y cubren todo: $f(n) = f(n-1) + f(n-2)$.', porque: 'Principio de la suma. Son los números de Fibonacci.' },
-    ] },
-  ],
+  retos: RETOS['8-9-composiciones'],
 };

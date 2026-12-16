@@ -3,6 +3,7 @@ import { caja, circulo, luz, orbe, tex, texto } from '../../motor/primitivas.js'
 import { ev, mix } from '../../motor/tiempo.js';
 import { combinaciones, subconjuntos } from '../../nucleo/cuentas.js';
 import { enRejilla } from './8-4-pascal.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const L = 'abcdef';
@@ -115,16 +116,5 @@ export default {
     { titulo: 'Construye en otro orden', texto: 'Si tienes una fórmula con un producto, léela como «primero esto, luego aquello». Cambiar el orden de las decisiones da otra fórmula para el mismo número.' },
     { titulo: 'Añade una marca', texto: 'Un objeto con una marca (un líder, un elemento distinguido) es un truco clásico: $k\\binom{n}{k}$ aparece en muchas identidades, como $\\sum_k k\\binom{n}{k} = n2^{n-1}$ de la Clase práctica 8.' },
   ],
-  retos: [
-    { id: 'presidente', tipo: 'calcular', enunciado: 'De 8 personas se forma un comité de 4 con un presidente dentro. ¿Cuántas formas hay?', respuesta: 280, pistas: ['$4\\binom{8}{4}$ o $8\\binom{7}{3}$.'], explicacion: '$8 \\cdot 35 = 280$.' },
-    { id: 'despeja', tipo: 'calcular', enunciado: 'Usa $k\\binom{n}{k} = n\\binom{n-1}{k-1}$ para calcular $\\binom{10}{4}$ sabiendo que $\\binom{9}{3} = 84$.', respuesta: 210, pistas: ['$4\\binom{10}{4} = 10 \\cdot 84$.'], explicacion: '$\\binom{10}{4} = \\frac{10 \\cdot 84}{4} = 210$.' },
-    { id: 'sesenta', tipo: 'manipular', enunciado: 'En la escena, busca $n$ y $k$ con exactamente 60 comités con líder.', cumple: (e) => Math.min(e.k, e.n) * combinaciones(e.n, Math.min(e.k, e.n)) === 60, pendiente: (e) => `Ahora hay ${Math.min(e.k, e.n) * combinaciones(e.n, Math.min(e.k, e.n))}.`, pistas: ['Prueba con $n = 6$.'], explicacion: '$n = 6$, $k = 3$: $3 \\cdot 20 = 60 = 6 \\cdot \\binom{5}{2}$.' },
-    { id: 'por-que-n-k-1', tipo: 'elegir', enunciado: 'En la forma 2, ¿por qué el líder se elige entre $n - k + 1$ personas?', opciones: ['Porque ya se eligieron $k - 1$, y el líder debe ser otra persona', 'Porque el líder no puede estar en el comité', 'Porque hay que restar el líder dos veces', 'Por la simetría $\\binom{n}{k} = \\binom{n}{n-k}$'], correcta: 0, explicacion: '$n - (k - 1) = n - k + 1$ personas siguen disponibles.' },
-    { id: 'suma-k', tipo: 'demostrar', enunciado: 'Demuestra contando que $\\sum_{k=0}^{n} k\\binom{n}{k} = n\\,2^{n-1}$.', pistas: ['Cuenta los comités de cualquier tamaño con un líder.'], solucion: [
-      { texto: 'Contemos los pares (comité, líder) donde el comité tiene cualquier tamaño.', porque: 'El objeto que se inventa.' },
-      { texto: 'Por tamaños: con $k$ miembros hay $k\\binom{n}{k}$. Sumando todos los tamaños, el lado izquierdo.', porque: 'Principio de la suma.' },
-      { texto: 'Líder primero: $n$ opciones. Cada uno de los otros $n - 1$ está o no en el comité: $2^{n-1}$. Total $n\\,2^{n-1}$.', porque: 'Principio de la multiplicación.' },
-      { texto: 'Los dos lados cuentan lo mismo.', porque: 'Doble conteo.' },
-    ] },
-  ],
+  retos: RETOS['8-5-lider'],
 };
