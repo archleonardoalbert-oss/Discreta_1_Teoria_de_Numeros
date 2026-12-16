@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, BLANCO } from '../../motor/colores.js';
 import { caja, linea, orbe, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { variaciones } from '../../nucleo/cuentas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const L = 'abcdefghij';
@@ -119,15 +120,5 @@ export default {
     { titulo: 'Multiplica y divide por lo mismo', texto: 'Un producto que «se corta» antes de llegar a 1 se convierte en un cociente de factoriales: completas hasta 1 y divides entre lo que añadiste.' },
     { titulo: 'Lo que sobra, cuéntalo y divide', texto: 'Si un conteo cuenta de más, por ejemplo ordenando a gente que no importa, divide entre las veces que se repite cada caso. Es la idea que usarás en la combinación.' },
   ],
-  retos: [
-    { id: 'podio', tipo: 'calcular', enunciado: 'En una carrera hay 8 corredores. ¿De cuántas formas puede quedar el podio de oro, plata y bronce?', respuesta: 336, pistas: ['Tres puestos distintos: el orden importa.', '$8 \\cdot 7 \\cdot 6$.'], explicacion: '$V^8_3 = 8 \\cdot 7 \\cdot 6 = 336$.' },
-    { id: 'clave', tipo: 'calcular', enunciado: '¿Cuántas claves de 4 letras distintas se pueden formar con un alfabeto de 26 letras?', respuesta: 358800, pistas: ['Distintas: ninguna se repite. Y «abcd» no es «dcba».', '$26 \\cdot 25 \\cdot 24 \\cdot 23$.'], explicacion: '$V^{26}_4 = 358\\,800$.' },
-    { id: 'ciento-veinte', tipo: 'manipular', enunciado: 'Con 3 puestos, encuentra en la escena el número de candidatos que da exactamente <span class="o">120</span> comités con cargos.', cumple: (e) => e.k === 3 && variaciones(e.n, 3) === 120, pendiente: (e) => `Ahora salen ${variaciones(e.n, Math.min(e.k, e.n))}${e.k !== 3 ? ', y los puestos no son 3' : ''}.`, pistas: ['Busca tres números seguidos cuyo producto sea 120.'], explicacion: '$6 \\cdot 5 \\cdot 4 = 120$.' },
-    { id: 'k-igual-n', tipo: 'elegir', enunciado: '¿Qué es $V^n_n$?', opciones: ['$1$', '$n$', '$n!$, la permutación', '$0$'], correcta: 2, explicacion: 'Con tantos puestos como personas, se sienta todo el mundo: $\\frac{n!}{0!} = n!$.' },
-    { id: 'recursiva', tipo: 'demostrar', enunciado: 'Demuestra, contando, que $V^n_k = n \\cdot V^{n-1}_{k-1}$ para $1 \\le k \\le n$.', pistas: ['Decide primero el primer puesto.', '¿Cuántos candidatos quedan, y cuántos puestos?'], solucion: [
-      { texto: 'El primer puesto se llena de $n$ formas.', porque: 'Cualquier candidato puede ocuparlo.' },
-      { texto: 'Para cada elección, quedan $n - 1$ candidatos y $k - 1$ puestos distintos: $V^{n-1}_{k-1}$ formas de completarlo.', porque: 'Es una variación con un candidato y un puesto menos.' },
-      { texto: 'Por el principio del producto, $V^n_k = n \\cdot V^{n-1}_{k-1}$.', porque: 'El número de formas de completar no depende de quién ocupó el primer puesto.' },
-    ] },
-  ],
+  retos: RETOS['7-5-variacion'],
 };

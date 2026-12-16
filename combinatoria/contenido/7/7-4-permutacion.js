@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, BLANCO } from '../../motor/colores.js';
 import { linea, orbe, tex, texto, trazo } from '../../motor/primitivas.js';
 import { ev } from '../../motor/tiempo.js';
 import { factorial } from '../../nucleo/cuentas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const CARGOS = ['Presidente', 'Tesorero', 'Secretario'];
@@ -130,15 +131,5 @@ export default {
     { titulo: 'Árbol de decisiones', texto: 'Dibuja las decisiones en orden. Si todos los nodos de un nivel tienen el mismo número de hijos, el total es el producto de esos números.' },
     { titulo: 'Lo que ya se usó, no vuelve', texto: 'En cuanto los objetos son distintos y no se repiten, cada decisión tiene una opción menos que la anterior.' },
   ],
-  retos: [
-    { id: 'libros', tipo: 'calcular', enunciado: '¿De cuántas formas se pueden ordenar 5 libros distintos en un estante?', respuesta: 120, pistas: ['Es poner a todos en fila.', '$5! = 5 \\cdot 4 \\cdot 3 \\cdot 2 \\cdot 1$.'], explicacion: '$P_5 = 5! = 120$.' },
-    { id: 'anagramas', tipo: 'calcular', enunciado: '¿Cuántas palabras distintas (con o sin sentido) se forman reordenando las letras de DISCRETA?', respuesta: 40320, pistas: ['Mira si alguna letra se repite: D, I, S, C, R, E, T, A.', 'Son 8 letras distintas: $8!$.'], explicacion: 'Las 8 letras son distintas, así que son $8! = 40\\,320$. Cuando haya letras repetidas, la cuenta cambia: lo verás en la Conferencia 8.' },
-    { id: 'marcar', tipo: 'manipular', enunciado: 'En la escena, pon 4 candidatos y haz clic en la hoja que corresponde a <span class="v">d</span> en el puesto 1, <span class="v">a</span> en el 2, <span class="v">c</span> en el 3 y <span class="v">b</span> en el 4.', cumple: (e) => e.n === 4 && e.estado.marcada === 'dacb', pendiente: (e) => (e.n !== 4 ? 'Primero pon 4 candidatos con el deslizador.' : 'Busca la palabra «dacb» en la columna de la derecha.'), pistas: ['Las hojas están en orden alfabético: primero todas las que empiezan por a.', 'Las que empiezan por d son las 6 últimas.'], explicacion: 'Cada hoja es un camino, y cada camino una permutación.' },
-    { id: 'por-que', tipo: 'elegir', enunciado: 'Con 4 candidatos y 4 puestos hay 24 formas, no $4 \\cdot 4 \\cdot 4 \\cdot 4 = 256$. ¿Por qué?', opciones: ['Porque el orden no importa', 'Porque una persona no puede ocupar dos puestos: cada puesto tiene una opción menos', 'Porque hay que dividir entre 4', 'Porque el primer puesto tiene 3 opciones'], correcta: 1, explicacion: '$4^4$ contaría filas donde alguien se repite, como «aaab». Sin repetir, quedan $4 \\cdot 3 \\cdot 2 \\cdot 1$.' },
-    { id: 'recurrencia', tipo: 'demostrar', enunciado: 'Demuestra que $P_n = n \\cdot P_{n-1}$ para $n \\ge 1$, sin usar la fórmula $n!$: solo pensando en la fila.', pistas: ['Fíjate en quién va primero.', 'Una vez elegido el primero, ¿qué queda por hacer con los otros $n - 1$?'], solucion: [
-      { texto: 'Separa las permutaciones según el objeto que va en el primer sitio: hay $n$ grupos, uno por objeto.', porque: 'Toda fila tiene exactamente un primero: los grupos no se solapan y lo cubren todo (principio de la suma).' },
-      { texto: 'Dentro de un grupo, el primero está fijo y los otros $n - 1$ objetos se ponen en fila en los sitios restantes, de $P_{n-1}$ formas.', porque: 'Es exactamente una permutación de $n - 1$ objetos distintos.' },
-      { texto: 'Sumando los $n$ grupos iguales: $P_n = n \\cdot P_{n-1}$.', porque: 'Principio de la suma con $n$ sumandos iguales. Con $P_1 = 1$, sale $P_n = n!$ por inducción.' },
-    ] },
-  ],
+  retos: RETOS['7-4-permutacion'],
 };

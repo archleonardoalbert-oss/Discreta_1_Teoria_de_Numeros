@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, BLANCO } from '../../motor/colores.js';
 import { caja, linea, tex, texto } from '../../motor/primitivas.js';
 import { ev } from '../../motor/tiempo.js';
 import { combinaciones, subconjuntos } from '../../nucleo/cuentas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 
@@ -124,10 +125,5 @@ export default {
     { titulo: 'Describe el objeto con lo que lo determina', texto: 'Un rectángulo, por sus bordes; un camino, por sus giros; un comité, por sus miembros. Si la descripción es única, contar descripciones es contar objetos.' },
     { titulo: 'La prueba del intercambio, otra vez', texto: 'Intercambiar las dos verticales deja el mismo rectángulo: el orden no importa, así que son combinaciones.' },
   ],
-  retos: [
-    { id: 'ajedrez', tipo: 'calcular', enunciado: '¿Cuántos rectángulos hay en un tablero de ajedrez de 8 × 8?', respuesta: 1296, pistas: ['9 líneas en cada dirección.', '$\\binom{9}{2}^2$.'], explicacion: '$\\binom{9}{2} = 36$, y $36^2 = 1296$.' },
-    { id: 'mi-rectangulo', tipo: 'manipular', enunciado: 'En un tablero de 4 × 5, marca con clics el rectángulo de las columnas 2 a 4 y las filas 1 a 3 (es decir, entre las líneas verticales 2 y 5 y las horizontales 1 y 4).', cumple: (e) => e.m === 4 && e.n === 5 && [...e.estado.v].sort().join() === '1,4' && [...e.estado.h].sort().join() === '0,3', pendiente: (e) => (e.m !== 4 || e.n !== 5 ? 'Primero pon 4 filas y 5 columnas.' : 'Marca las líneas verticales 2 y 5, y las horizontales 1 y 4.'), pistas: ['Las líneas están numeradas: las verticales abajo, las horizontales a la izquierda.'], explicacion: 'Un rectángulo, cuatro líneas.' },
-    { id: 'casillas', tipo: 'elegir', enunciado: '¿Por qué no basta con contar las $m \\cdot n$ casillas?', opciones: ['Porque las casillas no son rectángulos', 'Porque también hay rectángulos formados por varias casillas', 'Porque hay que dividir entre 2', 'Sí basta'], correcta: 1, explicacion: 'Las casillas son solo los rectángulos de 1 × 1.' },
-    { id: 'cuadrados', tipo: 'calcular', enunciado: 'Un reto más: ¿cuántos de los rectángulos de un tablero de 3 × 3 son cuadrados?', respuesta: 14, pistas: ['Cuenta por tamaño: los de 1 × 1, los de 2 × 2 y los de 3 × 3.', '$9 + 4 + 1$.'], explicacion: '9 de 1 × 1, 4 de 2 × 2 y 1 de 3 × 3: 14. Aquí ya no basta con elegir líneas: los lados tienen que medir lo mismo.' },
-  ],
+  retos: RETOS['7-7-rectangulos'],
 };
