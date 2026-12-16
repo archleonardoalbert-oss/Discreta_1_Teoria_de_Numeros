@@ -141,4 +141,50 @@ export const RETOS_EXAMEN = [
       gB, ? -> gB, ?, I
       gB, * -> b1, *, D`),
   },
+  {
+    id: 'ex-unario-binario', nivel: 3, tipo: 'calcular', titulo: 'De unario a binario (≤ 11 estados)', alfabeto: '1#',
+    examen: { id: 'extra-2026-27', pregunta: 5 },
+    enunciado: 'Del Extraordinario 2026-27, pregunta 5. La cinta trae <code>1ⁿ#</code> y debe quedar <code>1ⁿ|⟨n⟩₂#</code>: los mismos unos, una barra y <code>n</code> en binario. Por ejemplo, <code>1111#</code> → <code>1111|100#</code>. Con 11 estados como mucho.',
+    ejemplos: [['1111#', '1111|100#'], ['#', '|0#'], ['1#', '1|1#']],
+    casos: () => Array.from({ length: 61 }, (_, n) => '1'.repeat(n) + '#'),
+    esperado: (w) => { const n = w.length - 1; return `${'1'.repeat(n)}|${n.toString(2)}#`; },
+    pistas: [
+      'Cambia el <code>#</code> por <code>|</code> y escribe detrás un contador en binario que empiece en <code>0</code>, seguido de un nuevo <code>#</code>.',
+      'Repite: tacha un 1 (con <code>X</code>) y suma 1 al contador. Al final, devuelve las <code>X</code> a 1.',
+      'Sumar 1 en binario: desde la derecha, los 1 pasan a 0 hasta encontrar un 0, que pasa a 1. ¿Y si todo eran unos? Entonces el contador es todo ceros: su primera cifra pasa a 1 y se añade un 0 al final.',
+    ],
+    idea: 'Prepara 1ⁿ|0#. Mientras quede un 1 sin tachar, tacha el último (X), ve al # y suma 1: los 1 del final pasan a 0 y el primer 0 pasa a 1. Si el acarreo llega a la barra, el contador es 00…0: su primera cifra pasa a 1 y el # se corre una casilla con un 0 delante. Cuando no queden unos, vuelve a poner las X como 1. Usa 10 estados.',
+    referencia: m(`
+      # 1ⁿ# → 1ⁿ|⟨n⟩₂# con 10 estados (Extraordinario 2026-27, pregunta 5)
+      inicial: q0
+      finales: qf
+      # preparar: el # pasa a ser la barra y detrás va el contador 0 y un # nuevo
+      q0, 1 -> q0, 1, D
+      q0, # -> q9, |, D
+      q9, _ -> q10, 0, D
+      q10, _ -> q3, #, I
+      # volver a la barra y buscar el último 1 sin tachar
+      q3, 0 -> q3, 0, I
+      q3, 1 -> q3, 1, I
+      q3, | -> q4, |, I
+      q4, X -> q4, X, I
+      q4, 1 -> q5, X, D
+      q4, _ -> q7, _, D
+      # ir al # y sumar 1
+      q5, X -> q5, X, D
+      q5, | -> q5, |, D
+      q5, 0 -> q5, 0, D
+      q5, 1 -> q5, 1, D
+      q5, # -> q6, #, I
+      q6, 1 -> q6, 0, I
+      q6, 0 -> q3, 1, I
+      # acarreo hasta la barra: 11…1 + 1 = 100…0
+      q6, | -> q8, |, D
+      q8, 0 -> q9, 1, D
+      q9, 0 -> q9, 0, D
+      q9, # -> q10, 0, D
+      # sin unos: las X vuelven a ser 1
+      q7, X -> q7, 1, D
+      q7, | -> qf, |, P`),
+  },
 ];

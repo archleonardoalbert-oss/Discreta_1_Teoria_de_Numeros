@@ -603,7 +603,7 @@ test('validarExamen: con numeración original los números solo tienen que crece
 // ---------------------------------------------------------------- Final 2026-27
 import { coteja, sumasParciales, permutacionResidual } from '../combinatoria/contenido/examenes/final-2026-27.js';
 import { buscarReto, RETOS_EXAMEN } from '../combinatoria/contenido/taller/retos.js';
-import { leerTexto, validar as validarMT, correr, comprobar as comprobarMT } from '../combinatoria/nucleo/taller.js';
+import { leerTexto, validar as validarMT, correr, comprobar as comprobarMT, textoCinta as textoCintaMT } from '../combinatoria/nucleo/taller.js';
 
 test('Final 2026-27 · p1: el mcd de n¹³ − n para n ≤ 300 es 2730 = 2·3·5·7·13, los primos con p − 1 | 12', () => {
   const mcd = (a, b) => (b ? mcd(b, a % b) : a);
@@ -673,4 +673,59 @@ test('Final 2026-27 · p5: la máquina del cotejo decide E|w igual que el coteja
 test('Final 2026-27 · p6: el decisor de C termina siempre y no encuentra contraejemplos hasta 20 000', async () => {
   const { enC } = await import('../combinatoria/contenido/examenes/final-2026-27.js');
   for (let n = 0; n <= 20000; n++) assert.equal(enC(n), false, `n = ${n}`);
+});
+
+// ---------------------------------------------------------------- Extraordinario 2026-27
+import { cifrasImpares, sumaCoprimos as sumaCoprimos2627, repartosAscensor } from '../combinatoria/contenido/examenes/extra-2026-27.js';
+
+test('Extra 2026-27 · p1: para n ≤ 40 hay un número de n cifras impares múltiplo de 5ⁿ, y la construcción lo da', () => {
+  assert.deepEqual([1, 2, 3, 4, 5].map((n) => cifrasImpares(n)), [5n, 75n, 375n, 9375n, 59375n]);
+  for (let n = 1; n <= 40; n++) {
+    const x = cifrasImpares(n), s = x.toString();
+    assert.equal(s.length, n);
+    assert.ok(/^[13579]+$/.test(s), s);
+    assert.equal(x % 5n ** BigInt(n), 0n);
+  }
+});
+
+test('Extra 2026-27 · p2: Σ i ≤ 2n con (i, n) = 1 es 2n·k(n) para 2 ≤ n ≤ 400', () => {
+  const mcd = (a, b) => (b ? mcd(b, a % b) : a);
+  for (let n = 2; n <= 400; n++) {
+    let k = 0; for (let i = 1; i < n; i++) if (mcd(i, n) === 1) k++;
+    assert.equal(sumaCoprimos2627(n), 2 * n * k, `n = ${n}`);
+    let s = 0; for (let i = 1; i <= 2 * n; i++) if (mcd(i, n) === 1) s += i;
+    assert.equal(s, 2 * n * k);
+  }
+});
+
+test('Extra 2026-27 · p3: 8 personas en 4 pisos, cada piso con alguien: 40824 (y 65536 sin esa condición)', () => {
+  let sobre = 0;
+  for (let m = 0; m < 4 ** 8; m++) { const pisos = new Set(); let x = m; for (let i = 0; i < 8; i++) { pisos.add(x % 4); x = Math.floor(x / 4); } if (pisos.size === 4) sobre++; }
+  assert.equal(sobre, 40824);
+  assert.equal(4 ** 8 - 4 * 3 ** 8 + 6 * 2 ** 8 - 4, 40824);
+  assert.equal(repartosAscensor(8, 4), 40824);
+  assert.equal(24 * 1701, 40824);
+});
+
+test('Extra 2026-27 · p4: cadenas ternarias con algún 2, por la posición del primero: Σ 2ʲ 3ⁿ⁻¹⁻ʲ = 3ⁿ − 2ⁿ', () => {
+  for (let n = 1; n <= 8; n++) {
+    const porPrimero = Array(n).fill(0);
+    for (let m = 0; m < 3 ** n; m++) { let x = m; const s = []; for (let i = 0; i < n; i++) { s.push(x % 3); x = Math.floor(x / 3); } const j = s.indexOf(2); if (j >= 0) porPrimero[j]++; }
+    porPrimero.forEach((c, j) => assert.equal(c, 2 ** j * 3 ** (n - 1 - j), `n = ${n}, j = ${j}`));
+    assert.equal(porPrimero.reduce((a, b) => a + b, 0), 3 ** n - 2 ** n);
+  }
+});
+
+test('Extra 2026-27 · p5: la máquina 1ⁿ# → 1ⁿ|⟨n⟩₂# tiene a lo sumo 11 estados y acierta para n ≤ 70', () => {
+  const r = buscarReto('ex-unario-binario');
+  const M = leerTexto(r.referencia).maquina;
+  assert.deepEqual(validarMT(M), []);
+  assert.ok(new Set(M.reglas.flatMap((x) => [x.q, x.a])).size <= 11);
+  for (let n = 0; n <= 70; n++) {
+    const res = correr(M, '1'.repeat(n) + '#');
+    assert.equal(res.fin, 'acepta');
+    const cinta = typeof res.cinta === 'string' ? res.cinta : textoCintaMT(res.cinta);
+    assert.equal(cinta.replace(/^[□_ ]+|[□_ ]+$/g, ''), `${'1'.repeat(n)}|${n.toString(2)}#`, `n = ${n}`);
+  }
+  assert.equal(comprobarMT(r, M).fallo, null);
 });

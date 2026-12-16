@@ -14,6 +14,7 @@ const e = (id, curso, tipo, titulo, preguntas, extra = {}) => ({ id, curso, tipo
 
 export const EXAMENES = [
   e('final-2026-27', '2026-27', 'ordinaria', 'Examen Final 2026-27', 6),
+  e('extra-2026-27', '2026-27', 'extra', 'Extraordinario 2026-27', 6),
   e('final-2025', '2025', 'ordinaria', 'Prueba Final 2025', 5),
   e('extra-2025', '2025', 'extra', 'Extraordinario 2025', 5),
   e('mundial-2025', '2025', 'mundial', 'Mundial 2025', 5),
