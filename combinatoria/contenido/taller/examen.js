@@ -188,3 +188,147 @@ export const RETOS_EXAMEN = [
       q7, | -> qf, |, P`),
   },
 ];
+
+/** Caracteres modales: el estado lleva el conjunto S de letras tachadas en la vuelta actual; al final de cada vuelta
+ * con S no vacío, S se apunta detrás de la barra. Cuando una vuelta no tacha nada, lo apuntado es la respuesta. */
+function maquinaModales() {
+  const subs = ['', 'a', 'b', 'c', 'ab', 'ac', 'bc', 'abc'], nom = (S) => S || '0', L = [];
+  const r = (q, lee, a, esc, mv) => L.push(`${q}, ${lee} -> ${a}, ${esc}, ${mv}`);
+  for (const S of subs) {
+    const q = `s${nom(S)}`;
+    for (const l of 'abc') if (S.includes(l)) r(q, l, q, l, 'D'); else r(q, l, `s${[...S, l].sort().join('')}`, 'X', 'D');
+    r(q, 'X', q, 'X', 'D');
+    if (!S) { r(q, '|', 'borra', '_', 'I'); r(q, '_', 'si', '_', 'P'); } else { r(q, '|', `w${S}`, '|', 'D'); r(q, '_', `w${S}`, '|', 'D'); }
+  }
+  for (const T of subs.filter(Boolean)) for (const sig of ['a', 'b', 'c', '_']) r(`w${T}`, sig, T.length > 1 ? `w${T.slice(1)}` : 'limpia', T[0], 'D');
+  for (const l of 'abc') r('limpia', l, 'limpia', '_', 'D');
+  // al borrar el apunte viejo quedan blancos detrás del nuevo: se saltan antes de volver, o parecerían el borde izquierdo
+  r('limpia', '_', 'vuelta0', '_', 'I');
+  r('vuelta0', '_', 'vuelta0', '_', 'I');
+  for (const l of 'abc') r('vuelta0', l, 'vuelta', l, 'I');
+  for (const sig of ['a', 'b', 'c', 'X', '|']) r('vuelta', sig, 'vuelta', sig, 'I');
+  r('vuelta', '_', 's0', '_', 'D');
+  r('borra', 'X', 'borra', '_', 'I');
+  r('borra', '_', 'si', '_', 'P');
+  return ['# Caracteres modales (Discreta II, Final 2023-24 A, pregunta 2)', 'inicial: s0', 'finales: si', ...L].join('\n');
+}
+const modales = (w) => { const c = [...'abc'].map((l) => [...w].filter((x) => x === l).length), m = Math.max(...c); return m === 0 ? '' : [...'abc'].filter((l, i) => c[i] === m).join(''); };
+
+RETOS_EXAMEN.push(
+  {
+    id: 'ex-modales', nivel: 3, tipo: 'calcular', titulo: 'Caracteres modales', alfabeto: 'abc',
+    examen: { id: 'md2-final-2023-24-a', pregunta: 2 },
+    enunciado: 'De Discreta II, Final 2023-24 (modelo A), pregunta 2. Recibe una cadena de {a, b, c}* y deja en la cinta los caracteres modales (los que aparecen el mayor número de veces), una vez cada uno y en orden alfabético. Por ejemplo, <code>abcab</code> → <code>ab</code>. Con la cadena vacía no aparece ninguno: la cinta queda vacía.',
+    ejemplos: [['abcab', 'ab'], ['cab', 'abc'], ['cccb', 'c'], ['', '']],
+    casos: () => sobre('abc', 6), esperado: modales,
+    pistas: [
+      'Cuenta en paralelo: en cada vuelta tacha una a, una b y una c (las que queden).',
+      'Las letras modales son las que todavía se pueden tachar en la última vuelta en la que se tacha algo.',
+      'Apunta al final de la cinta, detrás de una barra, qué letras se tacharon en cada vuelta: cuando una vuelta no tache nada, lo apuntado es la respuesta.',
+    ],
+    idea: 'El estado lleva el conjunto de letras tachadas en la vuelta (8 posibilidades). Al llegar a la barra, si tachó algo, reescribe detrás de ella ese conjunto y vuelve a empezar; si no tachó nada, borra todo lo de la izquierda y deja solo lo apuntado.',
+    referencia: maquinaModales(),
+  },
+  {
+    id: 'ex-potencia-2', nivel: 3, tipo: 'calcular', titulo: 'De n a 2ⁿ en unario', alfabeto: '1',
+    examen: { id: 'md2-final-2023-24-b', pregunta: 1 },
+    enunciado: 'De Discreta II, Final 2023-24 (modelo B), pregunta 1. Recibe <code>n</code> en unario y devuelve <code>2ⁿ</code> en unario. Por ejemplo, <code>111</code> → <code>11111111</code>.',
+    ejemplos: [['111', '11111111'], ['', '1'], ['1', '11']],
+    casos: () => Array.from({ length: 9 }, (_, n) => '1'.repeat(n)), esperado: (w) => '1'.repeat(2 ** w.length),
+    pistas: [
+      'Empieza con un bloque <code>1</code> a la derecha de una barra: es $2^0$.',
+      'Por cada 1 de la entrada (tachándolo), duplica el bloque.',
+      'Duplicar en unario: por cada 1 del bloque, márcalo y añade una marca nueva al final; al acabar, todas las marcas vuelven a ser 1.',
+    ],
+    idea: 'Pone una barra y un 1 detrás. Mientras quede un 1 sin tachar en la entrada, lo tacha y duplica el bloque: cada 1 del bloque se marca con Y y añade una Z al final; luego Y y Z vuelven a ser 1. Al final borra la entrada y la barra.',
+    referencia: m(`
+      # n en unario → 2ⁿ en unario (Discreta II, Final 2023-24 B, pregunta 1)
+      inicial: s0
+      finales: qf
+      s0, 1 -> s0, 1, D
+      s0, _ -> s1, |, D
+      s1, _ -> bk, 1, I
+      bk, 1 -> bk, 1, I
+      bk, X -> bk, X, I
+      bk, | -> bk, |, I
+      bk, _ -> pick, _, D
+      pick, X -> pick, X, D
+      pick, 1 -> d0, X, D
+      pick, | -> er, _, I
+      er, X -> er, _, I
+      er, _ -> qf, _, P
+      d0, 1 -> d0, 1, D
+      d0, X -> d0, X, D
+      d0, | -> d1, |, D
+      d1, Y -> d1, Y, D
+      d1, 1 -> d2, Y, D
+      d1, Z -> cvR, 1, D
+      d2, 1 -> d2, 1, D
+      d2, Z -> d2, Z, D
+      d2, _ -> d3, Z, I
+      d3, 1 -> d3, 1, I
+      d3, Z -> d3, Z, I
+      d3, Y -> d3, Y, I
+      d3, | -> d1, |, D
+      cvR, Z -> cvR, 1, D
+      cvR, _ -> cvL, _, I
+      cvL, 1 -> cvL, 1, I
+      cvL, Y -> cvL, 1, I
+      cvL, | -> bk, |, I`),
+  },
+  {
+    id: 'ex-doble-dolar', nivel: 2, tipo: 'calcular', titulo: 'Unos y su doble', alfabeto: '1$',
+    examen: { id: 'md2-final-a', pregunta: 4 },
+    enunciado: 'De Discreta II, Prueba Final (sin fecha, modelo A), pregunta 4. Recibe una sucesión de unos con el cabezal sobre el primero y devuelve la misma sucesión, el símbolo <code>$</code> y a su derecha el doble de unos. Por ejemplo, <code>111</code> → <code>111$111111</code>.',
+    ejemplos: [['111', '111$111111'], ['1', '1$11'], ['', '$']],
+    casos: () => Array.from({ length: 41 }, (_, n) => '1'.repeat(n)), esperado: (w) => `${w}$${w}${w}`,
+    pistas: ['Escribe primero el <code>$</code> al final.', 'Por cada 1 de la izquierda (tachándolo con X), añade dos unos al final.', 'Al terminar, las X vuelven a ser 1.'],
+    idea: 'Pone el $ al final. Mientras quede un 1 sin tachar antes del $, lo tacha con X y escribe dos 1 al final de la cinta. Cuando llega al $ sin encontrar ninguno, vuelve hacia la izquierda cambiando las X por 1.',
+    referencia: m(`
+      # 1ⁿ → 1ⁿ$1²ⁿ (Discreta II, Prueba Final A, pregunta 4)
+      inicial: s0
+      finales: qf
+      s0, 1 -> s0, 1, D
+      s0, _ -> bk, $, I
+      bk, 1 -> bk, 1, I
+      bk, X -> bk, X, I
+      bk, $ -> bk, $, I
+      bk, _ -> pick, _, D
+      pick, X -> pick, X, D
+      pick, 1 -> go, X, D
+      pick, $ -> rs, $, I
+      go, 1 -> go, 1, D
+      go, $ -> go, $, D
+      go, _ -> go2, 1, D
+      go2, _ -> bk, 1, I
+      rs, X -> rs, 1, I
+      rs, _ -> qf, _, P`),
+  },
+  {
+    id: 'ex-potencias-0', nivel: 2, tipo: 'reconocer', titulo: 'Ceros en potencia de dos', alfabeto: '0',
+    examen: { id: 'md2-final-b', pregunta: 3 },
+    enunciado: 'De Discreta II, Prueba Final (sin fecha, modelo B), pregunta 3. Reconoce el lenguaje de las cadenas de ceros cuya longitud es una potencia de dos, $L = \\{0^{2^n} : n \\ge 1\\}$: <code>00</code>, <code>0000</code>, <code>00000000</code>… (la cadena <code>0</code> no, porque $n \\ge 1$).',
+    ejemplos: [['0000', true], ['00', true], ['0', false], ['000000', false]],
+    casos: () => Array.from({ length: 70 }, (_, n) => '0'.repeat(n)), esperado: (w) => w.length >= 2 && (w.length & (w.length - 1)) === 0,
+    pistas: ['En cada pasada, tacha uno de cada dos ceros: la cantidad se divide entre 2.', 'Si en una pasada queda una cantidad impar mayor que 1, no es potencia de dos.', 'Antes de empezar, comprueba que hay al menos dos ceros: así se excluye $n = 0$.'],
+    idea: 'Comprueba que hay al menos dos ceros. Después, en cada pasada tacha uno de cada dos ceros (el primero lo convierte en blanco como marca del borde); si queda un número impar de ceros mayor que 1, rechaza; si queda uno solo, acepta.',
+    referencia: m(`
+      # 0^(2ⁿ) con n ≥ 1 (Discreta II, Prueba Final B, pregunta 3)
+      inicial: p0
+      finales: si
+      p0, 0 -> p1, 0, D
+      p1, 0 -> q1, 0, I
+      q1, 0 -> q2, _, D
+      q2, x -> q2, x, D
+      q2, _ -> si, _, P
+      q2, 0 -> q3, x, D
+      q3, x -> q3, x, D
+      q3, 0 -> q4, 0, D
+      q3, _ -> q5, _, I
+      q4, x -> q4, x, D
+      q4, 0 -> q3, x, D
+      q5, 0 -> q5, 0, I
+      q5, x -> q5, x, I
+      q5, _ -> q2, _, D`),
+  },
+);

@@ -545,6 +545,23 @@ t('taller: la lista de retos filtra por tipo y nivel y enlaza al taller libre', 
   afirmar(!errores.length, errores.join(' | '));
 });
 
+
+// ---------------------------------------------------------------- exámenes, fase 4: Discreta II y sin fecha
+t('exámenes: el filtro Discreta II, la nota de la hoja y la numeración original', async (b, pg) => {
+  const errores = await abrir(pg, `${BASE_ARS}examenes.html?tipo=md2`);
+  await pg.waitForSelector('.tarjeta-examen');
+  const n = (await pg.$$('.tarjeta-examen')).length;
+  afirmar(n === 7, `debían salir 7 exámenes de Discreta II: ${n}`);
+  afirmar((await pg.textContent('.lista-examenes')).includes('Sin fecha'), 'el grupo «Sin fecha»');
+  await abrir(pg, `${BASE_ARS}examen.html?e=md2-final-a`);
+  await pg.waitForSelector('.pregunta-hoja');
+  afirmar(await pg.$('.nota-hoja'), 'la nota de que solo están las preguntas de computabilidad');
+  afirmar((await pg.textContent('.ruta-examen')).includes('Sin fecha'), 'la ruta dice «Sin fecha»');
+  await pg.click('.pregunta-hoja:nth-child(1)');
+  await pg.waitForFunction(() => /^Pregunta 4$/.test(document.querySelector('.foco:not([hidden]) .foco-titulo')?.textContent ?? ''));
+  afirmar(!errores.length, errores.join(' | '));
+});
+
 // ---------------------------------------------------------------- ejecución
 
 (async () => {

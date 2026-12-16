@@ -208,7 +208,7 @@ export async function montarExamen(raiz, id, { progreso = crearProgreso() } = {}
   });
 
   raiz.replaceChildren(h('main', { className: 'pagina-examen' },
-    h('nav', { className: 'ruta-examen' }, h('a', { className: 'volver', href: 'examenes.html', textContent: '← Exámenes' }), h('span', { className: 'mono tipo-examen', textContent: `${nombreTipo(meta.tipo)} · Curso ${meta.curso}` })),
+    h('nav', { className: 'ruta-examen' }, h('a', { className: 'volver', href: 'examenes.html', textContent: '← Exámenes' }), h('span', { className: 'mono tipo-examen', textContent: `${meta.asignatura === 'II' ? 'Discreta II · ' : ''}${nombreTipo(meta.tipo)} · ${meta.curso ? `Curso ${meta.curso}` : 'Sin fecha'}` })),
     h('div', { className: 'mesa-hoja' }, hoja, h('p', { className: 'indicacion-examen', textContent: 'Toca una pregunta para trabajarla: entenderla, pedir pistas y ver la solución.' }))), foco);
   pintarTex(hoja);
   const pedida = /^#p(\d+)$/.exec(location.hash);

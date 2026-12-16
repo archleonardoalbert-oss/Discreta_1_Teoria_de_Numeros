@@ -31,6 +31,13 @@ export const EXAMENES = [
   e('tc1-2025-26', '2025-26', 'tc', 'Trabajo de control 1', 3),
   e('tc2-2025-26', '2025-26', 'tc', 'Trabajo de control 2', 3),
   e('ejercicios-extra', null, 'ejercicios', 'Ejercicios extra', 8),
+  e('md2-final-2023-24-a', '2023-24', 'ordinaria', 'Examen Final 2023-24 · modelo A (Discreta II)', 2, { asignatura: 'II', modelo: 'A' }),
+  e('md2-final-2023-24-b', '2023-24', 'ordinaria', 'Examen Final 2023-24 · modelo B (Discreta II)', 2, { asignatura: 'II', modelo: 'B' }),
+  e('md2-extra-2023-24', '2023-24', 'extra', 'Extraordinario 2023-24 (Discreta II)', 2, { asignatura: 'II' }),
+  e('md2-mundial-2023-24', '2023-24', 'mundial', 'Mundial 2023-24 (Discreta II)', 2, { asignatura: 'II' }),
+  e('md2-intra2-2023-24', '2023-24', 'tc', '2.º Intrasemestral', 2, { asignatura: 'II' }),
+  e('md2-final-a', null, 'ordinaria', 'Prueba Final · modelo A (Discreta II)', 2, { asignatura: 'II', modelo: 'A' }),
+  e('md2-final-b', null, 'ordinaria', 'Prueba Final · modelo B (Discreta II)', 2, { asignatura: 'II', modelo: 'B' }),
 ];
 
 export const nombreTipo = (id) => TIPOS.find((t) => t.id === id)?.nombre ?? id;

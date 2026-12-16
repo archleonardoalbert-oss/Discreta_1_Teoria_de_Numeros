@@ -939,3 +939,49 @@ test('Ejercicios extra · 8: n² + 2ⁿ es compuesto para 1 < n ≤ 300 que no e
     assert.ok(v > 3n);
   }
 });
+
+// ---------------------------------------------------------------- Discreta II: las máquinas de las soluciones
+const sobreAlf = (alf, n) => { const out = ['']; let capa = ['']; for (let k = 1; k <= n; k++) { capa = capa.flatMap((s) => [...alf].map((c) => s + c)); out.push(...capa); } return out; };
+const cintaFinal = (res) => (typeof res.cinta === 'string' ? res.cinta : textoCintaMT(res.cinta)).replace(/^[□_ ]+|[□_ ]+$/g, '');
+
+for (const [id, maxEstados] of [['ex-modales', 30], ['ex-potencia-2', 20], ['ex-doble-dolar', 12], ['ex-potencias-0', 12]]) {
+  test(`Discreta II · la máquina ${id} pasa todas sus pruebas del taller`, () => {
+    const r = buscarReto(id);
+    assert.ok(r, id);
+    const M = leerTexto(r.referencia).maquina;
+    assert.deepEqual(validarMT(M), []);
+    assert.ok(new Set(M.reglas.flatMap((x) => [x.q, x.a])).size <= maxEstados);
+    const c = comprobarMT(r, M);
+    assert.equal(c.fallo, null, JSON.stringify(c.fallo));
+  });
+}
+
+test('Discreta II · modales: por fuerza bruta contra el conteo, para todas las cadenas sobre {a, b, c} de largo ≤ 7', () => {
+  const M = leerTexto(buscarReto('ex-modales').referencia).maquina;
+  for (const w of sobreAlf('abc', 7)) {
+    const cuenta = [...'abc'].map((l) => [...w].filter((c) => c === l).length), max = Math.max(...cuenta);
+    const esperado = max === 0 ? '' : [...'abc'].filter((l, i) => cuenta[i] === max).join('');
+    const res = correr(M, w);
+    assert.equal(res.fin, 'acepta', w);
+    assert.equal(cintaFinal(res), esperado, `«${w}»`);
+  }
+});
+
+test('Discreta II · 0^(2ⁿ) con n ≥ 1: acepta exactamente los largos 2, 4, 8, … (hasta 130)', () => {
+  const M = leerTexto(buscarReto('ex-potencias-0').referencia).maquina;
+  for (let n = 0; n <= 130; n++) assert.equal(correr(M, '0'.repeat(n)).fin === 'acepta', n >= 2 && (n & (n - 1)) === 0, `largo ${n}`);
+});
+
+import { conParidadImpar } from '../combinatoria/contenido/examenes/md2-final-b.js';
+test('Discreta II · impar: M para en w ⇔ M\' para en w tras un número impar de transiciones (máquinas al azar)', () => {
+  let s = 3; const azar = (k) => (s = (s * 1103515245 + 12345) % 2147483648) % k;
+  for (let prueba = 0; prueba < 400; prueba++) {
+    const estados = ['q0', 'q1', 'q2'], simb = ['0', '1', '□'], reglas = [];
+    for (const q of estados) for (const l of simb) if (azar(4)) reglas.push({ q, lee: l, a: estados[azar(3)], escribe: simb[azar(3)], mueve: [-1, 0, 1][azar(3)] });
+    const M = { inicial: 'q0', finales: [], reglas };
+    const w = ['', '0', '1', '01', '110'][prueba % 5];
+    const r1 = correr(M, w, { max: 3000 }), r2 = correr(conParidadImpar(M), w, { max: 6100 });
+    assert.equal(r1.fin !== 'limite', r2.fin !== 'limite', `prueba ${prueba}`);
+    if (r2.fin !== 'limite') assert.equal(r2.pasos % 2, 1, `prueba ${prueba}: ${r2.pasos} pasos`);
+  }
+});
