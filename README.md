@@ -10,7 +10,7 @@ Teoría de Números · Combinatoria · Máquinas de Turing y decidibilidad
 ![Sin conexión](https://img.shields.io/badge/funciona-sin%20internet-b48cff?style=flat-square)
 ![Pruebas](https://img.shields.io/badge/pruebas-304%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
 
-<img src="docs/capturas/portada.webp" alt="Portada: cuatro estanterías, una por bloque de la asignatura y otra con los exámenes" width="860">
+<img src="docs/capturas/portada.webp" alt="Portada: el reloj de restos rodea el título, y el curso se presenta en cuatro capítulos" width="860">
 
 </div>
 
@@ -18,6 +18,9 @@ Construida sobre las **conferencias y clases prácticas reales** de Matemática 
 Matemática y Computación de la Universidad de La Habana (curso 2025–2026). Cada idea del curso se presenta
 como una animación que se puede detener, rebobinar y manipular, acompañada de su enunciado, su demostración
 y ejercicios corregidos.
+
+Al abrirla, la portada presenta el curso en cuatro capítulos y te ofrece **continuar exactamente donde lo
+dejaste**: la misma parada y la misma etapa, el mismo ejercicio o la misma pregunta de examen.
 
 | | |
 |---|---|
@@ -158,7 +161,7 @@ transiciones**. Las máquinas de la conferencia se ejecutan tal como aparecen en
 
 ### Exámenes
 
-La cuarta estantería reúne las pruebas reales de la asignatura, ordenadas por curso y por tipo: Ordinaria,
+El cuarto capítulo de la portada reúne las pruebas reales de la asignatura, ordenadas por curso y por tipo: Ordinaria,
 Extraordinario, Mundial y Trabajos de control. Un filtro deja ver solo un tipo. Hay 24, más una hoja de ejercicios:
 
 - **Discreta I, 17 exámenes:**
@@ -199,7 +202,7 @@ bloques. Con $n = 4$ son once, y aquí están los once.</sub>
 
 ### Taller de máquinas
 
-El tomo XIII, en la estantería de Computabilidad, es un taller para diseñar máquinas de Turing de una cinta
+El tomo XIII, en el capítulo de Computabilidad, es un taller para diseñar máquinas de Turing de una cinta
 y un cabezal. Tiene 43 retos con dificultad de 1 a 5: 14 de nivel 1 y solo 4 de nivel 5, que piden
 máquinas de cientos de reglas. Hay dos clases:
 
@@ -330,7 +333,7 @@ elaboración propia de esta biblioteca, no del profesorado.
 ### Estructura
 
 ```
-index.html                 portada: las cuatro estanterías
+index.html                 portada: el reloj de restos y los cuatro capítulos
 abrir-biblioteca           servidor local para desarrollo (Python 3, sin dependencias)
 combinatoria/              el motor de todos los libros
   concepto.html            una parada (seis etapas)
@@ -342,7 +345,7 @@ combinatoria/              el motor de todos los libros
   maquina.html             el taller: editor, ejecución paso a paso y comprobación
   motor/                   escena en Canvas 2D + KaTeX, etapas, retos, prácticas, progreso
   nucleo/                  aritmética (mcd, Bézout, Teorema Chino, φ) y simulador de Turing
-  contenido/catalogo.js    los libros, sus estanterías y sus paradas
+  contenido/catalogo.js    los libros, su capítulo y sus paradas
   contenido/<n>/           una parada por archivo; practica.js y, en 7–9, animaciones.js
   contenido/tn/            textos de las conferencias 1 a 6 y sus clases prácticas
   contenido/examenes/      un archivo por examen y, en animaciones/, sus escenas

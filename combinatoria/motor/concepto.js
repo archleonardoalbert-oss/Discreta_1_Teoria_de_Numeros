@@ -1,6 +1,7 @@
 // Una parada de la constelación: se recorre por etapas, una cada vez, con un solo botón que dice qué viene ahora.
 import { LIBROS, buscarParada, tema } from '../contenido/catalogo.js';
 import { crearProgreso, notaReto } from './progreso.js';
+import { crearUltimo } from './ultimo.js';
 import { montarEscena } from './escena.js';
 import { OPCIONES_KATEX } from './macros.js';
 
@@ -182,7 +183,7 @@ function mensaje(raiz, titulo, t) {
   raiz.replaceChildren(h('main', { className: 'mensaje' }, tituloEstelar(titulo), html('p', t), h('a', { href: '../index.html', className: 'boton-seguir', textContent: 'Volver a la biblioteca' })));
 }
 
-export async function montarConcepto(raiz, id, { progreso = crearProgreso() } = {}) {
+export async function montarConcepto(raiz, id, { progreso = crearProgreso(), ultimo = crearUltimo() } = {}) {
   const hallado = id ? buscarParada(id) : null;
   if (!hallado) return mensaje(raiz, 'Aquí no hay nada', 'No encuentro esa parada. En la biblioteca están todas.');
   const { libro, parada, siguiente } = hallado;
@@ -296,6 +297,9 @@ export async function montarConcepto(raiz, id, { progreso = crearProgreso() } = 
     if (e.id === 'entiende' && iLatido < 0) mostrarLatido(0);
     if (e.id === 'llegada') { const g = progreso.grado(c.id, c.retos); nota.textContent = `Tu nota aquí: ${coma(g)}. ${g < 0.7 ? 'Puedes seguir y volver a los retos cuando quieras: nada se bloquea.' : 'Lo tienes.'}`; }
     history.replaceState(null, '', `${location.pathname}?c=${c.id}#${e.id}`);
+    // para que la portada te devuelva aquí, a esta misma etapa
+    ultimo.registrar({ url: `concepto.html?c=${c.id}#${e.id}`, titulo: c.titulo, detalle: `Libro ${libro.romano} · ${e.nombre}` });
+    if (e.id === 'llegada') ultimo.terminar(c.id);
     pintarTex(secciones[e.id]);
     refrescarPie();
   }
