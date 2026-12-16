@@ -246,7 +246,7 @@ t('examen: cada pregunta conserva su estado', async (b, pg) => {
 t('examen: la mesa usa la pantalla', async (b, pg) => {
   await pg.setViewportSize({ width: 1280, height: 800 });
   const errores = await abrir(pg, `${BASE_ARS}examen.html?e=final-2025#p5`);
-  await tituloEs(pg, 'Pregunta 5 de 5');
+  await tituloEs(pg, 'Pregunta 5 de 6');
   await pg.click(`${F} [data-pestana=solucion]`);
   await pg.waitForSelector(`${F} .mesa-der canvas`);
   await pg.waitForTimeout(300);

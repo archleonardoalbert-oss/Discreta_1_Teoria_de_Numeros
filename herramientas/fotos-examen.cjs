@@ -18,7 +18,7 @@ const RAIZ = path.resolve(__dirname, '..'), PUERTO = 8794;
       if (sola && +sola !== i) continue;
       await pg.click(`.pregunta-hoja:nth-child(${i})`);
       const num = await pg.$eval(`.pregunta-hoja:nth-child(${i})`, (x) => x.value);
-      await pg.waitForFunction((k) => /^Pregunta (\d+)/.exec(document.querySelector('.foco-titulo')?.textContent ?? '')?.[1] === String(k), num);
+      await pg.waitForFunction((k) => { const t = document.querySelector('.foco-titulo')?.textContent ?? ''; return t.startsWith('Pregunta opcional') || /^Pregunta (\d+)/.exec(t)?.[1] === String(k); }, num);
       await pg.waitForTimeout(300);
       const panel = '.foco:not([hidden])';
       const der = `${panel} .mesa-der`;

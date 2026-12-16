@@ -740,3 +740,5 @@ body.cuerpo-taller { overflow: hidden; }
 .enlace-taller { display: inline-block; margin-top: 10px; padding: 8px 15px; border-radius: 10px; font-weight: 600; text-decoration: none !important;
   color: #1b1503 !important; background: linear-gradient(180deg, #ffe27a, #f4cf35); box-shadow: 0 6px 22px -6px #f4d3458c; }
 .enlace-taller:hover { filter: brightness(1.06); }
+.pregunta-hoja.opcional { list-style: none; }
+.aclara-hoja { font-size: .85em; font-style: italic; color: #6a6f83; }

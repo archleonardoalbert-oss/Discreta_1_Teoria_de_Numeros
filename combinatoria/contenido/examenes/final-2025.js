@@ -133,5 +133,24 @@ export default {
       respuesta: '$\\displaystyle\\sum_{j=0}^{500} \\binom{1000-j}{j}\\, 2^j = \\frac{2^{1001} + 1}{3}$',
       tecnica: 'Para cubrir tiras, mira el borde: los casos del primer bloque convierten el cubrimiento en una palabra de bloques, y las palabras se cuentan con combinaciones.',
     },
+    {
+      id: 'p6', numero: 6, opcional: true,
+      enunciado: '<b>Opcional*</b> Resuelva el ejercicio 3 sin la restricción de que $n$ sea par. <span class="aclara-hoja">(Solo aparece en una de las copias del examen.)</span>',
+      conceptos: ['4-4-fermat', '4-1-congruencia', '4-3-operar'],
+      pistas: [
+        `Parte de la solución de la pregunta 3 (${enlace('4-4-fermat', 'Fermat')} con un primo que divida a $n - 1$) y mira qué casos deja sin cubrir.`,
+        'El argumento de la pregunta 3 solo necesitaba un primo impar que dividiera a $n - 1$. ¿Para qué $n$ impares no existe?',
+        'Quedan los $n = 2^m + 1$. Prueba con los módulos 3 y 5: ¿qué resto deja $n$, y qué $k$ hace $2^k n \\equiv 1$?',
+      ],
+      solucion: [
+        { texto: '$n = 2$ cumple (7) y $n = 3$ también: $2^2 \\cdot 3 - 1 = 11$ y $2^3 \\cdot 3 - 1 = 23$ son primos.', porque: 'Comprobación directa.' },
+        { texto: 'Si $n \\ge 4$ y $n - 1$ tiene un divisor primo impar $p$, el argumento de la pregunta 3 sirve igual: $n \\equiv 1 \\pmod p$, $k = p - 1$ está entre 2 y $n - 2$, y $p \\mid 2^k n - 1$. Esto cubre los pares y los impares con $n - 1$ no potencia de 2.', porque: 'No usaba la paridad de $n$, solo el primo $p$.' },
+        { texto: 'Quedan los $n = 2^m + 1$ con $m \\ge 2$. Si $m$ es par, $2^m \\equiv 1$ y $n \\equiv 2 \\pmod 3$: con $k = 3$, $8n - 1 \\equiv 16 - 1 \\equiv 0 \\pmod 3$, compuesto.', porque: '$2^2 \\equiv 1 \\pmod 3$.' },
+        { texto: 'Si $m$ es impar ($n \\ge 9$), $2^m \\equiv 2$ o $3 \\pmod 5$, así que $n \\equiv 3$ o $4$. Con $k = 5$ ($32 \\cdot 3 = 96 \\equiv 1$) o $k = 2$ ($4 \\cdot 4 = 16 \\equiv 1$), $5 \\mid 2^k n - 1$: compuesto.', porque: 'Las potencias impares de 2 módulo 5 son 2 y 3.' },
+        { texto: 'Por tanto, sin exigir paridad, los únicos son $n = 2$ y $n = 3$.', porque: 'Se han cubierto todos los $n \\ge 4$.' },
+      ],
+      respuesta: '$n = 2$ y $n = 3$',
+      tecnica: 'Cuando un argumento deja casos fuera, mira qué forma tienen ($2^m + 1$) y ataca cada uno con un primo pequeño distinto.',
+    },
   ],
 };

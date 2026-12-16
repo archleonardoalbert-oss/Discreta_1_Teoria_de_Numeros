@@ -985,3 +985,21 @@ test('Discreta II · impar: M para en w ⇔ M\' para en w tras un número impar 
     if (r2.fin !== 'limite') assert.equal(r2.pasos % 2, 1, `prueba ${prueba}: ${r2.pasos} pasos`);
   }
 });
+
+test('Final 2025 · opcional: sin exigir n par, solo n = 2 y n = 3; y el k de cada caso da un múltiplo (n ≤ 3000)', async () => {
+  const ex = (await import('../combinatoria/contenido/examenes/final-2025.js')).default;
+  const op = ex.preguntas.find((p) => p.opcional);
+  assert.ok(op && op.numero === 6, 'la pregunta opcional existe');
+  const pr = (n) => { if (n < 2n) return false; for (let d = 2n; d * d <= n; d++) if (n % d === 0n) return false; return true; };
+  const ok = []; for (let n = 2n; n <= 120n; n++) { let b = true; for (let k = 2n; k <= n && b; k++) b = pr((1n << k) * n - 1n); if (b) ok.push(Number(n)); }
+  assert.deepEqual(ok, [2, 3]);
+  for (let n = 4n; n <= 3000n; n++) {
+    let m = n - 1n; while (m % 2n === 0n) m /= 2n;
+    let p, k;
+    if (m > 1n) { p = 3n; while (m % p !== 0n) p += 2n; k = p - 1n; } // un primo impar de n − 1
+    else { const e = BigInt((n - 1n).toString(2).length - 1); if (e % 2n === 0n) { p = 3n; k = 3n; } else { p = 5n; k = n % 5n === 4n ? 2n : 5n; } }
+    assert.ok(k >= 2n && k <= n, `n = ${n}`);
+    const v = (1n << k) * n - 1n;
+    assert.equal(v % p, 0n, `n = ${n}`); assert.ok(v > p);
+  }
+});
