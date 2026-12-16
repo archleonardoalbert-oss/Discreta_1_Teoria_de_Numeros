@@ -876,3 +876,66 @@ test('Final 2006-07 · p5: 12 divide al producto de las diferencias, y k^(n−k)
     for (let k = 2; k <= n - 1; k++) assert.equal(prod % BigInt(k) ** BigInt(n - k), 0n, `${a}, k = ${k}`);
   }
 });
+
+// ---------------------------------------------------------------- Ejercicios extra
+import { BEZOUT3 } from '../combinatoria/contenido/examenes/ejercicios-extra.js';
+
+const potmX = (b, e, m) => { let r = 1n; b %= m; while (e > 0n) { if (e & 1n) r = (r * b) % m; b = (b * b) % m; e >>= 1n; } return r; };
+const esPrimoX = (n) => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+
+test('Ejercicios extra · 1: el único primo suma y diferencia de dos primos (p < 50 000) es 5', () => {
+  const sirven = [];
+  for (let p = 2; p < 50000; p++) {
+    if (!esPrimoX(p)) continue;
+    let suma = false; for (let q = 2; q <= p / 2 && !suma; q++) suma = esPrimoX(q) && esPrimoX(p - q);
+    let dif = false; for (let s = 2; s < 60 && !dif; s++) dif = esPrimoX(s) && esPrimoX(p + s);
+    if (suma && dif) sirven.push(p);
+  }
+  assert.deepEqual(sirven, [5]);
+});
+
+test('Ejercicios extra · 2: con x = 2n − 1, n divide a x + 1, xˣ + 1 y x^(xˣ) + 1 (n ≤ 40)', () => {
+  for (let n = 1n; n <= 40n; n++) {
+    const x = 2n * n - 1n;
+    assert.equal((x + 1n) % n, 0n);
+    assert.equal((potmX(x, x, n) + 1n) % n, 0n);
+    assert.equal((potmX(x, x ** x, n) + 1n) % n, 0n);
+  }
+});
+
+test('Ejercicios extra · 3: 20801 = 11 · 31 · 61 divide a 20¹⁵ − 1', () => {
+  assert.equal(11 * 31 * 61, 20801);
+  assert.equal((20n ** 15n - 1n) % 20801n, 0n);
+  for (const p of [11n, 31n, 61n]) assert.equal(potmX(20n, 15n, p), 1n);
+});
+
+test('Ejercicios extra · 4: 495 | 273x49y5 solo con x = 7, y = 8', () => {
+  const sol = [];
+  for (let x = 0; x <= 9; x++) for (let y = 0; y <= 9; y++) if (Number(`273${x}49${y}5`) % 495 === 0) sol.push([x, y]);
+  assert.deepEqual(sol, [[7, 8]]);
+});
+
+test('Ejercicios extra · 5: 2ⁿ⁺² | a^(2ⁿ) − 1 para a impar (a < 200, n ≤ 8)', () => {
+  for (let a = 1n; a < 200n; a += 2n) for (let n = 1n; n <= 8n; n++) assert.equal(potmX(a, 2n ** n, 2n ** (n + 2n)), 1n);
+});
+
+test('Ejercicios extra · 6: 9^(9⁹) termina en 89', () => {
+  assert.equal(potmX(9n, 9n ** 9n, 100n), 89n);
+  assert.equal(potmX(9n, 10n, 100n), 1n);
+});
+
+test('Ejercicios extra · 7: (198, 288, 512) = 2 = 198x + 288y + 512z con los coeficientes de la solución', () => {
+  const [x, y, z] = BEZOUT3;
+  assert.equal(198 * x + 288 * y + 512 * z, 2);
+  const mcd = (a, b) => (b ? mcd(b, a % b) : a);
+  assert.equal(mcd(mcd(198, 288), 512), 2);
+});
+
+test('Ejercicios extra · 8: n² + 2ⁿ es compuesto para 1 < n ≤ 300 que no es 6k + 3 (divisible entre 2 o entre 3)', () => {
+  for (let n = 2n; n <= 300n; n++) {
+    if (n % 6n === 3n) continue;
+    const v = n * n + 2n ** n;
+    assert.ok(v % 2n === 0n || v % 3n === 0n, `n = ${n}`);
+    assert.ok(v > 3n);
+  }
+});
