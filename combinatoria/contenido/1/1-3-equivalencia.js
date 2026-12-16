@@ -3,6 +3,7 @@ import { caja, luz, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { recta, salto } from '../../motor/recta.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const D = deParada('1-3-equivalencia');
 const Y = 360;
@@ -59,14 +60,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'primer', tipo: 'calcular', enunciado: 'Si una afirmación fallara en 23, 31 y 40 (y en ningún otro), ¿en qué número se aplicaría la plantilla para llegar a la contradicción?', respuesta: 22, pistas: ['Justo antes del primer fallo.'], explicacion: 'El primer fallo es 23; se usa $P(22) \\Rightarrow P(23)$.' },
-    { id: 'por-que-m-1', tipo: 'elegir', enunciado: '¿Por qué $P(m-1)$ se cumple?', opciones: ['Porque $m - 1$ está antes del primer fallo y no es menor que la base', 'Porque $m - 1$ es par', 'Porque la plantilla lo dice', 'Por la base'], correcta: 0, explicacion: 'Está por debajo del mínimo de $C$ y es $\\ge n_0$.' },
-    { id: 'mover', tipo: 'manipular', enunciado: 'En la escena, elige los fallos cuyo primer fallo es 5.', cumple: (e) => Math.min(...FALLOS[e.f]) === 5, pendiente: (e) => `Ese primer fallo es ${Math.min(...FALLOS[e.f])}.`, pistas: ['Mueve el deslizador.'], explicacion: 'Entonces la contradicción sale de $P(4) \\Rightarrow P(5)$.' },
-    { id: 'patron', tipo: 'demostrar', enunciado: 'Demuestra con el contraejemplo mínimo que todo entero $n \\ge 2$ es producto de primos (puedes usar que si $n$ no es primo, $n = ab$ con $1 < a, b < n$).', pistas: ['Toma el menor $n$ que no lo sea.'], solucion: [
-      { texto: 'Sea $m$ el menor entero $\\ge 2$ que no es producto de primos.', porque: 'Buen orden.' },
-      { texto: '$m$ no es primo (si lo fuera, sería producto de un primo). Así que $m = ab$ con $1 < a, b < m$.', porque: 'Definición de compuesto.' },
-      { texto: '$a$ y $b$ son menores que $m$, así que son productos de primos, y entonces $m = ab$ también. Contradicción.', porque: 'Todo lo menor que el primer fallo funciona.' },
-    ] },
-  ],
+  retos: RETOS['1-3-equivalencia'],
 };

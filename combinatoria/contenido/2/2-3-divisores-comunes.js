@@ -4,6 +4,7 @@ import { ev, mix } from '../../motor/tiempo.js';
 import { mcd } from '../../nucleo/aritmetica.js';
 import { ovalo } from '../11/dibujos.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('2-3-divisores-comunes');
@@ -56,15 +57,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'cuantos', tipo: 'calcular', enunciado: '¿Cuántos divisores comunes positivos tienen 72 y 120?', respuesta: 8, pistas: ['$(72, 120) = 24$.'], explicacion: 'Los divisores de 24: 1, 2, 3, 4, 6, 8, 12, 24.' },
-    { id: 'tres', tipo: 'calcular', enunciado: '¿Cuánto vale $(12, 18, 27)$?', respuesta: 3, pistas: ['$(12, (18, 27)) = (12, 9)$.'], explicacion: '$(18, 27) = 9$ y $(12, 9) = 3$.' },
-    { id: 'solo-uno', tipo: 'manipular', enunciado: 'En la escena, elige $a$ y $b$ mayores que 20 con exactamente 4 divisores comunes.', cumple: (e) => e.a > 20 && e.b > 20 && divisores(mcd(e.a, e.b)).length === 4, pendiente: (e) => `Ahora tienen ${divisores(mcd(e.a, e.b)).length}.`, pistas: ['El mcd tiene que tener 4 divisores: 6, 8, 10, 14…'], explicacion: 'Por ejemplo 24 y 30: $(24, 30) = 6$, con divisores 1, 2, 3, 6.' },
-    { id: 'producto', tipo: 'elegir', enunciado: 'Si $7 \\mid 3c$, ¿qué se puede asegurar?', opciones: ['$7 \\mid c$, porque $(7, 3) = 1$', 'Nada', '$3 \\mid c$', '$7 \\mid 3$'], correcta: 0, explicacion: 'Teorema de la conferencia: si $a \\mid bc$ y $(a, b) = 1$, entonces $a \\mid c$.' },
-    { id: 'cocientes', tipo: 'demostrar', enunciado: 'Demuestra que $\\left(\\frac{a}{d}, \\frac{b}{d}\\right) = 1$ cuando $d = (a, b)$.', pistas: ['Usa que $d = ax + by$.'], solucion: [
-      { texto: '$d = ax + by$ para ciertos enteros $x, y$.', porque: 'El mcd es combinación lineal.' },
-      { texto: 'Dividiendo entre $d$: $1 = \\frac{a}{d}x + \\frac{b}{d}y$.', porque: '$d \\mid a$ y $d \\mid b$, así que los cocientes son enteros.' },
-      { texto: 'Un divisor común de $\\frac{a}{d}$ y $\\frac{b}{d}$ divide a 1: son primos relativos.', porque: '1 es combinación lineal de ellos.' },
-    ] },
-  ],
+  retos: RETOS['2-3-divisores-comunes'],
 };

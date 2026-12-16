@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, TEXTO, mezcla } from '../../motor/color
 import { caja, poligono, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('1-2-induccion');
@@ -72,15 +73,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'suma-10', tipo: 'calcular', enunciado: '¿Cuánto vale $1 + 3 + 5 + \\cdots + 19$?', respuesta: 100, pistas: ['Son los 10 primeros impares.'], explicacion: '$10^2 = 100$.' },
-    { id: 'escuadra', tipo: 'calcular', enunciado: '¿Cuántos cuadraditos tiene la escuadra que convierte el cuadrado de lado 7 en el de lado 8?', respuesta: 15, pistas: ['Es el octavo impar.'], explicacion: '$2 \\cdot 8 - 1 = 15 = 64 - 49$.' },
-    { id: 'nueve', tipo: 'manipular', enunciado: 'En la escena, pon 9 casillas y mira el paso 5: ¿cuánto suman?', cumple: (e) => e.n === 9, pendiente: (e) => `Ahora hay ${e.n}.`, pistas: ['Mueve el deslizador.'], explicacion: 'Los 9 primeros impares suman 81.' },
-    { id: 'falla-base', tipo: 'elegir', enunciado: 'Si el paso inductivo vale pero la base no, ¿qué se puede concluir?', opciones: ['Nada: ninguna ficha empieza a caer', 'Que vale para todo $n$', 'Que vale a partir de $n = 2$', 'Que no vale para ningún $n$'], correcta: 0, explicacion: 'Sin base no cae ninguna. (Y puede que la afirmación sea falsa en todos los casos aunque el paso valga: «$n = n + 1$» cumple el paso.)' },
-    { id: 'gauss', tipo: 'demostrar', enunciado: 'Demuestra por inducción que $1 + 2 + \\cdots + n = \\frac{n(n+1)}{2}$.', pistas: ['Separa el último sumando.'], solucion: [
-      { texto: 'Base: con $n = 1$, $1 = \\frac{1 \\cdot 2}{2}$.', porque: 'La primera ficha.' },
-      { texto: 'Paso: si $1 + \\cdots + n = \\frac{n(n+1)}{2}$, entonces $1 + \\cdots + n + (n+1) = \\frac{n(n+1)}{2} + (n + 1) = \\frac{(n+1)(n+2)}{2}$.', porque: 'Factor común $\\frac{n+1}{2}$.' },
-      { texto: 'Por el principio de inducción, vale para todo $n \\ge 1$.', porque: 'Base y paso.' },
-    ] },
-  ],
+  retos: RETOS['1-2-induccion'],
 };

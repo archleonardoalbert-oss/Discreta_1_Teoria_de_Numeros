@@ -3,6 +3,7 @@ import { caja, linea, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { euclides, mcd } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('2-5-al-reves');
@@ -75,16 +76,6 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'x', tipo: 'calcular', enunciado: 'Escribe $(26, 7) = 1$ como $26x + 7y$. ¿Cuánto vale $y$ si $x = 3$?', respuesta: -11, pistas: ['$26 \\cdot 3 = 78$, y hace falta llegar a 1.'], explicacion: '$78 + 7y = 1 \\Rightarrow y = -11$.' },
-    { id: 'comprueba', tipo: 'calcular', enunciado: '¿Cuánto vale $-22 \\cdot 3088 + 149 \\cdot 456$?', respuesta: 8, pistas: ['$149 \\cdot 456 = 67944$.'], explicacion: '$67944 - 67936 = 8$.' },
-    { id: 'largo', tipo: 'manipular', enunciado: 'En el paso 5, elige $a$ y $b$ con los que el método necesite al menos 6 filas de coeficientes.', cumple: (e) => coeficientes(e.a, Math.min(e.b, e.a - 1)).pasos.length >= 6, pendiente: (e) => `Ahora son ${coeficientes(e.a, Math.min(e.b, e.a - 1)).pasos.length}.`, pistas: ['Fibonacci otra vez: 89 y 55.'], explicacion: 'Cuantas más divisiones hace Euclides, más filas hay que subir.' },
-    { id: 'por-que-sustituir', tipo: 'elegir', enunciado: 'En cada paso hacia arriba, ¿qué número se sustituye?', opciones: ['El más pequeño de la combinación, usando la fila donde aparece como resto', 'El más grande', 'El mcd', 'El cociente'], correcta: 0, explicacion: 'Así la combinación pasa a usar los dos números de una fila más arriba.' },
-    { id: 'no-unica', tipo: 'demostrar', enunciado: 'Demuestra que si $d = ax_0 + by_0$, también $d = a(x_0 + b) + b(y_0 - a)$: los coeficientes no son únicos.', pistas: ['Desarrolla.'], solucion: [
-      { texto: '$a(x_0 + b) + b(y_0 - a) = ax_0 + ab + by_0 - ab$.', porque: 'Distributiva.' },
-      { texto: '$= ax_0 + by_0 = d$.', porque: 'Se cancela $ab$.' },
-      { texto: 'Así hay infinitas parejas $(x, y)$: es la idea de la solución general de las diofánticas.', porque: 'Sumar $b$ a $x$ y restar $a$ a $y$ no cambia nada.' },
-    ] },
-  ],
+  retos: RETOS['2-5-al-reves'],
 };
 const pasos0 = (a, b) => coeficientes(a, b).pasos.length;

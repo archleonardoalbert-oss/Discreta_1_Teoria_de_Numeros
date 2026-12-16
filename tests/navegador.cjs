@@ -611,6 +611,58 @@ t('exámenes: el filtro Discreta II, la nota de la hoja y la numeración origina
   afirmar(!errores.length, errores.join(' | '));
 });
 
+
+// ---------------------------------------------------------------- retos nuevos de las paradas
+const irAReto = async (pg, i) => { await pg.click(`.pestanas-reto button:nth-child(${i})`); await pg.waitForTimeout(150); };
+
+t('retos: varios casos — se aprueba solo acertándolos todos, y «Otros casos» cambia los datos', async (b, pg) => {
+  const errores = await abrir(pg, `${BASE_ARS}concepto.html?c=1-5-division#demuestra`);
+  await pg.waitForSelector('.reto-casos .caso');
+  const datos = await pg.$$eval('.reto-casos .caso-dato', (x) => x.map((e) => [...e.querySelectorAll('annotation')].map((a) => a.textContent).join(' ') + ' ' + e.textContent.split(/\d/)[0]));
+  // resolver con la misma regla que el reto (cociente o resto con 0 ≤ r < b)
+  const respuestas = datos.map((d) => { const [a, b] = (d.match(/-?\d+/g) ?? []).map(Number); const q = Math.floor(a / b); return d.includes('resto') ? a - b * q : q; });
+  const entradas = await pg.$$('.reto-casos .caso input');
+  await entradas[0].fill(String(respuestas[0] + 1));
+  for (let i = 1; i < entradas.length; i++) await entradas[i].fill(String(respuestas[i]));
+  await pg.click('.reto-casos .reto-acciones button:first-child');
+  afirmar((await pg.textContent('.reto-casos .reto-salida')).includes(`${entradas.length - 1} de ${entradas.length}`), 'uno mal: no se aprueba');
+  afirmar(await pg.$('.reto-casos .caso.mal'), 'el caso fallado se marca');
+  await entradas[0].fill(String(respuestas[0]));
+  await pg.click('.reto-casos .reto-acciones button:first-child');
+  afirmar((await pg.$eval('.reto-casos .reto-salida', (x) => x.dataset.nota)) !== undefined, 'todos bien: aprobado');
+  await pg.click('.reto-casos .reto-acciones .secundario');
+  const otros = await pg.$$eval('.reto-casos .caso-dato', (x) => x.map((e) => e.textContent));
+  afirmar(JSON.stringify(otros) !== JSON.stringify(datos), 'otros casos distintos');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+t('retos: elegir baraja las opciones, V/F en bloque y ¿dónde falla?', async (b, pg) => {
+  const errores = await abrir(pg, `${BASE_ARS}concepto.html?c=1-5-division#demuestra`);
+  await pg.waitForSelector('.pestanas-reto button');
+  // elegir: el orden cambia entre visitas (con 4 opciones, 8 visitas iguales tendrían probabilidad 1/24^7)
+  const ordenes = new Set();
+  for (let k = 0; k < 8; k++) {
+    await pg.reload(); await pg.waitForSelector('.pestanas-reto button'); await irAReto(pg, 2);
+    ordenes.add(JSON.stringify(await pg.$$eval('.reto-elegir .opcion', (x) => x.map((e) => e.textContent))));
+  }
+  afirmar(ordenes.size > 1, 'las opciones se barajan');
+  await pg.click('.reto-elegir .opcion:has-text("−2"), .reto-elegir .opcion:has-text("-2")');
+  afirmar((await pg.textContent('.reto-elegir .reto-salida')).includes('%'), 'el distractor explica su error');
+  // V/F: hay que marcar todas; una mal → no se aprueba y se ve el porqué
+  await irAReto(pg, 3);
+  const filas = await pg.$$('.reto-vf .afirmacion');
+  for (const f of filas) await (await f.$('.vf-b')).click(); // todo V
+  await pg.click('.reto-vf .reto-acciones button');
+  afirmar(await pg.$('.reto-vf .afirmacion.mal'), 'marcar todo V falla en las falsas');
+  // ¿dónde falla?: el paso 2 es el erróneo
+  await irAReto(pg, 4);
+  await pg.click('.reto-error .paso-error >> nth=0');
+  afirmar(await pg.$('.reto-error .paso-error.mal'), 'un paso correcto se marca como no erróneo');
+  await pg.click('.reto-error .paso-error >> nth=1');
+  afirmar(await pg.$('.reto-error .paso-error.bien'), 'el paso erróneo se reconoce');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
 // ---------------------------------------------------------------- ejecución
 
 (async () => {

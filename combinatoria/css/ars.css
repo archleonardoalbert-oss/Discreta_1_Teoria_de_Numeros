@@ -742,3 +742,32 @@ body.cuerpo-taller { overflow: hidden; }
 .enlace-taller:hover { filter: brightness(1.06); }
 .pregunta-hoja.opcional { list-style: none; }
 .aclara-hoja { font-size: .85em; font-style: italic; color: #6a6f83; }
+
+/* ============ retos nuevos: varios casos, opciones barajadas, verdadero/falso, ¿dónde falla? ============ */
+.reto-cuerpo { margin-top: 14px; }
+.casos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.caso { display: grid; grid-template-columns: minmax(0, 1fr) 8.5rem 1.6rem; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--borde); }
+.caso-dato { font-size: 18px; }
+.caso input { width: 100%; font-size: 17px; padding: 6px 10px; }
+.caso-estado { font-size: 18px; text-align: center; }
+.caso.bien { border-color: #f4d34577; } .caso.bien .caso-estado { color: var(--oro); }
+.caso.mal { border-color: #ff5d5d77; } .caso.mal .caso-estado { color: var(--rojo); }
+.opciones { display: flex; flex-direction: column; gap: 8px; }
+.opciones.varias .opcion { display: flex; gap: 12px; align-items: baseline; cursor: pointer; border: 1px solid var(--borde-2); border-radius: 10px; }
+.opciones.varias .opcion input { flex: none; transform: translateY(2px); }
+.opcion.bien { border-color: var(--oro); } .opcion.mal { border-color: var(--rojo); }
+.afirmaciones { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.afirmacion { padding: 10px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--borde); }
+.vf-fila { display: flex; align-items: center; gap: 14px; }
+.vf-texto { flex: 1; min-width: 0; font-size: 18px; }
+.vf-botones { display: flex; gap: 6px; flex: none; }
+.vf-b { width: 2.6rem; height: 2.4rem; padding: 0; font-weight: 600; }
+.vf-b.activo { background: var(--oro); color: #17130a; border-color: var(--oro); }
+.vf-porque { margin: 8px 0 0; font-size: 16px; color: var(--texto-2); }
+.afirmacion.bien { border-color: #f4d34577; } .afirmacion.mal { border-color: #ff5d5d99; }
+.pasos-error { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.paso-error { width: 100%; display: flex; gap: 12px; align-items: baseline; text-align: left; padding: 10px 14px; font-size: 18px; line-height: 1.45; }
+.paso-error .num { flex: none; color: var(--tenue); font-size: 14px; }
+.paso-error.bien { border-color: var(--oro); background: #151204; } .paso-error.mal { border-color: var(--rojo); opacity: .75; }
+button.secundario { background: none; border-color: var(--borde-2); color: var(--texto-2); }
+@media (max-width: 640px) { .caso { grid-template-columns: minmax(0, 1fr) 6rem 1.2rem; } .vf-fila { flex-direction: column; align-items: flex-start; } }

@@ -4,6 +4,7 @@ import { ev, mix } from '../../motor/tiempo.js';
 import { mcd } from '../../nucleo/aritmetica.js';
 import { salto } from '../../motor/recta.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('2-6-diofanticas');
@@ -67,15 +68,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'hay', tipo: 'calcular', enunciado: '¿Cuántos valores de $c$ entre 1 y 30 hacen que $6x + 15y = c$ tenga solución?', respuesta: 10, pistas: ['$(6, 15) = 3$.'], explicacion: 'Los múltiplos de 3: 3, 6, …, 30.' },
-    { id: 'paso', tipo: 'calcular', enunciado: 'En la solución general de $8x + 12y = 20$, ¿cuánto aumenta $x$ de una solución a la siguiente?', respuesta: 3, pistas: ['$\\frac{b}{(a,b)}$.'], explicacion: '$(8, 12) = 4$ y $\\frac{12}{4} = 3$.' },
-    { id: 'sin', tipo: 'manipular', enunciado: 'En la escena, elige $a$, $b$ y $c > 0$ sin ninguna solución, con $a, b > 1$.', cumple: (e) => e.a > 1 && e.b > 1 && e.c > 0 && e.c % mcd(e.a, e.b) !== 0, pendiente: (e) => `(${e.a}, ${e.b}) = ${mcd(e.a, e.b)} ${e.c % mcd(e.a, e.b) === 0 ? 'divide' : 'no divide'} a ${e.c}.`, pistas: ['Necesitas que el mcd no divida a $c$.'], explicacion: 'Por ejemplo $4x + 6y = 11$.' },
-    { id: 'cuando', tipo: 'elegir', enunciado: '¿Cuándo tiene solución $ax + by = c$?', opciones: ['Si y solo si $(a, b) \\mid c$', 'Siempre', 'Si $c > a + b$', 'Si $a$ y $b$ son primos'], correcta: 0, explicacion: 'Es el teorema de la conferencia.' },
-    { id: 'todas', tipo: 'demostrar', enunciado: 'Demuestra que si $(x_0, y_0)$ es solución, también lo es $(x_0 + k\\frac{b}{d}, y_0 - k\\frac{a}{d})$, con $d = (a, b)$.', pistas: ['Sustituye.'], solucion: [
-      { texto: '$a(x_0 + k\\frac{b}{d}) + b(y_0 - k\\frac{a}{d}) = ax_0 + by_0 + k\\frac{ab}{d} - k\\frac{ab}{d}$.', porque: 'Distributiva.' },
-      { texto: '$= ax_0 + by_0 = c$.', porque: 'Se cancelan los términos con $k$.' },
-      { texto: 'Y los nuevos valores son enteros, porque $d \\mid a$ y $d \\mid b$.', porque: 'Son puntos de la cuadrícula.' },
-    ] },
-  ],
+  retos: RETOS['2-6-diofanticas'],
 };

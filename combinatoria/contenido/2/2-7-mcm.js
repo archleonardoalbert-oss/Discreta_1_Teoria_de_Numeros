@@ -4,6 +4,7 @@ import { ev } from '../../motor/tiempo.js';
 import { recta, salto } from '../../motor/recta.js';
 import { mcd } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('2-7-mcm');
@@ -50,15 +51,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'm', tipo: 'calcular', enunciado: '¿Cuánto vale $[12, 18]$?', respuesta: 36, pistas: ['$(12, 18) = 6$.'], explicacion: '$\\frac{12 \\cdot 18}{6} = 36$.' },
-    { id: 'producto', tipo: 'calcular', enunciado: 'Si $(a, b) = 4$ y $[a, b] = 60$, ¿cuánto vale $ab$?', respuesta: 240, pistas: ['$(a, b) \\cdot [a, b] = ab$.'], explicacion: '$4 \\cdot 60 = 240$.' },
-    { id: 'producto-justo', tipo: 'manipular', enunciado: 'En la escena, elige $a, b > 4$ distintos cuyo mcm sea exactamente $a \\cdot b$.', cumple: (e) => e.a > 4 && e.b > 4 && e.a !== e.b && mcm(e.a, e.b) === e.a * e.b, pendiente: (e) => `[${e.a}, ${e.b}] = ${mcm(e.a, e.b)}, y ${e.a}·${e.b} = ${e.a * e.b}.`, pistas: ['Tienen que ser primos relativos.'], explicacion: 'Por ejemplo 5 y 7: $[5, 7] = 35$.' },
-    { id: 'multiplo', tipo: 'elegir', enunciado: '¿Cuál de estos es múltiplo común de 6 y 10 con toda seguridad?', opciones: ['Cualquier múltiplo de 30', 'Cualquier múltiplo de 60 solamente', '16', 'Cualquier múltiplo de 2'], correcta: 0, explicacion: '$[6, 10] = 30$, y los múltiplos comunes son exactamente los múltiplos de 30.' },
-    { id: 'divide-mcm', tipo: 'demostrar', enunciado: 'Demuestra que todo múltiplo común $c$ de $a$ y $b$ es múltiplo de $m = [a, b]$.', pistas: ['Divide $c$ entre $m$.'], solucion: [
-      { texto: '$c = qm + r$ con $0 \\le r < m$.', porque: 'Algoritmo de la división.' },
-      { texto: '$r = c - qm$ es múltiplo de $a$ y de $b$, porque $c$ y $m$ lo son.', porque: 'Diferencia de múltiplos.' },
-      { texto: 'Si $r > 0$ sería un múltiplo común menor que $m$: imposible. Así que $r = 0$ y $m \\mid c$.', porque: '$m$ es el menor.' },
-    ] },
-  ],
+  retos: RETOS['2-7-mcm'],
 };

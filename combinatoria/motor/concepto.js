@@ -89,52 +89,114 @@ export function zonaPistas(pistas) {
 /** Lee un número escrito con puntos o espacios de millar: «80 730», «80.730» o «80730». */
 export const leerEntero = (s) => { const t = String(s).trim().replace(/[\s.]/g, '').replace(',', '.'); return t === '' || Number.isNaN(+t) ? null : +t; };
 
-export function tarjetaReto(reto, { registrar, notaInicial, escena }) {
+/** Una copia barajada (Fisher–Yates): el orden de las opciones cambia en cada visita. */
+const barajar = (xs, rng = Math.random) => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+export function tarjetaReto(reto, { registrar, notaInicial, rng = Math.random }) {
   const marca = h('span', { className: 'reto-nota' });
   let mejor = notaInicial, fallos = 0;
   const fijar = () => { marca.textContent = mejor > 0 ? `mejor nota ${coma(mejor)}` : ''; };
   fijar();
   const salida = h('p', { className: 'reto-salida', ariaLive: 'polite' });
-  const responder = (nota, t) => { registrar(reto.id, nota); salida.innerHTML = t; pintarTex(salida); salida.dataset.nota = String(nota); mejor = Math.max(mejor, nota); fijar(); };
+  const decir = (t) => { salida.innerHTML = t; pintarTex(salida); };
+  const responder = (nota, t) => { registrar(reto.id, nota); decir(t); salida.dataset.nota = String(nota); mejor = Math.max(mejor, nota); fijar(); };
+  const acierto = (t) => responder(notaReto(true, pistas.usadas(), fallos), t);
   const pistas = zonaPistas(reto.pistas ?? []);
+  const TIPO = { casos: 'Varios casos', elegir: reto.correctas?.length > 1 ? 'Marca todas las correctas' : 'Elige', vf: 'Verdadero o falso', error: '¿Dónde falla?', demostrar: 'Demuestra' };
   const caja = h('section', { className: `reto reto-${reto.tipo}`, id: `reto-${reto.id}` },
-    h('header', {}, h('span', { className: 'reto-tipo', textContent: { calcular: 'Calcula', manipular: 'Manipula', elegir: 'Elige', demostrar: 'Demuestra' }[reto.tipo] }), marca),
+    h('header', {}, h('span', { className: 'reto-tipo', textContent: TIPO[reto.tipo] ?? reto.tipo }), marca),
     html('div', reto.enunciado, 'reto-enunciado'));
-  const acciones = h('div', { className: 'reto-acciones' });
-  caja.append(acciones, pistas.el, salida);
+  const cuerpo = h('div', { className: 'reto-cuerpo' }), acciones = h('div', { className: 'reto-acciones' });
+  caja.append(cuerpo, acciones, pistas.el, salida);
+  const boton = (t, f, clase = '') => { const b = h('button', { type: 'button', textContent: t, className: clase }); b.addEventListener('click', f); return b; };
 
-  if (reto.tipo === 'calcular') {
-    const entrada = h('input', { type: 'text', inputMode: 'numeric', placeholder: 'tu respuesta', autocomplete: 'off' });
-    const b = h('button', { type: 'button', textContent: 'Comprobar' });
-    const hacer = () => {
-      const v = leerEntero(entrada.value);
-      if (v == null) { salida.textContent = 'Escribe un número.'; return; }
-      if (v === reto.respuesta) responder(notaReto(true, pistas.usadas(), fallos), `Correcto. ${reto.explicacion ?? ''}`);
-      else { fallos++; salida.innerHTML = reto.siFalla?.(v) ?? 'Aún no. Revísalo o pide una pista.'; pintarTex(salida); }
+  if (reto.tipo === 'casos') {
+    // varios casos nuevos en cada tanda: solo se aprueba si los aciertas todos
+    let filas = [];
+    const tanda = () => {
+      filas = Array.from({ length: reto.n ?? 4 }, () => {
+        const c = reto.caso(rng), entrada = h('input', { type: 'text', inputMode: 'numeric', autocomplete: 'off', placeholder: '?', ariaLabel: 'tu respuesta' });
+        const estado = h('span', { className: 'caso-estado', ariaHidden: 'true' });
+        entrada.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') comprobar(); });
+        return { c, entrada, estado, el: h('li', { className: 'caso' }, html('span', c.dato, 'caso-dato'), entrada, estado) };
+      });
+      cuerpo.replaceChildren(h('ol', { className: 'casos' }, filas.map((f) => f.el)));
+      pintarTex(cuerpo); decir('');
     };
-    b.addEventListener('click', hacer);
-    entrada.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') hacer(); });
-    acciones.append(entrada, b);
+    const comprobar = () => {
+      let bien = 0, vacias = 0;
+      for (const f of filas) {
+        const v = leerEntero(f.entrada.value);
+        f.el.classList.remove('bien', 'mal');
+        if (v == null) { vacias++; f.estado.textContent = ''; continue; }
+        const ok = v === f.c.respuesta;
+        f.el.classList.add(ok ? 'bien' : 'mal'); f.estado.textContent = ok ? '✓' : '✗';
+        if (ok) bien++;
+      }
+      if (vacias) { decir(`Faltan ${vacias} por responder.`); return; }
+      if (bien === filas.length) acierto(`Todos bien. ${reto.explicacion ?? ''}`);
+      else { fallos++; decir(`${bien} de ${filas.length}. ${reto.siFalla ?? 'Si fallas uno, revisa la fórmula entera, no solo ese caso.'}`); }
+    };
+    acciones.append(boton('Comprobar', comprobar), boton('Otros casos', tanda, 'secundario'));
+    tanda();
   } else if (reto.tipo === 'elegir') {
+    const buenas = new Set(reto.correctas ?? [reto.correcta]), varias = buenas.size > 1;
+    const orden = barajar(reto.opciones.map((t, i) => ({ t, i })), rng);
+    const lista = h('div', { className: `opciones${varias ? ' varias' : ''}` });
     let hecho = false;
-    reto.opciones.forEach((op, i) => {
-      const b = html('button', op);
-      b.type = 'button'; b.className = 'opcion';
+    if (!varias) {
+      for (const { t, i } of orden) {
+        const b = html('button', t); b.type = 'button'; b.className = 'opcion';
+        b.addEventListener('click', () => {
+          if (hecho) return;
+          if (buenas.has(i)) { hecho = true; b.classList.add('bien'); acierto(`Correcto. ${reto.explicacion}`); }
+          else { fallos++; b.classList.add('mal'); b.disabled = true; decir(reto.porQueNo[i]); }
+        });
+        lista.append(b);
+      }
+    } else {
+      const marcas = orden.map(({ t, i }) => { const c = h('input', { type: 'checkbox' }); return { i, c, el: h('label', { className: 'opcion' }, c, html('span', t)) }; });
+      lista.append(...marcas.map((m) => m.el));
+      acciones.append(boton('Comprobar', () => {
+        if (hecho) return;
+        const malas = marcas.filter((m) => m.c.checked !== buenas.has(m.i));
+        marcas.forEach((m) => { m.el.classList.toggle('mal', malas.includes(m)); });
+        if (!malas.length) { hecho = true; marcas.forEach((m) => m.el.classList.toggle('bien', buenas.has(m.i))); acierto(`Correcto. ${reto.explicacion}`); }
+        else { fallos++; const m = malas[0]; decir(buenas.has(m.i) ? 'Te falta marcar alguna que sí es correcta.' : reto.porQueNo[m.i]); }
+      }));
+    }
+    cuerpo.append(lista);
+  } else if (reto.tipo === 'vf') {
+    const filas = barajar(reto.afirmaciones, rng).map((a) => {
+      const sel = { v: null };
+      const bV = h('button', { type: 'button', className: 'vf-b', textContent: 'V' }), bF = h('button', { type: 'button', className: 'vf-b', textContent: 'F' });
+      const porque = html('p', a.porque, 'vf-porque'); porque.hidden = true;
+      const pinta = () => { bV.classList.toggle('activo', sel.v === true); bF.classList.toggle('activo', sel.v === false); };
+      bV.addEventListener('click', () => { sel.v = true; pinta(); }); bF.addEventListener('click', () => { sel.v = false; pinta(); });
+      const el = h('li', { className: 'afirmacion' }, h('div', { className: 'vf-fila' }, html('span', a.texto, 'vf-texto'), h('span', { className: 'vf-botones' }, bV, bF)), porque);
+      return { a, sel, el, porque };
+    });
+    cuerpo.append(h('ol', { className: 'afirmaciones' }, filas.map((f) => f.el)));
+    acciones.append(boton('Comprobar', () => {
+      if (filas.some((f) => f.sel.v === null)) { decir('Marca V o F en todas.'); return; }
+      let bien = 0;
+      for (const f of filas) { const ok = f.sel.v === f.a.verdad; f.el.classList.toggle('bien', ok); f.el.classList.toggle('mal', !ok); if (ok) bien++; f.porque.hidden = ok; }
+      pintarTex(cuerpo);
+      if (bien === filas.length) { filas.forEach((f) => { f.porque.hidden = false; }); pintarTex(cuerpo); acierto(`Todas bien. ${reto.explicacion ?? ''}`); }
+      else { fallos++; decir(`${bien} de ${filas.length}. Lee el porqué de las que fallaste.`); }
+    }));
+  } else if (reto.tipo === 'error') {
+    let hecho = false;
+    const pasos = reto.pasos.map((t, i) => {
+      const b = h('button', { type: 'button', className: 'paso-error' }, h('span', { className: 'num', textContent: String(i + 1) }), html('span', t));
       b.addEventListener('click', () => {
         if (hecho) return;
-        if (i === reto.correcta) { hecho = true; b.classList.add('bien'); responder(notaReto(true, pistas.usadas(), fallos), `Correcto. ${reto.explicacion ?? ''}`); }
-        else { fallos++; b.classList.add('mal'); b.disabled = true; salida.innerHTML = reto.porQueNo?.[i] ?? 'Esa no. Piénsalo otra vez.'; pintarTex(salida); }
+        if (i === reto.falla) { hecho = true; b.classList.add('bien'); acierto(`Ese es. ${reto.explicacion}`); }
+        else { fallos++; b.classList.add('mal'); b.disabled = true; decir(reto.porQueNo?.[i] ?? 'Ese paso es correcto. Busca otro.'); }
       });
-      acciones.append(b);
+      return h('li', {}, b);
     });
-  } else if (reto.tipo === 'manipular') {
-    const b = h('button', { type: 'button', textContent: 'Comprobar en la escena' });
-    b.addEventListener('click', () => {
-      const e = escena.estado().e, ok = reto.cumple(e);
-      if (ok) responder(notaReto(true, pistas.usadas(), fallos), `Conseguido. ${reto.explicacion ?? ''}`);
-      else { fallos++; salida.innerHTML = reto.pendiente?.(e) ?? 'Todavía no. Sigue moviendo.'; pintarTex(salida); }
-    });
-    acciones.append(b);
+    cuerpo.append(h('ol', { className: 'pasos-error' }, pasos));
   } else if (reto.tipo === 'demostrar') {
     const sol = h('ol', { className: 'razonamiento solucion', hidden: true }, reto.solucion.map(pasoDemo));
     const ver = h('button', { type: 'button', textContent: 'Ver la solución modelo' });
@@ -198,7 +260,7 @@ export async function montarConcepto(raiz, id, { progreso = crearProgreso(), ult
   encaje.style.setProperty('--ratio', String(c.escena.W / c.escena.H));
 
   const raiel = h('ol', { className: 'etapas' }), secciones = {};
-  const huecoMira = h('div', { className: 'hueco-mira' }), huecoToca = h('div', { className: 'hueco-escena' }), huecoRetos = h('div', { className: 'hueco-escena' });
+  const huecoMira = h('div', { className: 'hueco-mira' }), huecoToca = h('div', { className: 'hueco-escena' });
   secciones.pregunta = h('section', { id: 'pregunta', className: 'seccion-pregunta' }, html('p', c.pregunta, 'pregunta'), c.origen ? html('p', c.origen, 'origen') : '');
   secciones.mira = h('section', { id: 'animacion' }, huecoMira);
   const panelToca = h('div', { className: 'toca-panel' }, h('h2', { textContent: 'Ahora, tú' }), html('div', c.manipulacion, 'manipulacion'));
@@ -222,7 +284,7 @@ export async function montarConcepto(raiz, id, { progreso = crearProgreso(), ult
   const escena = montarEscena(zona, c.escena, { textos, controles, teclado: false, alCambiar: () => refrescarPie() });
 
   // --- retos, uno cada vez
-  const tarjetas = c.retos.map((r) => tarjetaReto(r, { registrar: (rid, n) => { progreso.registrar(c.id, rid, n); pintarPestanas(); }, notaInicial: progreso.nota(c.id, r.id), escena }));
+  const tarjetas = c.retos.map((r) => tarjetaReto(r, { registrar: (rid, n) => { progreso.registrar(c.id, rid, n); pintarPestanas(); }, notaInicial: progreso.nota(c.id, r.id) }));
   let iReto = 0;
   function pintarPestanas() {
     pestanas.replaceChildren(...c.retos.map((r, i) => {
@@ -234,9 +296,6 @@ export async function montarConcepto(raiz, id, { progreso = crearProgreso(), ult
   function mostrarReto(i) {
     iReto = i;
     tarjetas.forEach((t, k) => { if (k === i) { if (!t.isConnected) listaRetos.append(t); } else t.remove(); });
-    const conEscena = c.retos[i].tipo === 'manipular';
-    secciones.demuestra.classList.toggle('con-escena', conEscena);
-    if (conEscena && ETAPAS[etapa].id === 'demuestra') { huecoRetos.replaceChildren(encaje, controles); escena.reposo(); if (!huecoRetos.isConnected) secciones.demuestra.prepend(huecoRetos); } else huecoRetos.remove();
     pintarPestanas(); pintarTex(listaRetos); refrescarPie();
   }
 

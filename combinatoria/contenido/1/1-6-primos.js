@@ -3,6 +3,7 @@ import { caja, luz, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { esPrimo } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('1-6-primos');
@@ -75,15 +76,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'primos-30', tipo: 'calcular', enunciado: '¿Cuántos primos hay entre 1 y 30?', respuesta: 10, pistas: ['2, 3, 5, 7, …'], explicacion: '2, 3, 5, 7, 11, 13, 17, 19, 23, 29.' },
-    { id: 'menor', tipo: 'calcular', enunciado: '¿Cuál es el menor divisor primo de 91?', respuesta: 7, pistas: ['Prueba 2, 3, 5, 7…'], explicacion: '$91 = 7 \\cdot 13$.' },
-    { id: 'rect', tipo: 'manipular', enunciado: 'En la escena, busca un $n$ entre 20 y 36 que forme exactamente tres rectángulos distintos.', cumple: (e) => e.n >= 20 && rectangulos(e.n).length === 3, pendiente: (e) => `${e.n} forma ${rectangulos(e.n).length}.`, pistas: ['Necesita muchos divisores: prueba 24, 30 o 36.'], explicacion: '24 (2×12, 3×8, 4×6), 30 (2×15, 3×10, 5×6) o 36 tiene cuatro (2×18, 3×12, 4×9, 6×6).' },
-    { id: 'raiz', tipo: 'elegir', enunciado: 'Para saber si 97 es primo, ¿hasta qué número basta probar divisores?', opciones: ['Hasta 9, porque 10 × 10 > 97', 'Hasta 48', 'Hasta 96', 'Hasta 50'], correcta: 0, explicacion: 'Si $97 = ab$ con $a \\le b$, entonces $a \\cdot a \\le 97$: el lado corto del rectángulo no pasa de $\\sqrt{97}$.' },
-    { id: 'divisor-primo', tipo: 'demostrar', enunciado: 'Demuestra que el menor divisor $d > 1$ de un entero $n > 1$ es primo.', pistas: ['Supón que $d$ es compuesto.'], solucion: [
-      { texto: 'Si $d$ fuera compuesto, $d = ab$ con $1 < a < d$.', porque: 'Corolario de la conferencia.' },
-      { texto: 'Como $a \\mid d$ y $d \\mid n$, $a \\mid n$.', porque: 'Transitividad.' },
-      { texto: '$a$ sería un divisor de $n$ mayor que 1 y menor que $d$: contradicción con que $d$ es el menor.', porque: 'Contraejemplo mínimo.' },
-    ] },
-  ],
+  retos: RETOS['1-6-primos'],
 };

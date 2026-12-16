@@ -3,6 +3,7 @@ import { caja, tex, texto } from '../../motor/primitivas.js';
 import { ev } from '../../motor/tiempo.js';
 import { esPrimo } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('3-6-compuestos');
@@ -54,15 +55,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'inicio', tipo: 'calcular', enunciado: 'Con el truco para $n = 5$, ¿cuál es el primer número del tramo?', respuesta: 722, pistas: ['$6! = 720$.'], explicacion: '$720 + 2 = 722$.' },
-    { id: 'primero', tipo: 'calcular', enunciado: '¿Cuál es el primer número de la primera racha de 5 compuestos seguidos?', respuesta: 24, pistas: ['Mira entre 23 y 29.'], explicacion: '24, 25, 26, 27, 28: entre los primos 23 y 29.' },
-    { id: 'largo', tipo: 'manipular', enunciado: 'En la escena, elige la longitud para la que el primer desierto real empieza en 90.', cumple: (e) => primerTramo(e.n) === 90, pendiente: (e) => `Con ${e.n}, empieza en ${primerTramo(e.n)}.`, pistas: ['Entre 89 y 97 hay 7 compuestos.'], explicacion: 'Con 6: entre los primos 89 y 97 hay siete compuestos seguidos, y ningún tramo anterior llega a 6.' },
-    { id: 'divisor', tipo: 'elegir', enunciado: '¿Por qué $k \\mid (n+1)! + k$ para $2 \\le k \\le n + 1$?', opciones: ['Porque $k$ divide a $(n + 1)!$ y a $k$, y por tanto a la suma', 'Porque $k$ es primo', 'Porque $(n+1)! + k$ es par', 'Por Wilson'], correcta: 0, explicacion: '$k$ es uno de los factores del factorial.' },
-    { id: 'demo', tipo: 'demostrar', enunciado: 'Demuestra que $(n + 1)! + k$ es compuesto para $2 \\le k \\le n + 1$.', pistas: ['Encuentra un divisor propio.'], solucion: [
-      { texto: '$k \\mid (n + 1)!$, porque $k$ es uno de sus factores.', porque: 'Definición de factorial.' },
-      { texto: '$k \\mid (n + 1)! + k$.', porque: 'Suma de dos múltiplos de $k$.' },
-      { texto: '$1 < k < (n + 1)! + k$: es un divisor propio, así que el número es compuesto.', porque: 'Definición de compuesto.' },
-    ] },
-  ],
+  retos: RETOS['3-6-compuestos'],
 };

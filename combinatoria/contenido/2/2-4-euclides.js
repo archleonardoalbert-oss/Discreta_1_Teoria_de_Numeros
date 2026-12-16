@@ -3,6 +3,7 @@ import { caja, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { euclides, mcd } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('2-4-euclides');
@@ -87,15 +88,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'g', tipo: 'calcular', enunciado: 'Calcula $(252, 198)$ con el algoritmo de Euclides.', respuesta: 18, pistas: ['$252 = 1 \\cdot 198 + 54$.'], explicacion: '$252 = 1 \\cdot 198 + 54$, $198 = 3 \\cdot 54 + 36$, $54 = 1 \\cdot 36 + 18$, $36 = 2 \\cdot 18$.' },
-    { id: 'pasos', tipo: 'calcular', enunciado: '¿Cuántas divisiones hace el algoritmo con 3088 y 456?', respuesta: 7, pistas: ['Mira la tabla del último paso.'], explicacion: '3088, 456, 352, 104, 40, 24, 16, 8: siete divisiones.' },
-    { id: 'fibonacci', tipo: 'manipular', enunciado: 'En la escena, elige $a$ y $b$ con los que el algoritmo haga al menos 8 divisiones.', cumple: (e) => euclides(e.a, Math.min(e.b, e.a - 1)).length >= 8, pendiente: (e) => `Ahora hace ${euclides(e.a, Math.min(e.b, e.a - 1)).length}.`, pistas: ['Los números de Fibonacci: 89 y 55.'], explicacion: 'Con 89 y 55 hace 9: cada vez cabe un solo cuadrado.' },
-    { id: 'resto', tipo: 'elegir', enunciado: '¿Por qué $(a, b) = (b, r)$ si $a = qb + r$?', opciones: ['Porque un divisor común de $a$ y $b$ divide a $r = a - qb$, y uno de $b$ y $r$ divide a $a = qb + r$', 'Porque $r < b$', 'Porque $q$ es único', 'Solo vale si $r = 0$'], correcta: 0, explicacion: 'Tienen exactamente los mismos divisores comunes.' },
-    { id: 'termina', tipo: 'demostrar', enunciado: 'Demuestra que el algoritmo de Euclides siempre termina.', pistas: ['Mira la sucesión de restos.'], solucion: [
-      { texto: 'Los restos cumplen $b > r_1 > r_2 > \\cdots \\ge 0$.', porque: 'Cada resto es menor que el divisor de su fila.' },
-      { texto: 'Una sucesión estrictamente decreciente de enteros no negativos es finita.', porque: 'Buen orden: no hay infinitos enteros entre 0 y $b$.' },
-      { texto: 'Así que algún resto es 0, y ahí termina.', porque: 'Como mucho tras $b$ divisiones.' },
-    ] },
-  ],
+  retos: RETOS['2-4-euclides'],
 };

@@ -4,6 +4,7 @@ import { ev } from '../../motor/tiempo.js';
 import { hora, reloj } from '../../motor/reloj.js';
 import { esPrimo, inverso } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('3-4-wilson');
@@ -71,15 +72,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'resto', tipo: 'calcular', enunciado: '¿Qué resto deja $12!$ al dividir entre 13?', respuesta: 12, pistas: ['Wilson.'], explicacion: '$(p-1)! \\equiv -1 \\equiv 12 \\pmod{13}$.' },
-    { id: 'pareja', tipo: 'calcular', enunciado: 'En el reloj de 11, ¿cuál es la pareja del 3?', respuesta: 4, pistas: ['$3 \\cdot y$ debe dejar resto 1.'], explicacion: '$3 \\cdot 4 = 12 \\equiv 1 \\pmod{11}$.' },
-    { id: 'compuesto', tipo: 'manipular', enunciado: 'En la escena, elige un $p$ compuesto mayor que 4 y observa las horas sin pareja.', cumple: (e) => e.p > 4 && !esPrimo(e.p), pendiente: () => 'Ese $p$ es primo.', pistas: ['8, 9, 10, 12…'], explicacion: 'Las horas que comparten un factor con $p$ no tienen inverso.' },
-    { id: 'cuatro', tipo: 'elegir', enunciado: 'Con $p = 4$: $3! + 1 = 7$. ¿Qué dice eso de Wilson?', opciones: ['4 no divide a 7: confirma que 4 no es primo', 'Wilson falla con 4', '4 es primo', 'Nada'], correcta: 0, explicacion: 'Wilson es un «si y solo si»: 4 compuesto, y en efecto $4 \\nmid 7$.' },
-    { id: 'reciproco', tipo: 'demostrar', enunciado: 'Demuestra que si $n > 1$ es compuesto, $n \\nmid (n - 1)! + 1$.', pistas: ['Toma un divisor $a$ con $1 < a < n$.'], solucion: [
-      { texto: '$n = ab$ con $1 < a < n$, así que $a$ es uno de los factores de $(n-1)!$: $a \\mid (n - 1)!$.', porque: '$a \\le n - 1$.' },
-      { texto: 'Si $n \\mid (n-1)! + 1$, también $a \\mid (n - 1)! + 1$.', porque: 'Transitividad.' },
-      { texto: 'Entonces $a \\mid 1$, imposible porque $a > 1$.', porque: 'Diferencia de dos múltiplos de $a$.' },
-    ] },
-  ],
+  retos: RETOS['3-4-wilson'],
 };

@@ -3,6 +3,7 @@ import { linea, luz, orbe, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { recta } from '../../motor/recta.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const D = deParada('1-1-buen-orden');
 export const CONJUNTOS = [[7, 12, 15, 18], [3, 9, 10, 16], [14, 17, 20], [1, 5, 11]];
@@ -61,14 +62,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'minimo', tipo: 'calcular', enunciado: '¿Cuál es el mínimo del conjunto de los enteros positivos que son múltiplos de 6 y de 4?', respuesta: 12, pistas: ['Recorre desde el 1: ¿cuál es el primero que es múltiplo de los dos?'], explicacion: '12 es el primer múltiplo común.' },
-    { id: 'cual-tiene', tipo: 'elegir', enunciado: '¿Cuál de estos conjuntos <b>no</b> tiene elemento mínimo?', opciones: ['Los enteros negativos', 'Los positivos que no son primos', 'Los cuadrados perfectos positivos', 'Los positivos mayores que un millón'], correcta: 0, explicacion: 'Los negativos no tienen suelo: siempre hay uno más pequeño.' },
-    { id: 'tres', tipo: 'manipular', enunciado: 'En la escena, elige el conjunto cuyo mínimo es 3.', cumple: (e) => Math.min(...CONJUNTOS[e.c]) === 3, pendiente: (e) => `Ese conjunto tiene mínimo ${Math.min(...CONJUNTOS[e.c])}.`, pistas: ['Mueve el deslizador.'], explicacion: '{3, 9, 10, 16}: el cursor se detiene en el 3.' },
-    { id: 'demo-minimo', tipo: 'demostrar', enunciado: 'Demuestra con el buen orden que no existe un entero $n$ con $0 < n < 1$.', pistas: ['Toma el conjunto de esos enteros y su mínimo.'], solucion: [
-      { texto: 'Supón que el conjunto $C = \\{n \\in \\mathbb{Z} : 0 < n < 1\\}$ no es vacío. Por el buen orden tiene un mínimo $m$.', porque: 'Es un conjunto de enteros positivos.' },
-      { texto: 'Entonces $0 < m^2 < m < 1$, así que $m^2 \\in C$ y es menor que $m$.', porque: 'Multiplicar $0 < m < 1$ por $m > 0$.' },
-      { texto: 'Contradicción con que $m$ es el mínimo: $C$ es vacío.', porque: 'El patrón del contraejemplo mínimo.' },
-    ] },
-  ],
+  retos: RETOS['1-1-buen-orden'],
 };
