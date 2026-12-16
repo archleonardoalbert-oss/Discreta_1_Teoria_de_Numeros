@@ -729,3 +729,44 @@ test('Extra 2026-27 · p5: la máquina 1ⁿ# → 1ⁿ|⟨n⟩₂# tiene a lo sum
   }
   assert.equal(comprobarMT(r, M).fallo, null);
 });
+
+// ---------------------------------------------------------------- Extraordinario 2025 · modelo B
+import { cadenasSinAB, comiteDosOpciones } from '../combinatoria/contenido/examenes/extra-2025-b.js';
+
+test('Extra 2025 B · p1: 3ᵃ + 1 = 2ᵇ solo con (0, 1) y (1, 2) para a, b ≤ 80; 3ᵃ + 1 deja 2 o 4 entre 8', () => {
+  const sol = [];
+  for (let a = 0n; a <= 80n; a++) for (let b = 0n; b <= 130n; b++) if (3n ** a + 1n === 2n ** b) sol.push([Number(a), Number(b)]);
+  assert.deepEqual(sol, [[0, 1], [1, 2]]);
+  for (let a = 0n; a <= 40n; a++) assert.ok([2n, 4n].includes((3n ** a + 1n) % 8n));
+});
+
+test('Extra 2025 B · p2: si φ(n) | n − 1 entonces n es libre de cuadrados (n ≤ 100 000)', () => {
+  const N = 100000, phi = Array.from({ length: N + 1 }, (_, i) => i);
+  for (let p = 2; p <= N; p++) if (phi[p] === p) for (let m = p; m <= N; m += p) phi[m] -= phi[m] / p;
+  for (let n = 1; n <= N; n++) if ((n - 1) % phi[n] === 0) for (let d = 2; d * d <= n; d++) assert.notEqual(n % (d * d), 0, `n = ${n}`);
+});
+
+test('Extra 2025 B · p3: cadenas sobre {a, b, c} sin «ab», por fuerza bruta, siguen sₙ = 3sₙ₋₁ − sₙ₋₂', () => {
+  for (let n = 0; n <= 9; n++) {
+    let c = 0;
+    for (let m = 0; m < 3 ** n; m++) { let s = '', x = m; for (let i = 0; i < n; i++) { s += 'abc'[x % 3]; x = Math.floor(x / 3); } if (!s.includes('ab')) c++; }
+    assert.equal(cadenasSinAB(n), c, `n = ${n}`);
+  }
+  assert.deepEqual([0, 1, 2, 3, 4].map(cadenasSinAB), [1, 3, 8, 21, 55]);
+});
+
+test('Extra 2025 B · p4: Σ 2ᵏ C(n, k) k = 2n·3ⁿ⁻¹, y cuenta comités con líder y dos opciones por miembro', () => {
+  const C = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = (r * (n - i)) / (i + 1); return r; };
+  for (let n = 1; n <= 14; n++) {
+    let suma = 0; for (let k = 1; k <= n; k++) suma += 2 ** k * C(n, k) * k;
+    assert.equal(suma, 2 * n * 3 ** (n - 1));
+    assert.equal(comiteDosOpciones(n), suma);
+  }
+});
+
+test('Extra 2025 B · p5: x₁ + x₂ + x₃ + x₄ = 26 con exactamente dos > 5: 2160 = 6 · 360', () => {
+  let c = 0;
+  for (let a = 0; a <= 26; a++) for (let b = 0; a + b <= 26; b++) for (let d = 0; a + b + d <= 26; d++) { const e = 26 - a - b - d; if ([a, b, d, e].filter((x) => x > 5).length === 2) c++; }
+  assert.equal(c, 2160);
+  assert.equal(680 - 2 * 165 + 10, 360);
+});

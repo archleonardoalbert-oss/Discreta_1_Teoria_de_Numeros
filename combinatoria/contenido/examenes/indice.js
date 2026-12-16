@@ -17,6 +17,7 @@ export const EXAMENES = [
   e('extra-2026-27', '2026-27', 'extra', 'Extraordinario 2026-27', 6),
   e('final-2025', '2025', 'ordinaria', 'Prueba Final 2025', 5),
   e('extra-2025', '2025', 'extra', 'Extraordinario 2025', 5),
+  e('extra-2025-b', '2025', 'extra', 'Extraordinario 2025 · modelo B', 5, { modelo: 'B' }),
   e('mundial-2025', '2025', 'mundial', 'Mundial 2025', 5),
   e('extra-2024', '2024', 'extra', 'Extraordinario 2024', 6),
   e('mundial-2024', '2024', 'mundial', 'Mundial 2024', 6),
