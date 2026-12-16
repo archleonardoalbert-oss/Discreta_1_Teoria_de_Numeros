@@ -3,6 +3,7 @@ import { arco, circulo, linea, luz, orbe, tex, texto, trazo } from '../../motor/
 import { ev, mix } from '../../motor/tiempo.js';
 import { hora, reloj } from '../../motor/reloj.js';
 import { barajaFermat, esPrimo, mod } from '../../nucleo/aritmetica.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const C = { x: 320, y: 320, r: 210 };
@@ -138,15 +139,5 @@ export default {
     { titulo: 'Mismo montón, mismo producto', texto: 'Si dos listas son la misma colección reordenada, cualquier cosa que no dependa del orden (suma, producto) coincide. Es la idea de Fermat, de Wilson y de Euler.' },
     { titulo: 'Cancelar solo lo que es primo con el módulo', texto: 'De $ra \\equiv sa \\pmod n$ se puede pasar a $r \\equiv s$ solo si $\\text{mcd}(a, n) = 1$. Con $p$ primo y $p \\nmid a$, siempre se puede.' },
   ],
-  retos: [
-    { id: 'resto-5-6', tipo: 'calcular', enunciado: '¿Qué resto deja $5^{6}$ al dividir entre 7?', respuesta: 1, pistas: ['Fermat con $p = 7$.'], explicacion: '$7 \\nmid 5$, así que $5^6 \\equiv 1 \\pmod 7$.' },
-    { id: 'resto-3-100', tipo: 'calcular', enunciado: '¿Qué resto deja $3^{100}$ al dividir entre 7?', respuesta: 4, pistas: ['$3^6 \\equiv 1$, y $100 = 6 \\cdot 16 + 4$.', '$3^{100} \\equiv 3^4 = 81$.'], explicacion: '$3^{100} = (3^6)^{16} \\cdot 3^4 \\equiv 81 \\equiv 4 \\pmod 7$.' },
-    { id: 'romper', tipo: 'manipular', enunciado: 'En la escena, busca un $p$ que no sea primo y un $a$ que no sea múltiplo de $p$ con los que las horas choquen.', cumple: (e) => !esPrimo(e.p) && e.a % e.p !== 0 && !esBaraja(e.a, e.p), pendiente: (e) => (esPrimo(e.p) ? `${e.p} es primo: nunca chocan.` : e.a % e.p === 0 ? 'Ese a es múltiplo de p.' : 'Con ese a todavía es una baraja; prueba otro.'), pistas: ['Prueba $p = 6$ y $a = 2$.'], explicacion: 'Con $p$ compuesto, cualquier $a$ que comparta un factor con $p$ produce choques.' },
-    { id: 'por-que-primo', tipo: 'elegir', enunciado: '¿En qué paso de la demostración se usa que $p$ es primo?', opciones: ['Al cancelar $a$ en $ra \\equiv sa$, que exige $\\text{mcd}(a, p) = 1$', 'Al contar que hay $p - 1$ múltiplos', 'Al multiplicar las congruencias', 'No se usa'], correcta: 0, explicacion: 'Y otra vez al cancelar $(p-1)!$. Con $p$ compuesto, las dos cancelaciones pueden fallar.' },
-    { id: 'corolario', tipo: 'demostrar', enunciado: 'Demuestra que $p \\mid a^p - a$ para todo entero $a$ (corolario de la Conferencia 3).', pistas: ['Separa los casos $p \\mid a$ y $p \\nmid a$.'], solucion: [
-      { texto: '$a^p - a = a(a^{p-1} - 1)$.', porque: 'Factor común.' },
-      { texto: 'Si $p \\mid a$, entonces $p$ divide al producto.', porque: 'Divide a un factor.' },
-      { texto: 'Si $p \\nmid a$, por Fermat $p \\mid a^{p-1} - 1$, y divide al producto.', porque: 'Divide al otro factor.' },
-    ] },
-  ],
+  retos: RETOS['4-4-fermat'],
 };

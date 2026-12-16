@@ -3,6 +3,7 @@ import { caja, linea, luz, tex, texto } from '../../motor/primitivas.js';
 import { ev } from '../../motor/tiempo.js';
 import { mod } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('4-6-polinomios');
@@ -59,15 +60,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'cuantas', tipo: 'calcular', enunciado: '¿Cuántas soluciones tiene $x^2 \\equiv 1 \\pmod 8$ entre 0 y 7?', respuesta: 4, pistas: ['Prueba los impares.'], explicacion: '1, 3, 5, 7: todos los cuadrados impares son $\\equiv 1 \\pmod 8$.' },
-    { id: 'valor', tipo: 'calcular', enunciado: 'Si $f(x) = x^3 + 2x + 1$, ¿qué resto deja $f(103)$ al dividir entre 5?', respuesta: 4, pistas: ['$103 \\equiv 3 \\pmod 5$.'], explicacion: '$f(103) \\equiv f(3) = 27 + 6 + 1 = 34 \\equiv 4 \\pmod 5$.' },
-    { id: 'sin', tipo: 'manipular', enunciado: 'En la escena, con $f(x) = x^2 + 1$, elige un $n > 2$ sin ninguna solución.', cumple: (e) => e.f === 0 && e.n > 2 && raices(0, e.n).length === 0, pendiente: (e) => (e.f !== 0 ? 'Elige el polinomio $x^2 + 1$.' : `Con ${e.n} hay soluciones: ${raices(0, e.n).join(', ')}.`), pistas: ['Prueba 3, 4, 6, 7.'], explicacion: 'Por ejemplo $n = 3$: los cuadrados módulo 3 son 0 y 1, y nunca $-1 \\equiv 2$.' },
-    { id: 'ventana', tipo: 'elegir', enunciado: 'Para resolver $f(x) \\equiv 0 \\pmod{11}$, ¿cuántos valores hay que probar como mucho?', opciones: ['11', 'Infinitos', '10', 'Depende del grado'], correcta: 0, explicacion: 'Uno de cada clase: $0, 1, \\ldots, 10$.' },
-    { id: 'clase', tipo: 'demostrar', enunciado: 'Demuestra que si $a$ es solución de $f(x) \\equiv 0 \\pmod n$ y $b \\equiv a$, $b$ también es solución.', pistas: ['Usa $f(a) \\equiv f(b)$.'], solucion: [
-      { texto: '$b \\equiv a \\Rightarrow f(b) \\equiv f(a) \\pmod n$.', porque: 'Propiedad fuerte 4: los polinomios respetan las clases.' },
-      { texto: '$f(a) \\equiv 0 \\pmod n$.', porque: '$a$ es solución.' },
-      { texto: 'Por transitividad, $f(b) \\equiv 0$.', porque: 'La congruencia es transitiva.' },
-    ] },
-  ],
+  retos: RETOS['4-6-polinomios'],
 };

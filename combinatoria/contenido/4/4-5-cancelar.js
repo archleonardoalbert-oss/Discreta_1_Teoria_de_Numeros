@@ -3,6 +3,7 @@ import { linea, orbe, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { mcd, mod } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('4-5-cancelar');
@@ -59,15 +60,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'cancela', tipo: 'calcular', enunciado: 'De $6x \\equiv 6 \\cdot 5 \\pmod{14}$ se deduce $x \\equiv 5 \\pmod m$. ¿Cuánto vale $m$?', respuesta: 7, pistas: ['$(6, 14) = 2$.'], explicacion: '$m = \\frac{14}{2} = 7$.' },
-    { id: 'choques', tipo: 'calcular', enunciado: 'En el reloj de 12, al multiplicar por 9, ¿cuántas horas van a parar a la hora 0?', respuesta: 3, pistas: ['$(9, 12) = 3$.'], explicacion: '0, 4 y 8: $9 \\cdot 4 = 36 \\equiv 0$.' },
-    { id: 'baraja', tipo: 'manipular', enunciado: 'En la escena, con $n = 12$, elige un $c > 1$ que dé una baraja.', cumple: (e) => e.n === 12 && e.c > 1 && mcd(e.c, 12) === 1, pendiente: (e) => (e.n !== 12 ? 'Pon $n = 12$.' : `(${e.c}, 12) = ${mcd(e.c, 12)}.`), pistas: ['Tiene que ser primo relativo con 12.'], explicacion: '5, 7 u 11.' },
-    { id: 'primo', tipo: 'elegir', enunciado: 'Si $p$ es primo y $p \\nmid c$, de $ca \\equiv cb \\pmod p$ se deduce:', opciones: ['$a \\equiv b \\pmod p$', '$a = b$', '$a \\equiv b \\pmod{p - 1}$', 'Nada'], correcta: 0, explicacion: '$(c, p) = 1$: la multiplicación por $c$ es una baraja.' },
-    { id: 'demo', tipo: 'demostrar', enunciado: 'Demuestra que si $ca \\equiv cb \\pmod n$ y $(c, n) = 1$, entonces $a \\equiv b \\pmod n$.', pistas: ['$n \\mid c(a - b)$.'], solucion: [
-      { texto: '$n \\mid ca - cb = c(a - b)$.', porque: 'Definición de congruencia.' },
-      { texto: 'Como $(n, c) = 1$, $n \\mid a - b$.', porque: 'Teorema de la Conferencia 2: si $a \\mid bc$ y $(a, b) = 1$, $a \\mid c$.' },
-      { texto: 'Así que $a \\equiv b \\pmod n$.', porque: 'Definición de congruencia.' },
-    ] },
-  ],
+  retos: RETOS['4-5-cancelar'],
 };

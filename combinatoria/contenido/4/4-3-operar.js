@@ -4,6 +4,7 @@ import { ev } from '../../motor/tiempo.js';
 import { hora, reloj } from '../../motor/reloj.js';
 import { mod } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('4-3-operar');
@@ -72,15 +73,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'pot', tipo: 'calcular', enunciado: '¿Qué resto deja $5^{50}$ al dividir entre 4?', respuesta: 1, pistas: ['$5 \\equiv 1 \\pmod 4$.'], explicacion: '$5^{50} \\equiv 1^{50} = 1$.' },
-    { id: 'producto', tipo: 'calcular', enunciado: '¿Qué resto deja $123 \\cdot 456$ al dividir entre 10?', respuesta: 8, pistas: ['Solo importan las últimas cifras.'], explicacion: '$3 \\cdot 6 = 18 \\equiv 8 \\pmod{10}$.' },
-    { id: 'misma', tipo: 'manipular', enunciado: 'En la escena, con $n = 7$, elige $a$, $k$ y $c$ de forma que $a \\cdot c$ caiga en la hora 1.', cumple: (e) => e.n === 7 && mod(Math.min(e.a, 6) * e.c, 7) === 1, pendiente: (e) => (e.n !== 7 ? 'Pon $n = 7$.' : `${Math.min(e.a, 6)} · ${e.c} cae en la hora ${mod(Math.min(e.a, 6) * e.c, 7)}.`), pistas: ['Por ejemplo $a = 3$ y $c = 5$.'], explicacion: '$3 \\cdot 5 = 15 \\equiv 1 \\pmod 7$.' },
-    { id: 'menos', tipo: 'elegir', enunciado: '¿Cuál es la última cifra de $3^{2026}$?', opciones: ['9', '3', '7', '1'], correcta: 0, explicacion: 'Las potencias de 3 terminan en 3, 9, 7, 1 cíclicamente; $2026 \\equiv 2 \\pmod 4$, así que termina en 9.' },
-    { id: 'producto-demo', tipo: 'demostrar', enunciado: 'Demuestra que si $a \\equiv b$ y $c \\equiv d \\pmod n$, entonces $ac \\equiv bd \\pmod n$.', pistas: ['$ac - bd = a(c - d) + d(a - b)$.'], solucion: [
-      { texto: '$ac - bd = a(c - d) + d(a - b)$.', porque: 'Sumar y restar $ad$.' },
-      { texto: '$n \\mid c - d$ y $n \\mid a - b$.', porque: 'Las dos congruencias.' },
-      { texto: 'Así que $n$ divide a la suma, $ac - bd$: $ac \\equiv bd$.', porque: 'Combinación de múltiplos de $n$.' },
-    ] },
-  ],
+  retos: RETOS['4-3-operar'],
 };

@@ -3,6 +3,7 @@ import { caja, tex, texto } from '../../motor/primitivas.js';
 import { ev } from '../../motor/tiempo.js';
 import { mod } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('4-2-clases');
@@ -44,15 +45,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'clase', tipo: 'calcular', enunciado: 'En $\\mathbb{Z}_6$, ¿en qué clase $[r]$ está $-17$? Da $r$.', respuesta: 1, pistas: ['$-17 = 6 \\cdot (-3) + 1$.'], explicacion: '$[1]$.' },
-    { id: 'cuantos', tipo: 'calcular', enunciado: '¿Cuántos elementos de la clase $[3]$ de $\\mathbb{Z}_5$ hay entre 1 y 50?', respuesta: 10, pistas: ['3, 8, 13, …, 48.'], explicacion: 'Diez: $3 + 5k$ con $k = 0, \\ldots, 9$.' },
-    { id: 'seis', tipo: 'manipular', enunciado: 'En la escena, elige el $n$ con el que 20 y −22 quedan en la misma columna, con $n > 3$.', cumple: (e) => e.n > 3 && mod(20, e.n) === mod(-22, e.n), pendiente: (e) => `Con ${e.n}: 20 está en [${mod(20, e.n)}] y −22 en [${mod(-22, e.n)}].`, pistas: ['$n$ tiene que dividir a $20 - (-22) = 42$.'], explicacion: '$n = 6$ o $n = 7$.' },
-    { id: 'transitiva', tipo: 'elegir', enunciado: 'Si $a \\equiv b$ y $b \\equiv c \\pmod n$, ¿por qué $a \\equiv c$?', opciones: ['Porque $a - c = (a - b) + (b - c)$ es suma de múltiplos de $n$', 'Porque $a = c$', 'Porque $n$ es primo', 'No siempre se cumple'], correcta: 0, explicacion: 'Misma hora que $b$, y $b$ en la misma hora que $c$.' },
-    { id: 'simetrica', tipo: 'demostrar', enunciado: 'Demuestra que si $a \\equiv b \\pmod n$, entonces $b \\equiv a \\pmod n$.', pistas: ['Usa $n \\mid a - b$.'], solucion: [
-      { texto: '$n \\mid a - b$, así que $a - b = kn$.', porque: 'Teorema de la parada anterior.' },
-      { texto: '$b - a = (-k)n$.', porque: 'Cambiar de signo.' },
-      { texto: 'Así que $n \\mid b - a$: $b \\equiv a \\pmod n$.', porque: 'Mismo teorema, al revés.' },
-    ] },
-  ],
+  retos: RETOS['4-2-clases'],
 };

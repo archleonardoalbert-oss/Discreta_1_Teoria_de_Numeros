@@ -4,6 +4,7 @@ import { ev, mix } from '../../motor/tiempo.js';
 import { hora, reloj } from '../../motor/reloj.js';
 import { mod } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('4-1-congruencia');
@@ -72,15 +73,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'hora', tipo: 'calcular', enunciado: '¿En qué hora del reloj de 12 cae 100?', respuesta: 4, pistas: ['$100 = 8 \\cdot 12 + 4$.'], explicacion: '$100 \\equiv 4 \\pmod{12}$.' },
-    { id: 'negativo', tipo: 'calcular', enunciado: '¿En qué hora del reloj de 5 cae $-13$?', respuesta: 2, pistas: ['$-13 = 5 \\cdot (-3) + 2$.'], explicacion: 'El resto tiene que estar entre 0 y 4: es 2.' },
-    { id: 'misma', tipo: 'manipular', enunciado: 'En la escena, con $n = 9$, coloca $a$ y $b$ en la misma hora con $b - a \\ge 27$.', cumple: (e) => e.n === 9 && e.b - e.a >= 27 && mod(e.a, 9) === mod(e.b, 9), pendiente: (e) => (e.n !== 9 ? 'Pon $n = 9$.' : `Ahora ${e.a} y ${e.b} están en las horas ${mod(e.a, 9)} y ${mod(e.b, 9)}.`), pistas: ['Tres vueltas o más.'], explicacion: 'Por ejemplo $a = 0$, $b = 27$.' },
-    { id: 'def', tipo: 'elegir', enunciado: '¿Cuál de estas es equivalente a $a \\equiv b \\pmod n$?', opciones: ['$n \\mid a - b$', '$a \\mid b$', '$n \\mid a + b$', '$a - b < n$'], correcta: 0, explicacion: 'Mismo resto si y solo si la diferencia es múltiplo de $n$.' },
-    { id: 'demo', tipo: 'demostrar', enunciado: 'Demuestra que si $a$ y $b$ dejan el mismo resto $r$ al dividir entre $n$, entonces $n \\mid a - b$.', pistas: ['Escribe las dos divisiones.'], solucion: [
-      { texto: '$a = q_1 n + r$ y $b = q_2 n + r$.', porque: 'Algoritmo de la división, con el mismo $r$.' },
-      { texto: '$a - b = (q_1 - q_2) n$.', porque: 'Los restos se cancelan.' },
-      { texto: 'Así que $n \\mid a - b$.', porque: 'Es un múltiplo de $n$: vueltas completas.' },
-    ] },
-  ],
+  retos: RETOS['4-1-congruencia'],
 };
