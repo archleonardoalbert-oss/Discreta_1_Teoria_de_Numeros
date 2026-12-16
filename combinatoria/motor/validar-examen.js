@@ -10,7 +10,7 @@ export function validarExamen(ex) {
     const id = p.id ?? `#${i + 1}`;
     if (ids.has(id)) fallos.push(`${id}: id repetido`);
     ids.add(id);
-    if (p.numero !== i + 1) fallos.push(`${id}: la numeración salta (${p.numero} en la posición ${i + 1})`);
+    if (ex.numeracionOriginal ? !(p.numero > (ex.preguntas[i - 1]?.numero ?? 0)) : p.numero !== i + 1) fallos.push(`${id}: la numeración salta (${p.numero} en la posición ${i + 1})`);
     if (!p.enunciado) fallos.push(`${id}: sin enunciado`);
     if (!p.conceptos?.length) fallos.push(`${id}: sin conceptos del curso`);
     if ((p.pistas?.length ?? 0) < 2) fallos.push(`${id}: hacen falta al menos 2 pistas`);

@@ -1,5 +1,5 @@
 // La lista de retos del taller: filtros por tipo, aritmética y nivel; dificultad en puntos y si ya está resuelto.
-import { RETOS } from '../../contenido/taller/retos.js';
+import { RETOS, RETOS_EXAMEN } from '../../contenido/taller/retos.js';
 import { resueltos } from './comprobador.js';
 import { h, tituloEstelar } from '../concepto.js';
 
@@ -19,6 +19,19 @@ export function montarLista(raiz) {
   const barra = h('div', { className: 'filtros-taller' });
   const rejilla = h('div', { className: 'rejilla-retos' });
   const contador = h('p', { className: 'contador-retos' });
+  const tarjetaExamen = (r) => {
+    const a = h('a', { className: `tarjeta-reto de-examen${hechos.has(r.id) ? ' resuelto' : ''}`, href: `maquina.html?r=${r.id}` },
+      h('span', { className: 'fila-reto' }, h('span', { className: 'pips-taller', title: `dificultad ${r.nivel} de 5` }, ...[1, 2, 3, 4, 5].map((i) => h('i', { className: i <= r.nivel ? 'on' : '' }))),
+        hechos.has(r.id) ? h('span', { className: 'marca-resuelto', textContent: '✓ resuelto' }) : h('span', { className: `chip-tipo t-${r.tipo}`, textContent: r.tipo })),
+      h('b', { className: 'titulo-reto', textContent: r.titulo }),
+      h('small', { innerHTML: `<a class="de-que-examen" href="examen.html?e=${r.examen.id}#p${r.examen.pregunta}">${r.examen.id.replace(/-/g, ' ')} · pregunta ${r.examen.pregunta}</a>` }));
+    a.dataset.tipo = r.tipo; a.style.setProperty('--c', COLOR[r.nivel]);
+    return a;
+  };
+  const seccionExamen = RETOS_EXAMEN.length ? h('section', { className: 'retos-de-examen' },
+    h('h2', { className: 'titulo-seccion-retos', textContent: 'De examen' }),
+    h('p', { className: 'contador-retos', textContent: 'Las máquinas que piden los exámenes de la biblioteca. Intenta la tuya antes de mirar la solución.' }),
+    h('div', { className: 'rejilla-retos' }, ...RETOS_EXAMEN.map(tarjetaExamen))) : null;
   const pintar = () => {
     barra.replaceChildren(...FILTROS.map(([id, t]) => { const b = h('button', { type: 'button', className: id === filtro ? 'actual' : '', textContent: t }); b.dataset.f = id; b.addEventListener('click', () => { filtro = id; const u = new URL(location.href); if (id === 'todos') u.searchParams.delete('f'); else u.searchParams.set('f', id); history.replaceState(null, '', u); pintar(); }); return b; }));
     const cond = FILTROS.find(([id]) => id === filtro)[2], lista = RETOS.filter(cond);
@@ -38,7 +51,7 @@ export function montarLista(raiz) {
     tituloEstelar('Taller de máquinas'),
     h('p', { className: 'lema-examenes', textContent: 'Diseña una máquina de Turing de una cinta para cada reto, ejecútala paso a paso y compruébala con todas las entradas cortas. La dificultad va de 1 a 5: el 5 es trabajo de semanas.' }),
     h('div', { className: 'cabeza-retos' }, barra, h('a', { className: 'b b-violeta', href: 'maquina.html?r=libre', textContent: '✥ Taller libre' })),
-    contador, rejilla));
+    contador, rejilla, seccionExamen));
   pintar();
   return { pintar };
 }

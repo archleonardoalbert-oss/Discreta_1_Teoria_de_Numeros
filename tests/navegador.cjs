@@ -246,7 +246,7 @@ t('examen: cada pregunta conserva su estado', async (b, pg) => {
 t('examen: la mesa usa la pantalla', async (b, pg) => {
   await pg.setViewportSize({ width: 1280, height: 800 });
   const errores = await abrir(pg, `${BASE_ARS}examen.html?e=final-2025#p5`);
-  await tituloEs(pg, 'Pregunta 5 de 5');
+  await tituloEs(pg, 'Pregunta 5 de 6');
   await pg.click(`${F} [data-pestana=solucion]`);
   await pg.waitForSelector(`${F} .mesa-der canvas`);
   await pg.waitForTimeout(300);
@@ -534,13 +534,31 @@ t('taller: pistas de una en una y la máquina de referencia con aviso', async (b
 t('taller: la lista de retos filtra por tipo y nivel y enlaza al taller libre', async (b, pg) => {
   const errores = await abrir(pg, `${BASE_ARS}taller.html`);
   await pg.waitForSelector('.tarjeta-reto');
-  afirmar((await pg.$$('.tarjeta-reto')).length === 43, 'debían salir 43 retos');
+  afirmar((await pg.$$('.tarjeta-reto:not(.de-examen)')).length === 43, 'debían salir 43 retos');
+  afirmar(await pg.$('.retos-de-examen .tarjeta-reto[href*="ex-cotejo"]'), 'los retos de examen, en su sección');
   await pg.click('.filtros-taller [data-f=calcular]');
-  const calc = await pg.$$eval('.tarjeta-reto', (x) => x.map((t) => t.dataset.tipo));
+  const calc = await pg.$$eval('.tarjeta-reto:not(.de-examen)', (x) => x.map((t) => t.dataset.tipo));
   afirmar(calc.length > 15 && calc.every((t) => t === 'calcular'), `filtro calcular: ${calc.length}`);
   await pg.click('.filtros-taller [data-f=nivel5]');
-  afirmar((await pg.$$('.tarjeta-reto')).length === 4, 'nivel 5: cuatro retos');
+  afirmar((await pg.$$('.tarjeta-reto:not(.de-examen)')).length === 4, 'nivel 5: cuatro retos');
   afirmar(await pg.$('a[href="maquina.html?r=libre"]'), 'enlace al taller libre');
+  afirmar(!errores.length, errores.join(' | '));
+});
+
+
+// ---------------------------------------------------------------- exámenes, fase 4: Discreta II y sin fecha
+t('exámenes: el filtro Discreta II, la nota de la hoja y la numeración original', async (b, pg) => {
+  const errores = await abrir(pg, `${BASE_ARS}examenes.html?tipo=md2`);
+  await pg.waitForSelector('.tarjeta-examen');
+  const n = (await pg.$$('.tarjeta-examen')).length;
+  afirmar(n === 7, `debían salir 7 exámenes de Discreta II: ${n}`);
+  afirmar((await pg.textContent('.lista-examenes')).includes('Sin fecha'), 'el grupo «Sin fecha»');
+  await abrir(pg, `${BASE_ARS}examen.html?e=md2-final-a`);
+  await pg.waitForSelector('.pregunta-hoja');
+  afirmar(await pg.$('.nota-hoja'), 'la nota de que solo están las preguntas de computabilidad');
+  afirmar((await pg.textContent('.ruta-examen')).includes('Sin fecha'), 'la ruta dice «Sin fecha»');
+  await pg.click('.pregunta-hoja:nth-child(1)');
+  await pg.waitForFunction(() => /^Pregunta 4$/.test(document.querySelector('.foco:not([hidden]) .foco-titulo')?.textContent ?? ''));
   afirmar(!errores.length, errores.join(' | '));
 });
 

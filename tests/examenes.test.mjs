@@ -10,7 +10,7 @@ const prueba = [
 ];
 
 test('agrupar: cursos del más reciente al más antiguo y tipos en orden fijo', () => {
-  assert.deepEqual(TIPOS.map((t) => t.id), ['ordinaria', 'extra', 'mundial', 'tc']);
+  assert.deepEqual(TIPOS.map((t) => t.id), ['ordinaria', 'extra', 'mundial', 'tc', 'ejercicios']);
   const g = agrupar(prueba, 'todos');
   assert.deepEqual(g.map((x) => x.curso), ['2025', '2024']);
   assert.deepEqual(g[0].examenes.map((e) => e.tipo), ['ordinaria', 'extra', 'mundial', 'tc']);
@@ -575,4 +575,431 @@ test('TC-2 2025-26 · p3: subconjuntos de N₁₂ con a lo sumo un elemento en c
     assert.equal(sinDosEnTres(n), c, `n = ${n}`);
   }
   assert.equal(sinDosEnTres(12), 129);
+});
+
+// ---------------------------------------------------------------- fase 4: sin fecha, modelo B, Discreta II, numeración original
+test('agrupar: los exámenes sin curso van a un grupo «sin fecha» al final', () => {
+  const g = agrupar([{ id: 'x', curso: null, tipo: 'ejercicios' }, { id: 'y', curso: '2006-07', tipo: 'ordinaria' }, { id: 'z', curso: '2026-27', tipo: 'extra' }]);
+  assert.deepEqual(g.map((x) => x.curso), ['2026-27', '2006-07', null]);
+});
+
+test('agrupar: el filtro «md2» deja solo los de Discreta II', () => {
+  const g = agrupar([{ id: 'a', curso: '2025', tipo: 'ordinaria' }, { id: 'b', curso: '2023-24', tipo: 'ordinaria', asignatura: 'II' }], 'md2');
+  assert.deepEqual(g.flatMap((x) => x.examenes.map((e) => e.id)), ['b']);
+});
+
+test('tituloTarjeta y faltantes: modelo B, hoja de ejercicios y grupo sin fecha', () => {
+  assert.equal(tituloTarjeta({ tipo: 'extra', titulo: 'x', modelo: 'B' }), 'Reevaluación · modelo B');
+  assert.equal(tituloTarjeta({ tipo: 'ejercicios', titulo: 'Ejercicios extra' }), 'Ejercicios extra');
+  assert.deepEqual(faltantes({ curso: null, examenes: [{ tipo: 'ordinaria' }] }), []);
+});
+
+test('validarExamen: con numeración original los números solo tienen que crecer', () => {
+  const base = { numeracionOriginal: true, preguntas: [1, 5].map((numero, i) => ({ ...prueba1.preguntas[0], id: `p${i + 1}`, numero })) };
+  assert.deepEqual(validarExamen(base), []);
+  assert.ok(validarExamen({ ...base, preguntas: [...base.preguntas].reverse() }).length);
+});
+
+// ---------------------------------------------------------------- Final 2026-27
+import { coteja, sumasParciales, permutacionResidual } from '../combinatoria/contenido/examenes/final-2026-27.js';
+import { buscarReto, RETOS_EXAMEN } from '../combinatoria/contenido/taller/retos.js';
+import { leerTexto, validar as validarMT, correr, comprobar as comprobarMT, textoCinta as textoCintaMT } from '../combinatoria/nucleo/taller.js';
+
+test('Final 2026-27 · p1: el mcd de n¹³ − n para n ≤ 300 es 2730 = 2·3·5·7·13, los primos con p − 1 | 12', () => {
+  const mcd = (a, b) => (b ? mcd(b, a % b) : a);
+  let g = 0n;
+  for (let n = 1n; n <= 300n; n++) g = mcd(g, n ** 13n - n);
+  assert.equal(g, 2730n);
+  const primos = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37];
+  assert.deepEqual(primos.filter((p) => 12 % (p - 1) === 0), [2, 3, 5, 7, 13]);
+  assert.equal(2n ** 13n - 2n, 8190n);
+  assert.notEqual((3n ** 13n - 3n) % 9n, 0n, 'n = 3 descarta el 9');
+});
+
+test('Final 2026-27 · p2: 3960 tiene 16 divisores de tres cifras (los de su pareja entre 4 y 39) y hay 884 que no lo son', () => {
+  const div = [...Array(3960).keys()].map((i) => i + 1).filter((d) => 3960 % d === 0);
+  assert.equal(div.length, 48);
+  const tres = div.filter((d) => d >= 100 && d <= 999);
+  assert.equal(tres.length, 16);
+  assert.equal(div.filter((e) => e >= 4 && e <= 39).length, 16);
+  assert.deepEqual(tres.map((d) => 3960 / d).sort((a, b) => a - b), div.filter((e) => e >= 4 && e <= 39));
+  assert.equal(900 - tres.length, 884);
+});
+
+test('Final 2026-27 · p3: la permutación existe exactamente para n = 1 y n par (fuerza bruta hasta 9; construcción hasta 80)', () => {
+  const perms = (a) => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r])));
+  const sirve = (p, n) => new Set(sumasParciales(p).map((s) => s % n)).size === n;
+  for (let n = 1; n <= 9; n++) {
+    const existe = perms([...Array(n).keys()].map((i) => i + 1)).some((p) => sirve(p, n));
+    assert.equal(existe, n === 1 || n % 2 === 0, `n = ${n}`);
+  }
+  for (let n = 2; n <= 80; n += 2) {
+    const p = permutacionResidual(n);
+    assert.deepEqual([...p].sort((a, b) => a - b), [...Array(n).keys()].map((i) => i + 1));
+    assert.ok(sirve(p, n), `construcción n = ${n}`);
+  }
+  assert.deepEqual(permutacionResidual(6), [6, 1, 4, 3, 2, 5]);
+});
+
+test('Final 2026-27 · p4: todo K6 bicolor tiene un triángulo de un color (las 2¹⁵ coloraciones)', () => {
+  const aristas = []; for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) aristas.push([i, j]);
+  const idx = (i, j) => aristas.findIndex(([a, b]) => a === Math.min(i, j) && b === Math.max(i, j));
+  for (let m = 0; m < 1 << 15; m++) {
+    const c = (i, j) => (m >> idx(i, j)) & 1;
+    let hay = false;
+    for (let a = 0; a < 6 && !hay; a++) for (let b = a + 1; b < 6 && !hay; b++) for (let d = b + 1; d < 6 && !hay; d++) hay = c(a, b) === c(a, d) && c(a, b) === c(b, d);
+    assert.ok(hay, `coloración ${m}`);
+  }
+  assert.equal(Math.ceil(16 / 3), 6);
+});
+
+test('Final 2026-27 · p5: la máquina del cotejo decide E|w igual que el cotejador, y rechaza las entradas mal formadas', () => {
+  const r = buscarReto('ex-cotejo');
+  assert.ok(r && RETOS_EXAMEN.includes(r));
+  const M = leerTexto(r.referencia).maquina;
+  assert.deepEqual(validarMT(M), []);
+  const sobre = (alf, n) => { const out = ['']; for (let k = 1; k <= n; k++) for (let i = 0; i < alf.length ** k; i++) { let s = '', x = i; for (let j = 0; j < k; j++) { s = alf[x % alf.length] + s; x = Math.floor(x / alf.length); } out.push(s); } return out; };
+  // todas las cadenas sobre {0,1,?,*,|} hasta largo 6: bien y mal formadas
+  for (const s of sobre('01?*|', 6)) {
+    const partes = s.split('|');
+    const bien = partes.length === 2 && /^[01?]*\*?[01?]*$/.test(partes[0]) && /^[01]*$/.test(partes[1]);
+    const esperado = bien && coteja(partes[0], partes[1]);
+    assert.equal(correr(M, s).fin === 'acepta', esperado, `«${s}»`);
+  }
+  assert.ok(coteja('1?*0', '10110'));
+  assert.equal(comprobarMT(r, M).fallo, null);
+});
+
+test('Final 2026-27 · p6: el decisor de C termina siempre y no encuentra contraejemplos hasta 20 000', async () => {
+  const { enC } = await import('../combinatoria/contenido/examenes/final-2026-27.js');
+  for (let n = 0; n <= 20000; n++) assert.equal(enC(n), false, `n = ${n}`);
+});
+
+// ---------------------------------------------------------------- Extraordinario 2026-27
+import { cifrasImpares, sumaCoprimos as sumaCoprimos2627, repartosAscensor } from '../combinatoria/contenido/examenes/extra-2026-27.js';
+
+test('Extra 2026-27 · p1: para n ≤ 40 hay un número de n cifras impares múltiplo de 5ⁿ, y la construcción lo da', () => {
+  assert.deepEqual([1, 2, 3, 4, 5].map((n) => cifrasImpares(n)), [5n, 75n, 375n, 9375n, 59375n]);
+  for (let n = 1; n <= 40; n++) {
+    const x = cifrasImpares(n), s = x.toString();
+    assert.equal(s.length, n);
+    assert.ok(/^[13579]+$/.test(s), s);
+    assert.equal(x % 5n ** BigInt(n), 0n);
+  }
+});
+
+test('Extra 2026-27 · p2: Σ i ≤ 2n con (i, n) = 1 es 2n·k(n) para 2 ≤ n ≤ 400', () => {
+  const mcd = (a, b) => (b ? mcd(b, a % b) : a);
+  for (let n = 2; n <= 400; n++) {
+    let k = 0; for (let i = 1; i < n; i++) if (mcd(i, n) === 1) k++;
+    assert.equal(sumaCoprimos2627(n), 2 * n * k, `n = ${n}`);
+    let s = 0; for (let i = 1; i <= 2 * n; i++) if (mcd(i, n) === 1) s += i;
+    assert.equal(s, 2 * n * k);
+  }
+});
+
+test('Extra 2026-27 · p3: 8 personas en 4 pisos, cada piso con alguien: 40824 (y 65536 sin esa condición)', () => {
+  let sobre = 0;
+  for (let m = 0; m < 4 ** 8; m++) { const pisos = new Set(); let x = m; for (let i = 0; i < 8; i++) { pisos.add(x % 4); x = Math.floor(x / 4); } if (pisos.size === 4) sobre++; }
+  assert.equal(sobre, 40824);
+  assert.equal(4 ** 8 - 4 * 3 ** 8 + 6 * 2 ** 8 - 4, 40824);
+  assert.equal(repartosAscensor(8, 4), 40824);
+  assert.equal(24 * 1701, 40824);
+});
+
+test('Extra 2026-27 · p4: cadenas ternarias con algún 2, por la posición del primero: Σ 2ʲ 3ⁿ⁻¹⁻ʲ = 3ⁿ − 2ⁿ', () => {
+  for (let n = 1; n <= 8; n++) {
+    const porPrimero = Array(n).fill(0);
+    for (let m = 0; m < 3 ** n; m++) { let x = m; const s = []; for (let i = 0; i < n; i++) { s.push(x % 3); x = Math.floor(x / 3); } const j = s.indexOf(2); if (j >= 0) porPrimero[j]++; }
+    porPrimero.forEach((c, j) => assert.equal(c, 2 ** j * 3 ** (n - 1 - j), `n = ${n}, j = ${j}`));
+    assert.equal(porPrimero.reduce((a, b) => a + b, 0), 3 ** n - 2 ** n);
+  }
+});
+
+test('Extra 2026-27 · p5: la máquina 1ⁿ# → 1ⁿ|⟨n⟩₂# tiene a lo sumo 11 estados y acierta para n ≤ 70', () => {
+  const r = buscarReto('ex-unario-binario');
+  const M = leerTexto(r.referencia).maquina;
+  assert.deepEqual(validarMT(M), []);
+  assert.ok(new Set(M.reglas.flatMap((x) => [x.q, x.a])).size <= 11);
+  for (let n = 0; n <= 70; n++) {
+    const res = correr(M, '1'.repeat(n) + '#');
+    assert.equal(res.fin, 'acepta');
+    const cinta = typeof res.cinta === 'string' ? res.cinta : textoCintaMT(res.cinta);
+    assert.equal(cinta.replace(/^[□_ ]+|[□_ ]+$/g, ''), `${'1'.repeat(n)}|${n.toString(2)}#`, `n = ${n}`);
+  }
+  assert.equal(comprobarMT(r, M).fallo, null);
+});
+
+// ---------------------------------------------------------------- Extraordinario 2025 · modelo B
+import { cadenasSinAB, comiteDosOpciones } from '../combinatoria/contenido/examenes/extra-2025-b.js';
+
+test('Extra 2025 B · p1: 3ᵃ + 1 = 2ᵇ solo con (0, 1) y (1, 2) para a, b ≤ 80; 3ᵃ + 1 deja 2 o 4 entre 8', () => {
+  const sol = [];
+  for (let a = 0n; a <= 80n; a++) for (let b = 0n; b <= 130n; b++) if (3n ** a + 1n === 2n ** b) sol.push([Number(a), Number(b)]);
+  assert.deepEqual(sol, [[0, 1], [1, 2]]);
+  for (let a = 0n; a <= 40n; a++) assert.ok([2n, 4n].includes((3n ** a + 1n) % 8n));
+});
+
+test('Extra 2025 B · p2: si φ(n) | n − 1 entonces n es libre de cuadrados (n ≤ 100 000)', () => {
+  const N = 100000, phi = Array.from({ length: N + 1 }, (_, i) => i);
+  for (let p = 2; p <= N; p++) if (phi[p] === p) for (let m = p; m <= N; m += p) phi[m] -= phi[m] / p;
+  for (let n = 1; n <= N; n++) if ((n - 1) % phi[n] === 0) for (let d = 2; d * d <= n; d++) assert.notEqual(n % (d * d), 0, `n = ${n}`);
+});
+
+test('Extra 2025 B · p3: cadenas sobre {a, b, c} sin «ab», por fuerza bruta, siguen sₙ = 3sₙ₋₁ − sₙ₋₂', () => {
+  for (let n = 0; n <= 9; n++) {
+    let c = 0;
+    for (let m = 0; m < 3 ** n; m++) { let s = '', x = m; for (let i = 0; i < n; i++) { s += 'abc'[x % 3]; x = Math.floor(x / 3); } if (!s.includes('ab')) c++; }
+    assert.equal(cadenasSinAB(n), c, `n = ${n}`);
+  }
+  assert.deepEqual([0, 1, 2, 3, 4].map(cadenasSinAB), [1, 3, 8, 21, 55]);
+});
+
+test('Extra 2025 B · p4: Σ 2ᵏ C(n, k) k = 2n·3ⁿ⁻¹, y cuenta comités con líder y dos opciones por miembro', () => {
+  const C = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = (r * (n - i)) / (i + 1); return r; };
+  for (let n = 1; n <= 14; n++) {
+    let suma = 0; for (let k = 1; k <= n; k++) suma += 2 ** k * C(n, k) * k;
+    assert.equal(suma, 2 * n * 3 ** (n - 1));
+    assert.equal(comiteDosOpciones(n), suma);
+  }
+});
+
+test('Extra 2025 B · p5: x₁ + x₂ + x₃ + x₄ = 26 con exactamente dos > 5: 2160 = 6 · 360', () => {
+  let c = 0;
+  for (let a = 0; a <= 26; a++) for (let b = 0; a + b <= 26; b++) for (let d = 0; a + b + d <= 26; d++) { const e = 26 - a - b - d; if ([a, b, d, e].filter((x) => x > 5).length === 2) c++; }
+  assert.equal(c, 2160);
+  assert.equal(680 - 2 * 165 + 10, 360);
+});
+
+// ---------------------------------------------------------------- Prueba Final 2025 · modelo B
+import { palabrasEspeciales, distanciaRepetida } from '../combinatoria/contenido/examenes/final-2025-b.js';
+
+test('Final 2025 B · p1: a³ ≡ a (mod 6) y 2018²⁰¹⁸ deja resto 4 entre 6; una secuencia de prueba lo confirma', () => {
+  for (let a = 0; a <= 2000; a++) assert.equal((a ** 3 - a) % 6, 0);
+  let r = 1n; for (let i = 0; i < 2018; i++) r = (r * 2018n) % 6n;
+  assert.equal(r, 4n);
+  // una secuencia estrictamente creciente concreta: 1, 2, …, 2017 y lo que falte
+  const N = 2018n ** 2018n, base = (2017n * 2018n) / 2n, ultimo = N - base;
+  let cubos = 0n; for (let a = 1n; a <= 2017n; a++) cubos += a ** 3n;
+  assert.equal((cubos + ultimo ** 3n) % 6n, 4n);
+});
+
+test('Final 2025 B · p2: el mayor n con n + 10 | n³ + 100 es 890 (n ≤ 200 000)', () => {
+  let mayor = 0; for (let n = 1; n <= 200000; n++) if ((BigInt(n) ** 3n + 100n) % BigInt(n + 10) === 0n) mayor = n;
+  assert.equal(mayor, 890);
+});
+
+test('Final 2025 B · p3: los divisores de 2004²⁰⁰⁴ con exactamente 2004 divisores son 54', () => {
+  let c = 0;
+  for (let x = 1; x <= 2004; x++) if (2004 % x === 0) for (let y = 1; y <= 2004 / x; y++) if ((2004 / x) % y === 0) { const z = 2004 / x / y; if (x - 1 <= 4008 && y - 1 <= 2004 && z - 1 <= 2004) c++; }
+  assert.equal(c, 54);
+  assert.equal(2 ** 2 * 3 * 167, 2004);
+});
+
+test('Final 2025 B · p4: palabras de largo 7: 192 con «justo después» y 21 con «en algún lugar después»', () => {
+  let justo = 0, luego = 0;
+  for (let m = 0; m < 3 ** 7; m++) {
+    let s = '', x = m; for (let i = 0; i < 7; i++) { s += 'abc'[x % 3]; x = Math.floor(x / 3); }
+    if (!/ab|bc|ca/.test(s)) justo++;
+    if (!/a.*b|b.*c|c.*a/.test(s)) luego++;
+  }
+  assert.equal(justo, 192); assert.equal(luego, 21);
+  assert.equal(palabrasEspeciales(7), 192);
+});
+
+test('Final 2025 B · p5: en cada bloque de k + 1 posiciones hay una repetición a distancia ≤ k', () => {
+  let semilla = 7; const azar = () => (semilla = (semilla * 1103515245 + 12345) % 2147483648) / 2147483648;
+  for (let k = 1; k <= 6; k++) for (let prueba = 0; prueba < 200; prueba++) {
+    const bloque = Array.from({ length: k + 1 }, () => Math.floor(azar() * k));
+    const t = distanciaRepetida(bloque);
+    assert.ok(t >= 1 && t <= k);
+    assert.ok(bloque.some((c, i) => i + t < bloque.length && bloque[i + t] === c));
+  }
+});
+
+// ---------------------------------------------------------------- Final 2006-07
+import { listas0607 } from '../combinatoria/contenido/examenes/final-2006-07.js';
+
+test('Final 2006-07 · p1: 43 | 7ᵖ − 6ᵖ − 1 para los primos 5 ≤ p < 3000, y (a + b)ᵖ ≡ aᵖ + bᵖ', () => {
+  const pot = (b, e, m) => { let r = 1n; b %= m; while (e > 0n) { if (e & 1n) r = (r * b) % m; b = (b * b) % m; e >>= 1n; } return r; };
+  const primo = (n) => { for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return n > 1; };
+  for (let p = 5; p < 3000; p++) if (primo(p)) assert.equal((pot(7n, BigInt(p), 43n) - pot(6n, BigInt(p), 43n) - 1n + 86n) % 43n, 0n, `p = ${p}`);
+  for (const p of [2, 3, 5, 7, 11, 13]) for (let a = -10; a <= 20; a++) for (let b = -10; b <= 20; b++) {
+    const P = BigInt(p), m = (x) => ((x % P) + P) % P;
+    assert.equal(m((BigInt(a) + BigInt(b)) ** P), m(BigInt(a) ** P + BigInt(b) ** P));
+  }
+});
+
+test('Final 2006-07 · p2: listas de k números entre 0 y n, por fuerza bruta (n ≤ 5)', () => {
+  const C = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = (r * (n - i)) / (i + 1); return r; };
+  const fact = (x) => (x <= 1 ? 1 : x * fact(x - 1));
+  for (let n = 1; n <= 5; n++) for (let k = 1; k <= n; k++) {
+    let total = 0, rep = 0, noCrece = 0, decrece = 0, menor = 0;
+    for (let m = 0; m < (n + 1) ** k; m++) {
+      const l = []; let x = m; for (let i = 0; i < k; i++) { l.push(x % (n + 1)); x = Math.floor(x / (n + 1)); }
+      total++;
+      if (new Set(l).size < k) rep++;
+      if (l.every((v, i) => i === 0 || l[i - 1] >= v)) noCrece++;
+      if (l.every((v, i) => i === 0 || l[i - 1] > v)) decrece++;
+      if (l.reduce((a, b) => a + b, 0) < n) menor++;
+    }
+    const f = listas0607(n, k);
+    assert.deepEqual([total, rep, noCrece, decrece, menor], [f.total, f.repetidas, f.noCrecientes, f.decrecientes, f.sumaMenor], `n = ${n}, k = ${k}`);
+    assert.equal(f.repetidas, (n + 1) ** k - fact(n + 1) / fact(n + 1 - k));
+    assert.equal(f.sumaMenor, C(n + k - 1, k));
+    assert.notEqual(f.sumaMenor, C(n + k + 1, k + 1), 'la respuesta a mano de la d) es C(n + k + 1, k + 1): falla');
+  }
+});
+
+test('Final 2006-07 · p3: 3 × n con losas 1 × 2: 4aₙ₋₂ − aₙ₋₄ (la respuesta a mano 3aₙ₋₂ + 2aₙ₋₄ da 39 con n = 6)', () => {
+  const a = [1, 0, 3, 0]; for (let n = 4; n <= 14; n++) a.push(4 * a[n - 2] - a[n - 4]);
+  assert.deepEqual(a.slice(0, 13), [1, 0, 3, 0, 11, 0, 41, 0, 153, 0, 571, 0, 2131]);
+  for (let m = 0; m <= 6; m++) assert.equal(domino3(m), a[2 * m]);
+  assert.equal(3 * a[4] + 2 * a[2], 39);
+});
+
+test('Final 2006-07 · p4: los subgrupos de los grupos cíclicos ℤₙ (n ≤ 12) son todos cíclicos', () => {
+  for (let n = 1; n <= 12; n++) for (let m = 0; m < 1 << n; m++) {
+    if (!(m & 1)) continue; // contiene al 0
+    const H = [...Array(n).keys()].filter((x) => (m >> x) & 1);
+    if (!H.every((x) => H.every((y) => (m >> ((x + y) % n)) & 1))) continue; // cerrado bajo la suma (finito: basta)
+    assert.ok(H.some((g) => H.every((x) => [...Array(n).keys()].some((t) => (t * g) % n === x))), `n = ${n}, H = ${H}`);
+  }
+});
+
+test('Final 2006-07 · p5: 12 divide al producto de las diferencias, y k^(n−k) también (n ≤ 7)', () => {
+  let s = 11; const azar = () => (s = (s * 1103515245 + 12345) % 2147483648) % 60 - 30;
+  for (let prueba = 0; prueba < 3000; prueba++) {
+    const n = 4 + (prueba % 4), a = Array.from({ length: n }, azar);
+    let prod = 1n; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) prod *= BigInt(a[j] - a[i]);
+    if (n === 4) assert.equal(prod % 12n, 0n);
+    for (let k = 2; k <= n - 1; k++) assert.equal(prod % BigInt(k) ** BigInt(n - k), 0n, `${a}, k = ${k}`);
+  }
+});
+
+// ---------------------------------------------------------------- Ejercicios extra
+import { BEZOUT3 } from '../combinatoria/contenido/examenes/ejercicios-extra.js';
+
+const potmX = (b, e, m) => { let r = 1n; b %= m; while (e > 0n) { if (e & 1n) r = (r * b) % m; b = (b * b) % m; e >>= 1n; } return r; };
+const esPrimoX = (n) => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+
+test('Ejercicios extra · 1: el único primo suma y diferencia de dos primos (p < 50 000) es 5', () => {
+  const sirven = [];
+  for (let p = 2; p < 50000; p++) {
+    if (!esPrimoX(p)) continue;
+    let suma = false; for (let q = 2; q <= p / 2 && !suma; q++) suma = esPrimoX(q) && esPrimoX(p - q);
+    let dif = false; for (let s = 2; s < 60 && !dif; s++) dif = esPrimoX(s) && esPrimoX(p + s);
+    if (suma && dif) sirven.push(p);
+  }
+  assert.deepEqual(sirven, [5]);
+});
+
+test('Ejercicios extra · 2: con x = 2n − 1, n divide a x + 1, xˣ + 1 y x^(xˣ) + 1 (n ≤ 40)', () => {
+  for (let n = 1n; n <= 40n; n++) {
+    const x = 2n * n - 1n;
+    assert.equal((x + 1n) % n, 0n);
+    assert.equal((potmX(x, x, n) + 1n) % n, 0n);
+    assert.equal((potmX(x, x ** x, n) + 1n) % n, 0n);
+  }
+});
+
+test('Ejercicios extra · 3: 20801 = 11 · 31 · 61 divide a 20¹⁵ − 1', () => {
+  assert.equal(11 * 31 * 61, 20801);
+  assert.equal((20n ** 15n - 1n) % 20801n, 0n);
+  for (const p of [11n, 31n, 61n]) assert.equal(potmX(20n, 15n, p), 1n);
+});
+
+test('Ejercicios extra · 4: 495 | 273x49y5 solo con x = 7, y = 8', () => {
+  const sol = [];
+  for (let x = 0; x <= 9; x++) for (let y = 0; y <= 9; y++) if (Number(`273${x}49${y}5`) % 495 === 0) sol.push([x, y]);
+  assert.deepEqual(sol, [[7, 8]]);
+});
+
+test('Ejercicios extra · 5: 2ⁿ⁺² | a^(2ⁿ) − 1 para a impar (a < 200, n ≤ 8)', () => {
+  for (let a = 1n; a < 200n; a += 2n) for (let n = 1n; n <= 8n; n++) assert.equal(potmX(a, 2n ** n, 2n ** (n + 2n)), 1n);
+});
+
+test('Ejercicios extra · 6: 9^(9⁹) termina en 89', () => {
+  assert.equal(potmX(9n, 9n ** 9n, 100n), 89n);
+  assert.equal(potmX(9n, 10n, 100n), 1n);
+});
+
+test('Ejercicios extra · 7: (198, 288, 512) = 2 = 198x + 288y + 512z con los coeficientes de la solución', () => {
+  const [x, y, z] = BEZOUT3;
+  assert.equal(198 * x + 288 * y + 512 * z, 2);
+  const mcd = (a, b) => (b ? mcd(b, a % b) : a);
+  assert.equal(mcd(mcd(198, 288), 512), 2);
+});
+
+test('Ejercicios extra · 8: n² + 2ⁿ es compuesto para 1 < n ≤ 300 que no es 6k + 3 (divisible entre 2 o entre 3)', () => {
+  for (let n = 2n; n <= 300n; n++) {
+    if (n % 6n === 3n) continue;
+    const v = n * n + 2n ** n;
+    assert.ok(v % 2n === 0n || v % 3n === 0n, `n = ${n}`);
+    assert.ok(v > 3n);
+  }
+});
+
+// ---------------------------------------------------------------- Discreta II: las máquinas de las soluciones
+const sobreAlf = (alf, n) => { const out = ['']; let capa = ['']; for (let k = 1; k <= n; k++) { capa = capa.flatMap((s) => [...alf].map((c) => s + c)); out.push(...capa); } return out; };
+const cintaFinal = (res) => (typeof res.cinta === 'string' ? res.cinta : textoCintaMT(res.cinta)).replace(/^[□_ ]+|[□_ ]+$/g, '');
+
+for (const [id, maxEstados] of [['ex-modales', 30], ['ex-potencia-2', 20], ['ex-doble-dolar', 12], ['ex-potencias-0', 12]]) {
+  test(`Discreta II · la máquina ${id} pasa todas sus pruebas del taller`, () => {
+    const r = buscarReto(id);
+    assert.ok(r, id);
+    const M = leerTexto(r.referencia).maquina;
+    assert.deepEqual(validarMT(M), []);
+    assert.ok(new Set(M.reglas.flatMap((x) => [x.q, x.a])).size <= maxEstados);
+    const c = comprobarMT(r, M);
+    assert.equal(c.fallo, null, JSON.stringify(c.fallo));
+  });
+}
+
+test('Discreta II · modales: por fuerza bruta contra el conteo, para todas las cadenas sobre {a, b, c} de largo ≤ 7', () => {
+  const M = leerTexto(buscarReto('ex-modales').referencia).maquina;
+  for (const w of sobreAlf('abc', 7)) {
+    const cuenta = [...'abc'].map((l) => [...w].filter((c) => c === l).length), max = Math.max(...cuenta);
+    const esperado = max === 0 ? '' : [...'abc'].filter((l, i) => cuenta[i] === max).join('');
+    const res = correr(M, w);
+    assert.equal(res.fin, 'acepta', w);
+    assert.equal(cintaFinal(res), esperado, `«${w}»`);
+  }
+});
+
+test('Discreta II · 0^(2ⁿ) con n ≥ 1: acepta exactamente los largos 2, 4, 8, … (hasta 130)', () => {
+  const M = leerTexto(buscarReto('ex-potencias-0').referencia).maquina;
+  for (let n = 0; n <= 130; n++) assert.equal(correr(M, '0'.repeat(n)).fin === 'acepta', n >= 2 && (n & (n - 1)) === 0, `largo ${n}`);
+});
+
+import { conParidadImpar } from '../combinatoria/contenido/examenes/md2-final-b.js';
+test('Discreta II · impar: M para en w ⇔ M\' para en w tras un número impar de transiciones (máquinas al azar)', () => {
+  let s = 3; const azar = (k) => (s = (s * 1103515245 + 12345) % 2147483648) % k;
+  for (let prueba = 0; prueba < 400; prueba++) {
+    const estados = ['q0', 'q1', 'q2'], simb = ['0', '1', '□'], reglas = [];
+    for (const q of estados) for (const l of simb) if (azar(4)) reglas.push({ q, lee: l, a: estados[azar(3)], escribe: simb[azar(3)], mueve: [-1, 0, 1][azar(3)] });
+    const M = { inicial: 'q0', finales: [], reglas };
+    const w = ['', '0', '1', '01', '110'][prueba % 5];
+    const r1 = correr(M, w, { max: 3000 }), r2 = correr(conParidadImpar(M), w, { max: 6100 });
+    assert.equal(r1.fin !== 'limite', r2.fin !== 'limite', `prueba ${prueba}`);
+    if (r2.fin !== 'limite') assert.equal(r2.pasos % 2, 1, `prueba ${prueba}: ${r2.pasos} pasos`);
+  }
+});
+
+test('Final 2025 · opcional: sin exigir n par, solo n = 2 y n = 3; y el k de cada caso da un múltiplo (n ≤ 3000)', async () => {
+  const ex = (await import('../combinatoria/contenido/examenes/final-2025.js')).default;
+  const op = ex.preguntas.find((p) => p.opcional);
+  assert.ok(op && op.numero === 6, 'la pregunta opcional existe');
+  const pr = (n) => { if (n < 2n) return false; for (let d = 2n; d * d <= n; d++) if (n % d === 0n) return false; return true; };
+  const ok = []; for (let n = 2n; n <= 120n; n++) { let b = true; for (let k = 2n; k <= n && b; k++) b = pr((1n << k) * n - 1n); if (b) ok.push(Number(n)); }
+  assert.deepEqual(ok, [2, 3]);
+  for (let n = 4n; n <= 3000n; n++) {
+    let m = n - 1n; while (m % 2n === 0n) m /= 2n;
+    let p, k;
+    if (m > 1n) { p = 3n; while (m % p !== 0n) p += 2n; k = p - 1n; } // un primo impar de n − 1
+    else { const e = BigInt((n - 1n).toString(2).length - 1); if (e % 2n === 0n) { p = 3n; k = 3n; } else { p = 5n; k = n % 5n === 4n ? 2n : 5n; } }
+    assert.ok(k >= 2n && k <= n, `n = ${n}`);
+    const v = (1n << k) * n - 1n;
+    assert.equal(v % p, 0n, `n = ${n}`); assert.ok(v > p);
+  }
 });

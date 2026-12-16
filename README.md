@@ -8,7 +8,7 @@ Teoría de Números · Combinatoria · Máquinas de Turing y decidibilidad
 ![Versión](https://img.shields.io/badge/versión-4.0.0-f4d345?style=flat-square)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-5fd4e8?style=flat-square)
 ![Sin conexión](https://img.shields.io/badge/funciona-sin%20internet-b48cff?style=flat-square)
-![Pruebas](https://img.shields.io/badge/pruebas-245%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
+![Pruebas](https://img.shields.io/badge/pruebas-304%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
 
 <img src="docs/capturas/portada.webp" alt="Portada: cuatro estanterías, una por bloque de la asignatura y otra con los exámenes" width="860">
 
@@ -23,7 +23,7 @@ y ejercicios corregidos.
 |---|---|
 | **81 paradas** en 10 libros | una idea por parada, con su animación, su demostración y sus retos |
 | **84 ejercicios** de 8 clases prácticas | pistas graduadas y solución paso a paso; en Combinatoria, animada paso a paso |
-| **12 exámenes reales** de 2024 a 2025-26 | pistas que guían, solución paso a paso y, donde ayuda, visualización y animación |
+| **24 exámenes reales** de 2006-07 a 2026-27 | pistas que guían, solución paso a paso y, donde ayuda, visualización y animación |
 | **Taller de máquinas de Turing** | 43 retos de dificultad 1 a 5: dibujas la máquina, la ves ejecutarse paso a paso y se comprueba sola |
 | **Rigor verificable** | cada cuenta de los ejemplos y soluciones está comprobada por código |
 | **Sin instalación** | un ejecutable para Windows, Linux o macOS; no necesita internet |
@@ -159,7 +159,20 @@ transiciones**. Las máquinas de la conferencia se ejecutan tal como aparecen en
 ### Exámenes
 
 La cuarta estantería reúne las pruebas reales de la asignatura, ordenadas por curso y por tipo: Ordinaria,
-Extraordinario, Mundial y Trabajos de control. Un filtro deja ver solo un tipo. Hay 12: las tres pruebas finales de 2025, el Extraordinario y el Mundial de 2024 (la Ordinaria de 2024 no está en el archivo) y siete trabajos de control, de 2024, 2025 y 2025-26.
+Extraordinario, Mundial y Trabajos de control. Un filtro deja ver solo un tipo. Hay 24, más una hoja de ejercicios:
+
+- **Discreta I, 17 exámenes:**
+  - la Ordinaria y el Extraordinario de 2026-27;
+  - de 2025, dos modelos de la Ordinaria, dos del Extraordinario y el Mundial;
+  - el Extraordinario y el Mundial de 2024;
+  - el Final de 2006-07;
+  - siete trabajos de control, de 2024, 2025 y 2025-26.
+- **Discreta II, 7 exámenes:** de ellos solo entran las preguntas de máquinas de Turing y computabilidad, con su número
+  original. Son 5 exámenes de 2023-24 y dos finales sin fecha, y tienen su propio filtro.
+- **Ejercicios extra:** una hoja de práctica de Teoría de Números.
+
+Las preguntas que piden diseñar una máquina de Turing llevan su máquina al taller: un botón la abre cargada, para
+ejecutarla paso a paso y comprobarla con cientos de entradas.
 
 Cada examen se abre tal como se entregó, sobre una hoja de papel, con tu avance anotado al margen. Al tocar
 una pregunta se abre una mesa de trabajo a pantalla completa: el enunciado y las ayudas a la izquierda, la
@@ -351,7 +364,7 @@ número produce siempre el mismo dibujo, y las pruebas pueden recorrer cada esce
 ### Pruebas
 
 ```sh
-node --test tests/*.test.mjs      # 245 pruebas, solo necesita Node.js 18 o posterior
+node --test tests/*.test.mjs      # 304 pruebas, solo necesita Node.js 18 o posterior
 sh tests/navegador.sh             # portada, paradas, prácticas, exámenes y taller en Chromium
 ```
 

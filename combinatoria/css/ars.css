@@ -729,3 +729,16 @@ body.cuerpo-taller { overflow: hidden; }
   .herr-grafo, .herr-grafo.principal { font-size: 12.5px; padding: 5px 9px; }
   .herramientas-grafo { top: 46px; }
 }
+
+/* ============ exámenes, fase 4: Discreta II, sin fecha, hojas parciales ============ */
+.sello-md2 { margin-left: 8px; padding: 1px 7px; border-radius: 99px; font-size: 11px; font-weight: 600; letter-spacing: .02em; color: #d6c2ff; background: #b48cff22; border: 1px solid #b48cff55; text-transform: none; }
+.anio-curso.sin-fecha { font-size: 26px; }
+.nota-hoja { margin: -22px 0 26px; text-align: center; font-size: 15px; font-style: italic; color: #5a5f73; }
+.retos-de-examen { margin-top: 44px; }
+.titulo-seccion-retos { font-size: 24px; margin: 0 0 4px; }
+.de-que-examen { color: var(--tenue); font-size: 13px; text-transform: capitalize; }
+.enlace-taller { display: inline-block; margin-top: 10px; padding: 8px 15px; border-radius: 10px; font-weight: 600; text-decoration: none !important;
+  color: #1b1503 !important; background: linear-gradient(180deg, #ffe27a, #f4cf35); box-shadow: 0 6px 22px -6px #f4d3458c; }
+.enlace-taller:hover { filter: brightness(1.06); }
+.pregunta-hoja.opcional { list-style: none; }
+.aclara-hoja { font-size: .85em; font-style: italic; color: #6a6f83; }
