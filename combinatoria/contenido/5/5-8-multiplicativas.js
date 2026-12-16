@@ -3,6 +3,7 @@ import { caja, tex, texto } from '../../motor/primitivas.js';
 import { ev } from '../../motor/tiempo.js';
 import { factorizar, mcd, phi, recorridoChino } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('5-8-multiplicativas');
@@ -57,15 +58,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'p100', tipo: 'calcular', enunciado: '¿Cuánto vale $\\varphi(100)$?', respuesta: 40, pistas: ['$100 = 4 \\cdot 25$.'], explicacion: '$\\varphi(4)\\varphi(25) = 2 \\cdot 20 = 40$.' },
-    { id: 'p360', tipo: 'calcular', enunciado: '¿Cuánto vale $\\varphi(360)$?', respuesta: 96, pistas: ['$360 \\cdot \\frac12 \\cdot \\frac23 \\cdot \\frac45$.'], explicacion: '$360 \\cdot \\frac{1}{2} \\cdot \\frac{2}{3} \\cdot \\frac{4}{5} = 96$.' },
-    { id: 'falla', tipo: 'manipular', enunciado: 'En la escena, elige $m$ y $n$ con los que la rejilla no se llene.', cumple: (e) => mcd(e.m, e.n) > 1, pendiente: (e) => `(${e.m}, ${e.n}) = 1: se llena.`, pistas: ['Que compartan un factor.'], explicacion: 'Por ejemplo 4 y 6, o 3 y 9.' },
-    { id: 'par', tipo: 'elegir', enunciado: '¿Por qué $\\varphi(n)$ es par para $n > 2$?', opciones: ['Porque $x$ y $n - x$ son a la vez primos relativos con $n$ y son distintos', 'Porque $n$ es par', 'Porque los primos son impares', 'No siempre lo es'], correcta: 0, explicacion: 'Si $x = n - x$, $n = 2x$ y $(x, n) = x > 1$ para $n > 2$.' },
-    { id: 'demo', tipo: 'demostrar', enunciado: 'Demuestra que $(x, mn) = 1$ si y solo si $(x, m) = 1$ y $(x, n) = 1$.', pistas: ['Piensa en los primos que dividen a cada uno.'], solucion: [
-      { texto: 'Si un primo $p$ divide a $x$ y a $mn$, divide a $m$ o a $n$.', porque: 'Lema de Euclides.' },
-      { texto: 'Así, $(x, mn) > 1$ si y solo si $x$ comparte un primo con $m$ o con $n$.', porque: 'Y al revés, un factor común con $m$ también lo es con $mn$.' },
-      { texto: 'Negando: $(x, mn) = 1 \\iff (x, m) = 1$ y $(x, n) = 1$.', porque: 'Es el «cruce» de la rejilla.' },
-    ] },
-  ],
+  retos: RETOS['5-8-multiplicativas'],
 };

@@ -4,6 +4,7 @@ import { ev } from '../../motor/tiempo.js';
 import { hora, reloj } from '../../motor/reloj.js';
 import { esPrimo, inverso, mcd, mod } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('5-3-inverso');
@@ -60,15 +61,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'inv', tipo: 'calcular', enunciado: '¿Cuál es el inverso de 3 módulo 11?', respuesta: 4, pistas: ['$3 \\cdot x$ debe dejar resto 1.'], explicacion: '$3 \\cdot 4 = 12 \\equiv 1$.' },
-    { id: 'div', tipo: 'calcular', enunciado: 'Calcula $\\frac{5}{3} \\pmod{11}$, es decir, $5 \\cdot \\bar 3$, con un resultado entre 0 y 10.', respuesta: 9, pistas: ['$\\bar 3 = 4$.'], explicacion: '$5 \\cdot 4 = 20 \\equiv 9$. Comprobación: $3 \\cdot 9 = 27 \\equiv 5$.' },
-    { id: 'sin', tipo: 'manipular', enunciado: 'En la escena, elige $n$ y $a$ con los que la luz vuelva al 0 sin pasar por el 1, con $n > 10$.', cumple: (e) => e.n > 10 && inverso(Math.min(e.a, e.n - 1), e.n) === null, pendiente: (e) => `(${Math.min(e.a, e.n - 1)}, ${e.n}) = ${mcd(Math.min(e.a, e.n - 1), e.n)}: tiene inverso.`, pistas: ['$(a, n) > 1$.'], explicacion: 'Por ejemplo $n = 12$, $a = 8$.' },
-    { id: 'fermat', tipo: 'elegir', enunciado: 'Si $p$ es primo y $p \\nmid a$, el inverso de $a$ módulo $p$ es:', opciones: ['$a^{p-2}$', '$a^{p-1}$', '$p - a$', '$a^p$'], correcta: 0, explicacion: '$a \\cdot a^{p-2} = a^{p-1} \\equiv 1$.' },
-    { id: 'unico', tipo: 'demostrar', enunciado: 'Demuestra que si $ab \\equiv 1$ y $ac \\equiv 1 \\pmod n$, entonces $b \\equiv c$.', pistas: ['Multiplica $ab \\equiv 1$ por $c$.'], solucion: [
-      { texto: '$c(ab) \\equiv c$.', porque: 'Multiplicar $ab \\equiv 1$ por $c$.' },
-      { texto: '$c(ab) = (ac)b \\equiv 1 \\cdot b = b$.', porque: 'Reordenar y usar $ac \\equiv 1$.' },
-      { texto: 'Por transitividad, $b \\equiv c$.', porque: 'El inverso es único.' },
-    ] },
-  ],
+  retos: RETOS['5-3-inverso'],
 };

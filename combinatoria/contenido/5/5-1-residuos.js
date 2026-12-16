@@ -4,6 +4,7 @@ import { ev, mix } from '../../motor/tiempo.js';
 import { hora, reloj } from '../../motor/reloj.js';
 import { mcd, mod } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('5-1-residuos');
@@ -54,15 +55,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'falta', tipo: 'calcular', enunciado: '$\\{12, 5, 3, x\\}$ es un sistema completo módulo 4 con $0 \\le x < 4$. ¿Cuánto vale $x$?', respuesta: 2, pistas: ['Horas de 12, 5 y 3: 0, 1 y 3.'], explicacion: 'Falta la hora 2.' },
-    { id: 'cuantos', tipo: 'calcular', enunciado: '¿Cuántos elementos tiene un sistema residual completo módulo 17?', respuesta: 17, pistas: ['Uno por hora.'], explicacion: '17.' },
-    { id: 'choque', tipo: 'manipular', enunciado: 'En la escena, con $n = 10$, elige un $k$ que provoque choques.', cumple: (e) => e.n === 10 && mcd(e.k, 10) > 1, pendiente: (e) => (e.n !== 10 ? 'Pon $n = 10$.' : `(${e.k}, 10) = 1: es una baraja.`), pistas: ['Un $k$ par o múltiplo de 5.'], explicacion: '2, 4, 5, 6, 8.' },
-    { id: 'kpar', tipo: 'elegir', enunciado: 'Si $\\{a_1, \\ldots, a_n\\}$ es un SRC módulo $n$, ¿cuándo es $\\{ka_1, \\ldots, ka_n\\}$ también un SRC?', opciones: ['Cuando $(k, n) = 1$', 'Siempre', 'Cuando $k < n$', 'Cuando $k$ es primo'], correcta: 0, explicacion: 'Teorema de la conferencia.' },
-    { id: 'suma', tipo: 'demostrar', enunciado: 'Demuestra que si $\\{a_i\\}$ es un SRC módulo $n$, también lo es $\\{a_i + c\\}$ para cualquier entero $c$.', pistas: ['¿Pueden chocar dos?'], solucion: [
-      { texto: 'Si $a_i + c \\equiv a_j + c$, restando $c$: $a_i \\equiv a_j$.', porque: 'Propiedad 8 de la Conferencia 4, al revés.' },
-      { texto: 'Como el sistema original no tiene choques, $i = j$.', porque: 'Son incongruentes dos a dos.' },
-      { texto: 'Son $n$ números incongruentes: un SRC.', porque: 'Girar el reloj no crea choques.' },
-    ] },
-  ],
+  retos: RETOS['5-1-residuos'],
 };
