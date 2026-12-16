@@ -770,3 +770,49 @@ test('Extra 2025 B · p5: x₁ + x₂ + x₃ + x₄ = 26 con exactamente dos > 5
   assert.equal(c, 2160);
   assert.equal(680 - 2 * 165 + 10, 360);
 });
+
+// ---------------------------------------------------------------- Prueba Final 2025 · modelo B
+import { palabrasEspeciales, distanciaRepetida } from '../combinatoria/contenido/examenes/final-2025-b.js';
+
+test('Final 2025 B · p1: a³ ≡ a (mod 6) y 2018²⁰¹⁸ deja resto 4 entre 6; una secuencia de prueba lo confirma', () => {
+  for (let a = 0; a <= 2000; a++) assert.equal((a ** 3 - a) % 6, 0);
+  let r = 1n; for (let i = 0; i < 2018; i++) r = (r * 2018n) % 6n;
+  assert.equal(r, 4n);
+  // una secuencia estrictamente creciente concreta: 1, 2, …, 2017 y lo que falte
+  const N = 2018n ** 2018n, base = (2017n * 2018n) / 2n, ultimo = N - base;
+  let cubos = 0n; for (let a = 1n; a <= 2017n; a++) cubos += a ** 3n;
+  assert.equal((cubos + ultimo ** 3n) % 6n, 4n);
+});
+
+test('Final 2025 B · p2: el mayor n con n + 10 | n³ + 100 es 890 (n ≤ 200 000)', () => {
+  let mayor = 0; for (let n = 1; n <= 200000; n++) if ((BigInt(n) ** 3n + 100n) % BigInt(n + 10) === 0n) mayor = n;
+  assert.equal(mayor, 890);
+});
+
+test('Final 2025 B · p3: los divisores de 2004²⁰⁰⁴ con exactamente 2004 divisores son 54', () => {
+  let c = 0;
+  for (let x = 1; x <= 2004; x++) if (2004 % x === 0) for (let y = 1; y <= 2004 / x; y++) if ((2004 / x) % y === 0) { const z = 2004 / x / y; if (x - 1 <= 4008 && y - 1 <= 2004 && z - 1 <= 2004) c++; }
+  assert.equal(c, 54);
+  assert.equal(2 ** 2 * 3 * 167, 2004);
+});
+
+test('Final 2025 B · p4: palabras de largo 7: 192 con «justo después» y 21 con «en algún lugar después»', () => {
+  let justo = 0, luego = 0;
+  for (let m = 0; m < 3 ** 7; m++) {
+    let s = '', x = m; for (let i = 0; i < 7; i++) { s += 'abc'[x % 3]; x = Math.floor(x / 3); }
+    if (!/ab|bc|ca/.test(s)) justo++;
+    if (!/a.*b|b.*c|c.*a/.test(s)) luego++;
+  }
+  assert.equal(justo, 192); assert.equal(luego, 21);
+  assert.equal(palabrasEspeciales(7), 192);
+});
+
+test('Final 2025 B · p5: en cada bloque de k + 1 posiciones hay una repetición a distancia ≤ k', () => {
+  let semilla = 7; const azar = () => (semilla = (semilla * 1103515245 + 12345) % 2147483648) / 2147483648;
+  for (let k = 1; k <= 6; k++) for (let prueba = 0; prueba < 200; prueba++) {
+    const bloque = Array.from({ length: k + 1 }, () => Math.floor(azar() * k));
+    const t = distanciaRepetida(bloque);
+    assert.ok(t >= 1 && t <= k);
+    assert.ok(bloque.some((c, i) => i + t < bloque.length && bloque[i + t] === c));
+  }
+});
