@@ -4,6 +4,7 @@ import { ev, mix } from '../../motor/tiempo.js';
 import { grafo } from '../../motor/cinta.js';
 import { cadenas, codificar, codigoTransicion, filas } from '../../nucleo/turing.js';
 import { ALGUN_UNO as M } from '../10/maquinas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const CAMPOS = [['i', 'estado', CIAN], ['j', 'lee', VIOLETA], ['k', 'nuevo estado', CIAN], ['l', 'escribe', VIOLETA], ['m', 'movimiento', ORO]];
@@ -99,15 +100,5 @@ export default {
     { titulo: 'Codificar con separadores imposibles', texto: 'Para pegar piezas sin ambigüedad, elige un separador que no pueda aparecer dentro de ninguna pieza. Aquí, como cada pieza tiene bloques no vacíos de ceros, «11» y «111» sirven de separadores.' },
     { titulo: 'Programas como datos', texto: 'En cuanto los programas son cadenas, pueden ser entradas de otros programas. Es la idea que hace posibles los compiladores, los intérpretes… y las demostraciones de imposibilidad.' },
   ],
-  retos: [
-    { id: 'largo-c1', tipo: 'calcular', enunciado: '¿Cuántos símbolos tiene el código de la regla $\\delta(q_1, 1) = (q_2, 1, 0)$?', respuesta: 14, pistas: ['$1 + 2 + 2 + 2 + 3$ ceros y 4 unos.'], explicacion: '10 ceros y 4 unos: 14, la longitud de 01001001001000.' },
-    { id: 'largo-m', tipo: 'calcular', enunciado: '¿Cuántos símbolos tiene $\\langle M, 001 \\rangle$ para la máquina del Ejemplo 1?', respuesta: 32, pistas: ['$C_1$, el separador 11, $C_2$, el separador 111 y $w$.'], explicacion: '$10 + 2 + 14 + 3 + 3 = 32$.' },
-    { id: 'decodifica', tipo: 'calcular', enunciado: 'La regla 00101000100100 es $\\delta(q_i, X_j) = (q_k, X_l, D_m)$. ¿Cuánto vale $k$?', respuesta: 3, pistas: ['Separa por los unos: 00 | 0 | 000 | 00 | 00.'], explicacion: 'Los bloques son 00, 0, 000, 00, 00: $i = 2$, $j = 1$, $k = 3$, $l = 2$, $m = 2$.' },
-    { id: 'once', tipo: 'elegir', enunciado: '¿Por qué «11» no puede aparecer dentro del código de una regla?', opciones: ['Porque los cinco bloques tienen al menos un 0, y entre bloques hay un solo 1', 'Porque está prohibido por convenio', 'Porque el 1 es el blanco', 'Sí puede aparecer'], correcta: 0, explicacion: '$i, j, k, l, m \\ge 1$.' },
-    { id: 'numerable', tipo: 'demostrar', enunciado: 'Demuestra que hay tantas máquinas de Turing (con alfabeto de entrada {0, 1}) como números naturales.', pistas: ['Usa la fila de cadenas binarias.'], solucion: [
-      { texto: 'Ordena las cadenas binarias por longitud y luego alfabéticamente: $w_1, w_2, w_3, \\ldots$ Cada cadena tiene un lugar finito en la lista.', porque: 'Hay $2^\\ell$ cadenas de longitud $\\ell$, un número finito.' },
-      { texto: 'A $w_i$ le corresponde la máquina $M_i$ que codifica, o la máquina sin reglas si $w_i$ no es un código.', porque: 'Convenio de la conferencia.' },
-      { texto: 'Toda máquina tiene un código, que aparece en algún lugar $i$ de la lista: la lista $M_1, M_2, \\ldots$ contiene todas las máquinas.', porque: 'Son numerables: se pueden poner en correspondencia con los naturales.' },
-    ] },
-  ],
+  retos: RETOS['11-2-codificacion'],
 };

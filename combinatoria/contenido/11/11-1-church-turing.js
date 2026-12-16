@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, ROJO, BLANCO, TEXTO, mezcla } from '../
 import { caja, circulo, linea, luz, tex, texto, trazo } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { codigo, ovalo } from './dibujos.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const MODELOS = [
@@ -127,15 +128,5 @@ export default {
     { titulo: 'Describir a alto nivel con permiso', texto: 'En las demostraciones de esta conferencia las máquinas se dan en español: «simular M con w; si se detiene, aceptar». La tesis garantiza que existen; no hace falta su tabla.' },
     { titulo: 'Buscar no es decidir', texto: 'Probar candidatos uno a uno da un procedimiento que dice «sí» cuando encuentra algo, pero puede no decir nunca «no». Es el patrón de todo lo «reconocible pero no decidible».' },
   ],
-  retos: [
-    { id: 'raiz', tipo: 'calcular', enunciado: 'Comprueba la raíz de la conferencia: ¿cuánto vale $3x^2 - 2xy - y^2z$ con $x = 1$, $y = 2$, $z = -2$?', respuesta: 7, pistas: ['$3 - 4 + 8$.'], explicacion: '$3 \\cdot 1 - 2 \\cdot 1 \\cdot 2 - 4 \\cdot (-2) = 3 - 4 + 8 = 7$.' },
-    { id: 'anio', tipo: 'calcular', enunciado: '¿Cuántos años pasaron entre la pregunta de Hilbert y la respuesta de Matiyasévich?', respuesta: 70, pistas: ['1900 y 1970.'], explicacion: '70 años.' },
-    { id: 'tesis', tipo: 'elegir', enunciado: '¿Por qué la tesis de Church-Turing no se puede demostrar?', opciones: ['Porque «algoritmo» en sentido intuitivo no es un objeto matemático', 'Porque es falsa', 'Porque nadie lo ha intentado', 'Porque las máquinas de Turing son infinitas'], correcta: 0, explicacion: 'Un teorema relaciona objetos definidos; uno de los lados no lo está.' },
-    { id: 'velocidad', tipo: 'elegir', enunciado: 'Una computadora moderna es millones de veces más rápida que una máquina de Turing. ¿Qué dice la tesis sobre eso?', opciones: ['Nada: habla de qué se calcula, no de cuánto tarda', 'Que la tesis es falsa', 'Que la MT no puede simularla', 'Que la computadora calcula más funciones'], correcta: 0, explicacion: 'Calculan exactamente las mismas funciones.' },
-    { id: 'buscar', tipo: 'demostrar', enunciado: 'Explica por qué el lenguaje de los polinomios enteros que tienen raíz entera es «reconocible» (hay un procedimiento que dice sí cuando la hay), usando la búsqueda de la escena.', pistas: ['Las tuplas de enteros se pueden poner en fila.'], solucion: [
-      { texto: 'Las tuplas de enteros se pueden listar todas: por orden de $|x_1| + \\cdots + |x_n|$, y dentro de cada valor hay un número finito.', porque: 'Es la fila de la escena.' },
-      { texto: 'El procedimiento evalúa el polinomio en cada tupla, en ese orden, y responde «sí» al encontrar una raíz.', porque: 'Evaluar un polinomio es un cálculo finito.' },
-      { texto: 'Si hay raíz, está en algún lugar finito de la lista y el procedimiento la encuentra. Si no la hay, no se detiene: solo garantiza el «sí».', porque: 'Matiyasévich prueba que ningún procedimiento garantiza también el «no».' },
-    ] },
-  ],
+  retos: RETOS['11-1-church-turing'],
 };

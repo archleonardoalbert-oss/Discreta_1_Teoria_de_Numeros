@@ -6,6 +6,7 @@ import { ejecutar } from '../../nucleo/turing.js';
 import { TERMINA_A } from '../10/maquinas.js';
 import { TRES } from '../10/10-7-aceptar.js';
 import { giro, lamparas, maquina } from './dibujos.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 /** Reconoce el complemento de «termina en a» (las que terminan en b, y la vacía); con las que terminan en a, no para. */
@@ -112,14 +113,5 @@ export default {
     { titulo: 'Ejecutar en paralelo (dovetailing)', texto: 'Cuando varias búsquedas pueden no terminar, avanza todas un paso cada vez, por turnos. Si alguna termina, te enteras, aunque las otras sigan para siempre.' },
     { titulo: 'Usar el complemento', texto: 'Para probar que algo no es reconocible, a menudo basta ver que su complemento es reconocible pero no decidible: si los dos lo fueran, sería decidible.' },
   ],
-  retos: [
-    { id: 'pasos-t', tipo: 'calcular', enunciado: 'Con «ab», $M_2$ acepta en su paso 4. ¿Cuántos pasos en total (de las dos máquinas) ha dado $T$ al enterarse?', respuesta: 8, pistas: ['Alternan: $M_1$, $M_2$, $M_1$, $M_2$…'], explicacion: 'El cuarto paso de $M_2$ es el octavo paso alternado.' },
-    { id: 'complemento-dec', tipo: 'elegir', enunciado: 'Si $L$ es decidible, ¿qué se puede decir de $\\overline{L}$?', opciones: ['Que es decidible', 'Que es reconocible pero quizá no decidible', 'Que no es reconocible', 'Nada'], correcta: 0, explicacion: 'Teorema 2: se intercambian finales y no finales.' },
-    { id: 'por-que-paralelo', tipo: 'elegir', enunciado: '¿Qué falla si $T$ ejecuta primero $M_1$ hasta que termine y luego $M_2$?', opciones: ['Con cadenas de $\\overline{L}$, $M_1$ puede no terminar nunca y $M_2$ no llega a empezar', 'Tarda el doble', 'Las dos podrían aceptar', 'Nada'], correcta: 0, explicacion: 'Esperar a una máquina que no para es esperar para siempre.' },
-    { id: 'no-reconocible', tipo: 'demostrar', enunciado: 'Sea $L$ reconocible pero no decidible. Demuestra que $\\overline{L}$ no es reconocible.', pistas: ['Usa el Teorema 3.'], solucion: [
-      { texto: 'Supón que $\\overline{L}$ fuera reconocible.', porque: 'Reducción al absurdo.' },
-      { texto: 'Entonces $L$ y $\\overline{L}$ serían ambos reconocibles, y por el Teorema 3, $L$ sería decidible.', porque: 'Es la dirección (⇐).' },
-      { texto: 'Contradicción con que $L$ no es decidible: $\\overline{L}$ no es reconocible.', porque: 'Este es el argumento del Corolario 6 (parada 7).' },
-    ] },
-  ],
+  retos: RETOS['11-5-complemento'],
 };

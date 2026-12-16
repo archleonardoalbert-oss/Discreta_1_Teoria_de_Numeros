@@ -5,6 +5,7 @@ import { cinta } from '../../motor/cinta.js';
 import { codificar, decodificar, ejecutar } from '../../nucleo/turing.js';
 import { ALGUN_UNO as M } from '../10/maquinas.js';
 import { cable, maquina } from './dibujos.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const W = '001';
@@ -133,15 +134,5 @@ export default {
     { titulo: 'Simular es tracear', texto: 'Para que una máquina simule a otra basta escribir en su cinta lo que tú escribirías al tracear a mano: la tabla, el estado actual y la cinta. Cualquier cosa que sepas hacer «con lápiz» paso a paso, una máquina la puede simular.' },
     { titulo: 'Simulación con contador', texto: 'Si U lleva la cuenta de los pasos, puede detenerse a los $k$ pasos. Así se decide «¿acepta $M$ a $w$ en como mucho $k$ pasos?», que sí es decidible (parada 4).' },
   ],
-  retos: [
-    { id: 'pasos-m', tipo: 'calcular', enunciado: '¿Cuántos pasos da la máquina del Ejemplo 1 con $w = 001$?', respuesta: 3, pistas: ['Salta dos 0 y lee el 1.'], explicacion: 'Dos pasos sobre los 0 y uno al leer el 1 (que pasa a $q_2$ sin moverse): 3.' },
-    { id: 'cinta2', tipo: 'calcular', enunciado: '¿Cuántas casillas ocupa en la cinta 2 la cadena 001 codificada (0 1 0 1 00)?', respuesta: 6, pistas: ['Cuenta ceros y unos.'], explicacion: '0, 1, 0, 1, 0, 0: 6 casillas.' },
-    { id: 'busquedas', tipo: 'calcular', enunciado: 'En toda la simulación de la escena, ¿cuántas veces examina U una regla que no coincide?', respuesta: 3, pistas: ['Una en el tercer paso de $M$, y dos al final.'], explicacion: 'En el tercer paso, $C_1$ falla por el símbolo. Al final, en $q_2$, fallan $C_1$ y $C_2$ por el estado: 3.' },
-    { id: 'no-para', tipo: 'elegir', enunciado: 'Si $M$ no se detiene con $w$, ¿qué hace U con $\\langle M, w \\rangle$?', opciones: ['Tampoco se detiene', 'Se detiene y rechaza', 'Se detiene y acepta', 'Avisa de que $M$ no para'], correcta: 0, explicacion: 'U simula paso a paso; si la simulación no termina, U no termina.' },
-    { id: 'interprete', tipo: 'demostrar', enunciado: 'Explica con la máquina universal por qué $A_{MT}$ es reconocible.', pistas: ['¿Qué lenguaje acepta U?'], solucion: [
-      { texto: 'U acepta $\\langle M, w \\rangle$ exactamente cuando $M$ acepta $w$.', porque: 'Teorema 1, parte (1).' },
-      { texto: 'Por tanto $L(U) = A_{MT}$.', porque: 'Definición de lenguaje aceptado.' },
-      { texto: 'Un lenguaje que es $L(M)$ para alguna máquina es reconocible: $A_{MT}$ lo es.', porque: 'Definición 2 (parada 4). Que lo <em>decida</em> alguna máquina es otra historia.' },
-    ] },
-  ],
+  retos: RETOS['11-3-universal'],
 };

@@ -3,6 +3,7 @@ import { caja, circulo, linea, luz, tex, texto, trazo, arco } from '../../motor/
 import { ev, mix } from '../../motor/tiempo.js';
 import { cadenas } from '../../nucleo/turing.js';
 import { cable, lamparas, maquina, ovalo } from './dibujos.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 /** Puntos de la figura 5: dentro de A van dentro de B; fuera de A, fuera de B. */
@@ -124,14 +125,5 @@ export default {
     { titulo: 'Una máquina que ignora su entrada', texto: 'El truco de $M_w$: una máquina que hace lo mismo con todas las entradas tiene un lenguaje «todo o nada». Sirve para convertir una pregunta sobre una ejecución concreta en una pregunta sobre lenguajes.' },
     { titulo: 'Mapeo para transmitir no reconocibilidad', texto: 'Con una reducción por mapeo de un lenguaje no reconocible (como $\\overline{\\text{PARADA}}$), se obtiene que el destino tampoco es reconocible. Una reducción general, que invierte respuestas, solo transmite indecidibilidad.' },
   ],
-  retos: [
-    { id: 'todo-nada', tipo: 'elegir', enunciado: 'Si $M$ se detiene con $w$, ¿cuál es $L(M_w)$?', opciones: ['$\\Sigma^*$', '$\\emptyset$', '$\\{w\\}$', '$L(M)$'], correcta: 0, explicacion: '$M_w$ acepta cualquier $x$, porque ignora $x$ y la simulación de $M$ con $w$ termina.' },
-    { id: 'invierte', tipo: 'elegir', enunciado: '¿Por qué el Ejemplo 8 no es una reducción por mapeo de PARADA a VACÍO$_{MT}$?', opciones: ['Porque $S$ invierte la respuesta: lo que está en PARADA va a parar fuera de VACÍO', 'Porque $f$ no es computable', 'Porque $M_w$ no existe', 'Sí lo es'], correcta: 0, explicacion: 'Es una reducción por mapeo de $\\overline{\\text{PARADA}}$ a VACÍO$_{MT}$.' },
-    { id: 'direccion-mapeo', tipo: 'elegir', enunciado: 'Si $A \\le_m B$ y $A$ no es reconocible, ¿qué sabes de $B$?', opciones: ['Que no es reconocible', 'Que es decidible', 'Que es reconocible', 'Nada'], correcta: 0, explicacion: 'Corolario 8.' },
-    { id: 'todo', tipo: 'demostrar', enunciado: 'Demuestra que $\\text{TODO}_{MT} = \\{\\langle M \\rangle \\mid L(M) = \\Sigma^*\\}$ es indecidible.', pistas: ['La misma $M_w$: ¿cuándo acepta todo?'], solucion: [
-      { texto: 'Supón que $R$ decide $\\text{TODO}_{MT}$. Dada $\\langle M, w \\rangle$, construye $\\langle M_w \\rangle$.', porque: 'La misma construcción del Ejemplo 8.' },
-      { texto: '$L(M_w) = \\Sigma^*$ $\\iff$ $M$ se detiene con $w$.', porque: 'Todo o nada.' },
-      { texto: '$R(\\langle M_w \\rangle)$ decidiría PARADA, sin invertir nada: $\\text{PARADA} \\le_m \\text{TODO}_{MT}$. Contradicción.', porque: 'Es incluso una reducción por mapeo.' },
-    ] },
-  ],
+  retos: RETOS['11-9-mapeo'],
 };
