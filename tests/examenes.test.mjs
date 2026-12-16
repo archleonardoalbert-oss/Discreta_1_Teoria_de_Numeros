@@ -816,3 +816,63 @@ test('Final 2025 B · p5: en cada bloque de k + 1 posiciones hay una repetición
     assert.ok(bloque.some((c, i) => i + t < bloque.length && bloque[i + t] === c));
   }
 });
+
+// ---------------------------------------------------------------- Final 2006-07
+import { listas0607 } from '../combinatoria/contenido/examenes/final-2006-07.js';
+
+test('Final 2006-07 · p1: 43 | 7ᵖ − 6ᵖ − 1 para los primos 5 ≤ p < 3000, y (a + b)ᵖ ≡ aᵖ + bᵖ', () => {
+  const pot = (b, e, m) => { let r = 1n; b %= m; while (e > 0n) { if (e & 1n) r = (r * b) % m; b = (b * b) % m; e >>= 1n; } return r; };
+  const primo = (n) => { for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return n > 1; };
+  for (let p = 5; p < 3000; p++) if (primo(p)) assert.equal((pot(7n, BigInt(p), 43n) - pot(6n, BigInt(p), 43n) - 1n + 86n) % 43n, 0n, `p = ${p}`);
+  for (const p of [2, 3, 5, 7, 11, 13]) for (let a = -10; a <= 20; a++) for (let b = -10; b <= 20; b++) {
+    const P = BigInt(p), m = (x) => ((x % P) + P) % P;
+    assert.equal(m((BigInt(a) + BigInt(b)) ** P), m(BigInt(a) ** P + BigInt(b) ** P));
+  }
+});
+
+test('Final 2006-07 · p2: listas de k números entre 0 y n, por fuerza bruta (n ≤ 5)', () => {
+  const C = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = (r * (n - i)) / (i + 1); return r; };
+  const fact = (x) => (x <= 1 ? 1 : x * fact(x - 1));
+  for (let n = 1; n <= 5; n++) for (let k = 1; k <= n; k++) {
+    let total = 0, rep = 0, noCrece = 0, decrece = 0, menor = 0;
+    for (let m = 0; m < (n + 1) ** k; m++) {
+      const l = []; let x = m; for (let i = 0; i < k; i++) { l.push(x % (n + 1)); x = Math.floor(x / (n + 1)); }
+      total++;
+      if (new Set(l).size < k) rep++;
+      if (l.every((v, i) => i === 0 || l[i - 1] >= v)) noCrece++;
+      if (l.every((v, i) => i === 0 || l[i - 1] > v)) decrece++;
+      if (l.reduce((a, b) => a + b, 0) < n) menor++;
+    }
+    const f = listas0607(n, k);
+    assert.deepEqual([total, rep, noCrece, decrece, menor], [f.total, f.repetidas, f.noCrecientes, f.decrecientes, f.sumaMenor], `n = ${n}, k = ${k}`);
+    assert.equal(f.repetidas, (n + 1) ** k - fact(n + 1) / fact(n + 1 - k));
+    assert.equal(f.sumaMenor, C(n + k - 1, k));
+    assert.notEqual(f.sumaMenor, C(n + k + 1, k + 1), 'la respuesta a mano de la d) es C(n + k + 1, k + 1): falla');
+  }
+});
+
+test('Final 2006-07 · p3: 3 × n con losas 1 × 2: 4aₙ₋₂ − aₙ₋₄ (la respuesta a mano 3aₙ₋₂ + 2aₙ₋₄ da 39 con n = 6)', () => {
+  const a = [1, 0, 3, 0]; for (let n = 4; n <= 14; n++) a.push(4 * a[n - 2] - a[n - 4]);
+  assert.deepEqual(a.slice(0, 13), [1, 0, 3, 0, 11, 0, 41, 0, 153, 0, 571, 0, 2131]);
+  for (let m = 0; m <= 6; m++) assert.equal(domino3(m), a[2 * m]);
+  assert.equal(3 * a[4] + 2 * a[2], 39);
+});
+
+test('Final 2006-07 · p4: los subgrupos de los grupos cíclicos ℤₙ (n ≤ 12) son todos cíclicos', () => {
+  for (let n = 1; n <= 12; n++) for (let m = 0; m < 1 << n; m++) {
+    if (!(m & 1)) continue; // contiene al 0
+    const H = [...Array(n).keys()].filter((x) => (m >> x) & 1);
+    if (!H.every((x) => H.every((y) => (m >> ((x + y) % n)) & 1))) continue; // cerrado bajo la suma (finito: basta)
+    assert.ok(H.some((g) => H.every((x) => [...Array(n).keys()].some((t) => (t * g) % n === x))), `n = ${n}, H = ${H}`);
+  }
+});
+
+test('Final 2006-07 · p5: 12 divide al producto de las diferencias, y k^(n−k) también (n ≤ 7)', () => {
+  let s = 11; const azar = () => (s = (s * 1103515245 + 12345) % 2147483648) % 60 - 30;
+  for (let prueba = 0; prueba < 3000; prueba++) {
+    const n = 4 + (prueba % 4), a = Array.from({ length: n }, azar);
+    let prod = 1n; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) prod *= BigInt(a[j] - a[i]);
+    if (n === 4) assert.equal(prod % 12n, 0n);
+    for (let k = 2; k <= n - 1; k++) assert.equal(prod % BigInt(k) ** BigInt(n - k), 0n, `${a}, k = ${k}`);
+  }
+});
