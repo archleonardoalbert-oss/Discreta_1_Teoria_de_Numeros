@@ -59,7 +59,8 @@ export default {
       id: 'cod-casos', tipo: 'casos', enunciado: 'Con la codificación de la conferencia ($\\delta(q_i, X_j) = (q_k, X_l, D_m) \\mapsto 0^i10^j10^k10^l10^m$; $X_1 = 0$, $X_2 = 1$, $X_3 = \\$$; $D_1$ = izquierda, $D_2$ = derecha, $D_3$ = quieto): longitud del código de una regla, o un número leído de un código.',
       caso: (rng) => {
         const i = entero(rng, 1, 6), j = entero(rng, 1, 3), k = entero(rng, 1, 6), l = entero(rng, 1, 3), m = entero(rng, 1, 3);
-        const regla = `$\\delta(q_{${i}}, ${NUM.simbolos[j - 1]}) = (q_{${k}}, ${NUM.simbolos[l - 1]}, ${MOV[m]})$`;
+        const sim = (n) => (NUM.simbolos[n - 1] === '$' ? '\\$' : NUM.simbolos[n - 1]);
+        const regla = `$\\delta(q_{${i}}, ${sim(j)}) = (q_{${k}}, ${sim(l)}, \\text{${MOV[m]}})$`;
         const cod = codigoTransicion(NUM, `q${i}`, NUM.simbolos[j - 1], `q${k}`, NUM.simbolos[l - 1], MOVN[m]);
         if (rng() < 0.5) return { dato: `símbolos del código de ${regla}`, respuesta: i + j + k + l + m + 4, p: { t: 'l', cod } };
         const q = uno(rng, ['i', 'k']); return { dato: `en <code>${cod}</code>, ¿cuánto vale $${q}$?`, respuesta: q === 'i' ? i : k, p: { t: q, cod } };

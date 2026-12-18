@@ -53,7 +53,7 @@ const centro = (Gr, g, hueco) => { const [x, y] = posicion(Gr, g, 0, hueco); ret
 export default {
   id: '8-7-repeticion',
   titulo: 'Letras repetidas',
-  origen: 'Multiconjuntos y permutaciones con repetición de la Conferencia 8, con su ejemplo k!^{(k−1)!} | (k!)!, y el teorema de las particiones en categorías con tamaños fijos.',
+  origen: 'Multiconjuntos y permutaciones con repetición de la Conferencia 8, con su ejemplo $k!^{(k-1)!} \\mid (k!)!$, y el teorema de las particiones en categorías con tamaños fijos.',
   pregunta: '¿Cuántas palabras distintas se forman reordenando <span class="v">a a a b b b</span>? Si las seis letras fueran distintas serían $6! = 720$. Pero intercambiar dos a no cambia nada…',
   puente: 'Ahora los objetos que se reparten son todos iguales: solo importa cuántos van a cada caja. La próxima parada lo resuelve con estrellas y barras.',
   escena: {

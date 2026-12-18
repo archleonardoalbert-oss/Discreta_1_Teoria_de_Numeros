@@ -58,7 +58,7 @@ export default {
             resultado: R`La afirmación es verdadera: $v$ no es divisible ni por $2$ ni por $3$, y $9^{1684} - 7^{52688} \equiv 0 \pmod{10}$.`,
             ideas: [
               { idea: 'Coprimo con $n$ = ningún primo de $n$ lo divide', texto: R`Para $(v, 6) = 1$ basta mirar módulo $2$ y módulo $3$. Descomponer el módulo en primos reduce una pregunta a varias más fáciles.` },
-              { idea: 'Buscar la potencia que da $\pm 1$', texto: R`Si $a^k \equiv 1$ (o $-1$), los exponentes se reducen dividiendo por $k$. $9 \equiv -1$ y $7^2 \equiv -1 \pmod{10}$ resuelven exponentes enormes al instante.` },
+              { idea: 'Buscar la potencia que da $\\pm 1$', texto: R`Si $a^k \equiv 1$ (o $-1$), los exponentes se reducen dividiendo por $k$. $9 \equiv -1$ y $7^2 \equiv -1 \pmod{10}$ resuelven exponentes enormes al instante.` },
               { idea: 'Suma de cifras', texto: R`Como $10 \equiv 1 \pmod 3$ (y $\pmod 9$), un número es congruente con la suma de sus cifras módulo $3$ y módulo $9$.` },
             ],
           },
@@ -238,7 +238,7 @@ export default {
           ideas: [
             { idea: 'Elevar para alcanzar el exponente de Fermat', texto: R`Si tienes $x^k \equiv y$ y $k$ divide a $p - 1$, eleva a $\frac{p-1}{k}$: aparece $x^{p-1} \equiv 1$. Así se convierten congruencias de potencias en información concreta.` },
             { idea: 'El signo sobrevive a potencias impares', texto: R`$(-1)^{\text{impar}} = -1$. Por eso importa que $\frac{P-1}{4}$ sea impar: es exactamente donde se usa $P \equiv 5 \pmod 8$.` },
-            { idea: '$1 \equiv -1$ solo módulo $2$', texto: R`Llegar a $1 \equiv -1 \pmod p$ es una contradicción para todo primo impar. Es un final típico de estos argumentos.` },
+            { idea: '$1 \\equiv -1$ solo módulo $2$', texto: R`Llegar a $1 \equiv -1 \pmod p$ es una contradicción para todo primo impar. Es un final típico de estos argumentos.` },
           ],
         },
       }],
@@ -380,7 +380,7 @@ export default {
           resultado: R`$(a^n - 1, a^m - 1) = a^{(n,m)} - 1$ para $a \gt 1$.`,
           ideas: [
             { idea: 'Euclides en los exponentes', texto: R`Si una operación «respeta» la división con resto (aquí, $a^n - 1 \equiv a^r - 1$), el algoritmo de Euclides se traslada y el mcd del resultado es la imagen del mcd. Sirve también para mcd de números de Fibonacci.` },
-            { idea: '$x \equiv 1 \pmod{x - 1}$', texto: R`Todo número es $\equiv 1$ módulo él mismo menos uno. Con potencias, esto convierte $a^{qm + r}$ en $a^r$.` },
+            { idea: '$x \\equiv 1 \\pmod{x - 1}$', texto: R`Todo número es $\equiv 1$ módulo él mismo menos uno. Con potencias, esto convierte $a^{qm + r}$ en $a^r$.` },
             { idea: 'Hipótesis olvidadas', texto: R`El enunciado olvida $a \gt 1$. Prueba los casos extremos ($a = 1$) para descubrir hipótesis que faltan.` },
           ],
         },

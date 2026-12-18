@@ -207,7 +207,7 @@ export default {
       id: 'cu-dem', tipo: 'demostrar', enunciado: 'Demuestra que la tabla rechaza toda cadena con más 1 que 0.',
       solucion: [
         { texto: 'Cada vuelta tacha exactamente un 0 y un 1.', porque: 'Así funciona $q_0 \\to q_1 \\to q_2$.' },
-        { texto: 'Cuando ya no quedan 0, $q_0$ salta las X; si encuentra un 1, no tiene regla para él.', porque: 'En $q_0$ solo hay reglas para 0, X y $.' },
+        { texto: 'Cuando ya no quedan 0, $q_0$ salta las X; si encuentra un 1, no tiene regla para él.', porque: 'En $q_0$ solo hay reglas para 0, X y el blanco.' },
         { texto: 'Con más 1 que 0 queda algún 1 sin tachar: se traba en $q_0$, que no es final.', porque: 'Rechaza.' },
       ],
     },

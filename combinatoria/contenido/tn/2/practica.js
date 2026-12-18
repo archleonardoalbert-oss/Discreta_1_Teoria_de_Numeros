@@ -347,7 +347,7 @@ export default {
           ideas: [
             { idea: 'La solución general es una progresión', texto: R`$(x_0 + kb, y_0 - ka)$ son puntos equiespaciados: un punto de partida más $k$ veces un vector fijo. Verla así convierte preguntas geométricas en preguntas sobre enteros $k$.` },
             { idea: 'Parametrizar para pasar a una sola variable', texto: R`Describir la recta con un parámetro $t$ convierte «longitud del segmento» en «longitud de un intervalo de $t$». Un problema en el plano pasa a ser un problema en la recta real.` },
-            { idea: 'Un intervalo de longitud $\ge 1$ contiene un entero', texto: R`Es un principio pequeño pero potente: cada vez que un parámetro recorre un tramo de longitud $\ge 1$, toca un entero.` },
+            { idea: 'Un intervalo de longitud $\\ge 1$ contiene un entero', texto: R`Es un principio pequeño pero potente: cada vez que un parámetro recorre un tramo de longitud $\ge 1$, toca un entero.` },
           ],
         },
       }],
@@ -410,7 +410,7 @@ export default {
           resultado: R`Si $a^n \mid b^n$ entonces $a \mid b$.`,
           ideas: [
             { idea: 'Normalizar por el mcd', texto: R`Escribir $a = da'$, $b = db'$ con $(a', b') = 1$ quita lo común y deja la parte «difícil» entre coprimos. Es el primer movimiento cuando una divisibilidad involucra potencias o productos de $a$ y $b$.` },
-            { idea: 'Si $x \mid y$ y $(x, y) = 1$, entonces $x = \pm 1$', texto: R`Un número que divide a otro con el que es primo relativo divide a $1$. Muchas demostraciones terminan así.` },
+            { idea: 'Si $x \\mid y$ y $(x, y) = 1$, entonces $x = \\pm 1$', texto: R`Un número que divide a otro con el que es primo relativo divide a $1$. Muchas demostraciones terminan así.` },
             { idea: 'Los casos con cero, aparte', texto: R`La división por el mcd exige números no nulos. Despacha primero los casos triviales con $0$ y luego trabaja tranquilo.` },
           ],
         },

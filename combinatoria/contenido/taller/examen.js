@@ -283,7 +283,7 @@ RETOS_EXAMEN.push(
     ejemplos: [['111', '111$111111'], ['1', '1$11'], ['', '$']],
     casos: () => Array.from({ length: 41 }, (_, n) => '1'.repeat(n)), esperado: (w) => `${w}$${w}${w}`,
     pistas: ['Escribe primero el <code>$</code> al final.', 'Por cada 1 de la izquierda (tachándolo con X), añade dos unos al final.', 'Al terminar, las X vuelven a ser 1.'],
-    idea: 'Pone el $ al final. Mientras quede un 1 sin tachar antes del $, lo tacha con X y escribe dos 1 al final de la cinta. Cuando llega al $ sin encontrar ninguno, vuelve hacia la izquierda cambiando las X por 1.',
+    idea: 'Pone el <code>$</code> al final. Mientras quede un 1 sin tachar antes del <code>$</code>, lo tacha con X y escribe dos 1 al final de la cinta. Cuando llega al <code>$</code> sin encontrar ninguno, vuelve hacia la izquierda cambiando las X por 1.',
     referencia: m(`
       # 1ⁿ → 1ⁿ$1²ⁿ (Discreta II, Prueba Final A, pregunta 4)
       inicial: s0

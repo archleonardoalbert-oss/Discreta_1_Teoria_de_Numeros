@@ -216,7 +216,7 @@ export default {
           ideas: [
             { idea: 'Inducción por «cambio de monedas»', texto: R`En el paso inductivo, transforma la escritura de $n$ en la de $n+1$ con un intercambio local que sume $1$. Cada intercambio posible es un caso.` },
             { idea: 'Combinaciones que valen 1', texto: R`$1 = 5 - 4 = 4 \cdot 4 - 5 \cdot 3$: buscar combinaciones de los valores que den $1$ es la clave (en el Libro II verás que existen porque $\mcd(4,5) = 1$).` },
-            { idea: 'La hipótesis $n \ge n_0$ trabaja en el paso', texto: R`$n \ge 12$ no es solo para la base: garantiza que hay suficientes monedas para el intercambio. Si un caso del paso parece imposible, mira qué te da la cota.` },
+            { idea: 'La hipótesis $n \\ge n_0$ trabaja en el paso', texto: R`$n \ge 12$ no es solo para la base: garantiza que hay suficientes monedas para el intercambio. Si un caso del paso parece imposible, mira qué te da la cota.` },
           ],
         },
       }],

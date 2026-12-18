@@ -85,8 +85,8 @@ export default {
     { tipo: 'formal', fuente: 'Conferencia 7', titulo: 'Teorema', tex: 'Si $A_1, A_2, \\ldots, A_n$ son conjuntos finitos disjuntos por pares entonces $\\left|\\bigcup_{i=1}^n A_i\\right| = |A_1 \\cup A_2 \\cup \\cdots \\cup A_n| = \\sum_{i=1}^n |A_i|$.' },
     { tipo: 'demo', titulo: 'Del principio al teorema', plan: 'La conferencia no lo demuestra. Se hace por inducción en $n$, usando el principio con dos conjuntos.<span class="anadido">Demostración añadida: la conferencia enuncia el teorema sin probarlo.</span>', pasos: [
       { texto: 'Para $n = 1$ no hay nada que probar.', porque: 'La unión de un solo conjunto es él mismo.' },
-      { texto: 'Supuesto cierto para $n - 1$, sea $B = A_1 \\cup \\cdots \\cup A_{n-1}$. Entonces $B \\cap A_n = \\bigcup_{i<n} (A_i \\cap A_n) = \\emptyset$.', porque: 'La intersección se distribuye sobre la unión, y cada $A_i \\cap A_n$ es vacío por ser disjuntos por pares.' },
-      { texto: '$|B \\cup A_n| = |B| + |A_n| = \\sum_{i<n} |A_i| + |A_n|$.', porque: 'El principio de la suma con dos conjuntos, y la hipótesis de inducción para $|B|$.' },
+      { texto: 'Supuesto cierto para $n - 1$, sea $B = A_1 \\cup \\cdots \\cup A_{n-1}$. Entonces $B \\cap A_n = \\bigcup_{i \\lt n} (A_i \\cap A_n) = \\emptyset$.', porque: 'La intersección se distribuye sobre la unión, y cada $A_i \\cap A_n$ es vacío por ser disjuntos por pares.' },
+      { texto: '$|B \\cup A_n| = |B| + |A_n| = \\sum_{i \\lt n} |A_i| + |A_n|$.', porque: 'El principio de la suma con dos conjuntos, y la hipótesis de inducción para $|B|$.' },
     ] },
   ],
   tecnicas: [
