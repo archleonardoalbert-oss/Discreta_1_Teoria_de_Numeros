@@ -5,10 +5,10 @@
 **Una biblioteca visual e interactiva para estudiar Matemática Discreta**
 Teoría de Números · Combinatoria · Máquinas de Turing y decidibilidad
 
-![Versión](https://img.shields.io/badge/versión-4.2.0-f4d345?style=flat-square)
+![Versión](https://img.shields.io/badge/versión-4.3.0-f4d345?style=flat-square)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-5fd4e8?style=flat-square)
 ![Sin conexión](https://img.shields.io/badge/funciona-sin%20internet-b48cff?style=flat-square)
-![Pruebas](https://img.shields.io/badge/pruebas-304%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
+![Pruebas](https://img.shields.io/badge/pruebas-327%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
 
 <img src="docs/capturas/portada.webp" alt="Portada: el reloj de restos rodea el título, y el curso se presenta en cuatro capítulos" width="860">
 
@@ -56,13 +56,13 @@ dejaste**: la misma parada y la misma etapa, el mismo ejercicio o la misma pregu
 
 ### Con el ejecutable (recomendado)
 
-En la carpeta [`Ejecutables/`](Ejecutables) está la versión 4.2.0, con toda la web dentro:
+En la carpeta [`Ejecutables/`](Ejecutables) está la versión 4.3.0, con toda la web dentro:
 
 | Sistema | Archivo |
 |---|---|
-| Windows 10 u 11 (64 bits) | `curso_DiscretaI_y_computabilidad_v4.2.0.exe` |
-| Linux x86-64, cualquier distribución | `curso_DiscretaI_y_computabilidad_v4.2.0_linux` |
-| macOS 11 o posterior (Intel y Apple Silicon) | `curso_DiscretaI_y_computabilidad_v4.2.0_mac.dmg` |
+| Windows 10 u 11 (64 bits) | `curso_DiscretaI_y_computabilidad_v4.3.0.exe` |
+| Linux x86-64, cualquier distribución | `curso_DiscretaI_y_computabilidad_v4.3.0_linux` |
+| macOS 11 o posterior (Intel y Apple Silicon) | `curso_DiscretaI_y_computabilidad_v4.3.0_mac.dmg` |
 
 Un doble clic abre el navegador con la biblioteca, en los tres sistemas. El programa sirve las páginas solo a tu propio equipo
 (puerto 8840 o siguientes) y se cierra solo unos minutos después de cerrar la última pestaña. El progreso
@@ -71,7 +71,7 @@ de los retos se guarda en el navegador.
 - **Windows:** la primera vez aparece «Windows protegió su PC», porque el programa no está firmado. Pulsa
   «Más información» y luego «Ejecutar de todas formas».
 - **Linux:** si el doble clic no hace nada, dale permiso de ejecución con
-  `chmod +x curso_DiscretaI_y_computabilidad_v4.2.0_linux`.
+  `chmod +x curso_DiscretaI_y_computabilidad_v4.3.0_linux`.
 - **macOS:** abre el `.dmg` y haz doble clic en la app (o arrástrala a Aplicaciones). La primera vez macOS
   avisa de que no puede comprobar el desarrollador: pulsa «Aceptar», ve a *Ajustes del Sistema → Privacidad
   y seguridad* y elige «Abrir igualmente». En macOS 14 o anterior basta con clic derecho → Abrir.
@@ -239,8 +239,22 @@ Cada libro reúne las ideas de una conferencia en **paradas**. Cada parada se re
 | **Míralo** | La animación, paso a paso y con un texto en cada paso. Se avanza, se retrocede y se repite. |
 | **Tócalo** | Deslizadores y clics sobre la escena para probar otros casos y buscar dónde falla. |
 | **Entiéndelo** | Idea → ejemplo con números → símbolos pieza a pieza → enunciado literal de la conferencia → demostración. |
-| **Demuéstralo** | Retos corregidos: calcular, elegir, manipular la escena y demostrar. |
+| **Demuéstralo** | Cinco retos por parada para comprobar que la idea se entendió: varios casos, elige, verdadero o falso, ¿dónde falla? y demuestra. |
 | **Lo siguiente** | El puente hacia la próxima parada. |
+
+### Los retos de cada parada
+
+Los retos están pensados para repasar y confirmar, no para adivinar:
+
+| Tipo | Qué pide |
+|---|---|
+| **Varios casos** | Cuatro datos generados al azar que se resuelven con la misma regla. Solo se aprueba acertándolos todos, así que acertar por suerte no sirve; «Otros casos» genera datos nuevos. |
+| **Elige** | Las opciones cambian de orden en cada visita y cada opción incorrecta es un error típico, con su explicación. Algunos piden marcar todas las correctas. |
+| **Verdadero o falso** | Un bloque de afirmaciones parecidas entre sí; cada una muestra su porqué al corregir. |
+| **¿Dónde falla?** | Un razonamiento con un paso equivocado que hay que señalar. |
+| **Demuestra** | Una demostración con su solución modelo, paso a paso y con el porqué de cada paso. |
+
+Cada respuesta de «varios casos» se contrasta en las pruebas con una fuerza bruta independiente.
 
 Las demostraciones citan la conferencia paso a paso. Junto a cada paso aparece el **porqué**: el resultado
 que se usa en esa implicación. Al final de cada parada, una sección recoge las **técnicas reutilizables**
@@ -367,12 +381,16 @@ número produce siempre el mismo dibujo, y las pruebas pueden recorrer cada esce
 ### Pruebas
 
 ```sh
-node --test tests/*.test.mjs      # 304 pruebas, solo necesita Node.js 18 o posterior
+node --test tests/*.test.mjs      # 327 pruebas, solo necesita Node.js 18 o posterior
 sh tests/navegador.sh             # portada, paradas, prácticas, exámenes y taller en Chromium
+node herramientas/barrido-formato.cjs   # cada parada y página en Chromium, en busca de fórmulas sin renderizar
 ```
 
 Comprueban, entre otras cosas:
 - la aritmética del núcleo;
+- que los retos de cada parada cumplen las reglas (tipos, distractores explicados, casos variados) y que
+  cada caso generado coincide con la fuerza bruta;
+- que todas las fórmulas del contenido, y las de los casos generados, se renderizan sin errores;
 - las respuestas de todas las clases prácticas y de todos los exámenes, por fuerza bruta;
 - que cada máquina de Turing reconoce lo que dice, o falla como se afirma;
 - que cada escena dibuja todos sus pasos con todas sus entradas, sin textos fuera del lienzo;
@@ -382,7 +400,7 @@ Comprueban, entre otras cosas:
 ### Ejecutables
 
 ```sh
-PYTHON_DMG=python-con-pycdlib empaquetar/construir.sh 4.2.0   # Go 1.22+, rsvg-convert, llvm-lipo, rcodesign
+PYTHON_DMG=python-con-pycdlib empaquetar/construir.sh 4.3.0   # Go 1.22+, rsvg-convert, llvm-lipo, rcodesign
 ```
 
 Genera el `.exe` de Windows, el binario de Linux y el `.dmg` de macOS (app universal, firmada ad-hoc), con la web dentro. Sirven solo en `127.0.0.1` y usan los
