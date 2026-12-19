@@ -1,6 +1,7 @@
 import { CIAN, GRIS, ORO, VIOLETA, ROSA, ROJO, mezcla } from '../../motor/colores.js';
 import { caja, linea, orbe, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const techo = (m, n) => Math.ceil(m / n);
@@ -71,15 +72,5 @@ export default {
     { titulo: 'Palomas y casillas', texto: 'Para probar que «dos cosas coinciden en algo», toma las cosas como palomas y los valores posibles de ese algo como casillas. Si hay más cosas que valores, dos coinciden.' },
     { titulo: 'Cuenta las casillas con cuidado', texto: 'A veces hay $n$ casillas pero dos no pueden estar ocupadas a la vez, y en realidad son $n - 1$. Eso pasa en el ejemplo de los conocidos.' },
   ],
-  retos: [
-    { id: 'meses', tipo: 'calcular', enunciado: '¿Cuántas personas hacen falta, como mínimo, para asegurar que 3 cumplen años el mismo mes?', respuesta: 25, pistas: ['Con 24 puede haber 2 por mes.'], explicacion: '$\\lceil \\frac{25}{12} \\rceil = 3$, y con 24 no se garantiza.' },
-    { id: 'calcetines', tipo: 'calcular', enunciado: 'En un cajón hay calcetines de 4 colores. ¿Cuántos hay que sacar a ciegas para asegurar un par del mismo color?', respuesta: 5, pistas: ['Las casillas son los colores.'], explicacion: '5 calcetines en 4 colores: dos coinciden. Con 4 podrían ser todos distintos.' },
-    { id: 'cuatro', tipo: 'manipular', enunciado: 'En la escena, con 3 casillas, pon el menor número de palomas que garantiza una casilla con 4.', cumple: (e) => e.n === 3 && e.m === 10, pendiente: (e) => (e.n !== 3 ? 'Pon 3 casillas.' : `Con ${e.m} palomas se garantizan ${techo(e.m, 3)}.`), pistas: ['Hace falta $m > 3 \\cdot 3$.'], explicacion: '$m = 10$: $\\lceil 10/3 \\rceil = 4$. Con 9 pueden ir 3, 3, 3.' },
-    { id: 'cual', tipo: 'elegir', enunciado: 'El palomar asegura que en 13 personas dos nacieron el mismo mes. ¿Dice cuáles?', opciones: ['No: solo asegura que existen', 'Sí: las dos primeras', 'Sí: las de enero', 'Solo si son más de 24'], correcta: 0, explicacion: 'Es un principio de existencia: garantiza que algo ocurre sin decir dónde.' },
-    { id: 'cuadrado', tipo: 'demostrar', enunciado: 'Demuestra que si se eligen 5 puntos dentro de un cuadrado de lado 2, hay dos a distancia como mucho $\\sqrt{2}$.', pistas: ['Parte el cuadrado en 4 cuadrados de lado 1.'], solucion: [
-      { texto: 'Divide el cuadrado en 4 cuadrados de lado 1.', porque: 'Las casillas.' },
-      { texto: 'Hay 5 puntos y 4 cuadrados: dos puntos caen en el mismo cuadrado pequeño.', porque: 'Principio del palomar.' },
-      { texto: 'Dos puntos de un cuadrado de lado 1 están a distancia como mucho su diagonal, $\\sqrt{2}$.', porque: 'La diagonal es la mayor distancia dentro de un cuadrado.' },
-    ] },
-  ],
+  retos: RETOS['9-5-palomar'],
 };

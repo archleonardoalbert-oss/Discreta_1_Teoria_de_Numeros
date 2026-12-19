@@ -3,6 +3,7 @@ import { caja, linea, luz, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { recta, salto } from '../../motor/recta.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('1-4-divisibilidad');
@@ -78,15 +79,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'divisores-12', tipo: 'calcular', enunciado: '¿Cuántos divisores positivos tiene 12?', respuesta: 6, pistas: ['¿Qué saltos caen justo en 12?'], explicacion: '1, 2, 3, 4, 6 y 12.' },
-    { id: 'saltos', tipo: 'calcular', enunciado: '¿Cuántos saltos de 7 hacen falta para llegar exactamente a 91?', respuesta: 13, pistas: ['$91 = 7 \\cdot q$.'], explicacion: '$91 = 7 \\cdot 13$.' },
-    { id: 'tres-a-la-vez', tipo: 'manipular', enunciado: 'En la escena, con $a = 4$, elige un $b$ mayor que 20 al que $a$ divida.', cumple: (e) => e.a === 4 && e.b > 20 && e.b % 4 === 0, pendiente: (e) => (e.a !== 4 ? 'Pon a = 4.' : `${e.b} ${e.b % 4 === 0 ? 'es múltiplo de 4, pero no mayor que 20' : 'no es múltiplo de 4'}.`), pistas: ['Múltiplos de 4: 24, 28…'], explicacion: 'Los saltos de 4 caen justo en 24, 28, 32 o 36.' },
-    { id: 'falso', tipo: 'elegir', enunciado: '¿Cuál de estas afirmaciones es falsa?', opciones: ['Si $a \\mid b$ entonces $a \\le b$ siempre', 'Si $a \\mid b$ y $b \\mid c$ entonces $a \\mid c$', 'Todo $a \\neq 0$ divide a 0', 'Si $a \\mid b$ y $b \\ne 0$, entonces $|a| \\le |b|$'], correcta: 0, explicacion: 'Con $b = 0$ falla: $5 \\mid 0$ y $5 > 0$. La versión correcta pide $b \\neq 0$ y usa valores absolutos.' },
-    { id: 'suma', tipo: 'demostrar', enunciado: 'Demuestra que si $a \\mid b$ y $a \\mid c$, entonces $a \\mid b + c$.', pistas: ['Escribe cada hipótesis como igualdad.'], solucion: [
-      { texto: '$b = aq_1$ y $c = aq_2$ con $q_1, q_2 \\in \\mathbb{Z}$.', porque: 'Definición de divide.' },
-      { texto: '$b + c = a(q_1 + q_2)$.', porque: 'Factor común.' },
-      { texto: '$q_1 + q_2 \\in \\mathbb{Z}$, así que $a \\mid b + c$.', porque: 'Los enteros son cerrados bajo la suma. En la recta: $q_1$ saltos y luego $q_2$ más.' },
-    ] },
-  ],
+  retos: RETOS['1-4-divisibilidad'],
 };

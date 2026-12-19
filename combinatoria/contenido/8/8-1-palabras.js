@@ -1,6 +1,7 @@
 import { CIAN, GRIS, ORO, VIOLETA, ROSA, mezcla } from '../../motor/colores.js';
 import { caja, linea, luz, orbe, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const L = 'abcd';
@@ -118,15 +119,5 @@ export default {
     { titulo: '¿Quién elige y entre qué?', texto: 'En estos problemas siempre hay alguien que elige (posiciones, objetos, personas) y un menú (letras, cajas, opciones). La respuesta es $(\\text{menú})^{(\\text{quienes eligen})}$. Si te sale al revés, pregúntate quién decide.' },
     { titulo: 'Con o sin repetición', texto: 'Si una opción se puede usar varias veces, es una palabra: $n^k$. Si no, es una variación: $n(n-1)\\cdots(n-k+1)$.' },
   ],
-  retos: [
-    { id: 'contrasenas', tipo: 'calcular', enunciado: 'Una contraseña tiene 4 cifras del 0 al 9 y se pueden repetir. ¿Cuántas contraseñas hay?', respuesta: 10000, pistas: ['Cada posición tiene 10 opciones.'], explicacion: '$10^4 = 10\\,000$: palabras de tamaño 4 en un alfabeto de 10 letras.' },
-    { id: 'regalos', tipo: 'calcular', enunciado: 'Se reparten 5 regalos distintos entre 3 niños, y un niño puede quedarse sin regalo. ¿De cuántas formas?', respuesta: 243, pistas: ['¿Quién elige? Cada regalo elige un niño.'], explicacion: 'Cada uno de los 5 regalos elige entre 3 niños: $3^5 = 243$.' },
-    { id: 'ochenta-y-uno', tipo: 'manipular', enunciado: 'En la escena, busca $n$ y $k$ que den exactamente <span class="o">81</span> palabras.', cumple: (e) => e.n ** e.k === 81, pendiente: (e) => `Ahora hay ${e.n ** e.k}.`, pistas: ['$81 = 3^4$.'], explicacion: '3 letras y 4 posiciones: $3^4 = 81$.' },
-    { id: 'quien-elige', tipo: 'elegir', enunciado: 'Se reparten 4 camisetas distintas entre 6 jugadores (un jugador puede llevarse varias). ¿Cuántas formas hay?', opciones: ['$4^6$', '$6^4$', '$\\binom{6}{4}$', '$V^6_4$'], correcta: 1, porQueNo: { 0: 'Ahí cada jugador elegiría camiseta, pero un jugador puede llevarse varias o ninguna.', 2: 'Las camisetas son distintas y se pueden repetir jugadores.', 3: 'En una variación un jugador no puede llevarse dos camisetas.' }, explicacion: 'Quien elige es cada camiseta (4), y elige entre 6 jugadores: $6^4 = 1296$.' },
-    { id: 'biyeccion', tipo: 'demostrar', enunciado: 'Demuestra que el número de funciones $f : \\{1, \\ldots, n\\} \\to \\{1, \\ldots, k\\}$ es $k^n$.', pistas: ['Una función es un reparto: el elemento $i$ va a la «caja» $f(i)$.'], solucion: [
-      { texto: 'Una función queda determinada por la lista $(f(1), f(2), \\ldots, f(n))$.', porque: 'Dos funciones son iguales si coinciden en cada elemento.' },
-      { texto: 'Esa lista es una palabra de tamaño $n$ en el alfabeto $\\{1, \\ldots, k\\}$, y cualquier palabra define una función.', porque: 'No hay ninguna restricción sobre los valores.' },
-      { texto: 'Por el teorema de las palabras hay $k^n$.', porque: 'Biyección entre funciones y palabras.' },
-    ] },
-  ],
+  retos: RETOS['8-1-palabras'],
 };

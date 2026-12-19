@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, mezcla } from '../../motor/colores.js';
 import { caja, linea, luz, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { combinaciones } from '../../nucleo/cuentas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const FILA_Y = 410;
@@ -146,15 +147,5 @@ export default {
     { titulo: 'Iguales en distintas: estrellas y barras', texto: 'Objetos iguales en cajas distintas: $\\binom{n+k-1}{k-1}$. Es la fórmula de las soluciones enteras no negativas de $x_1 + \\cdots + x_k = n$.' },
     { titulo: 'Mínimos: resta y reparte', texto: 'Si la categoría $i$ debe recibir al menos $m_i$, da primero esos $m_i$ y reparte libremente lo que queda: $x_i = y_i + m_i$ con $y_i \\ge 0$.' },
   ],
-  retos: [
-    { id: 'caramelos', tipo: 'calcular', enunciado: '¿Cuántas soluciones tiene $x_1 + x_2 + x_3 + x_4 = 10$ con todos los $x_i \\ge 0$ enteros?', respuesta: 286, pistas: ['Estrellas y barras con $n = 10$, $k = 4$.'], explicacion: '$\\binom{13}{3} = 286$.' },
-    { id: 'minimos', tipo: 'calcular', enunciado: '¿Y con todos los $x_i \\ge 1$?', respuesta: 84, pistas: ['Sin categorías vacías.'], explicacion: '$\\binom{9}{3} = 84$.' },
-    { id: 'construye', tipo: 'manipular', enunciado: 'Con $n = 7$ y $k = 3$, en el paso 4, construye con clics el reparto <span class="o">(2, 0, 5)</span>.', cumple: (e) => e.n === 7 && e.k === 3 && reparto(barrasDe(e, 7, 3), 7, 3).join() === '2,0,5', pendiente: (e) => (e.n !== 7 || e.k !== 3 ? 'Pon $n = 7$ y $k = 3$.' : `Ahora es (${reparto(barrasDe(e, 7, 3), 7, 3).join(', ')}).`), pistas: ['Las dos barras tienen que quedar juntas, después de 2 luces.'], explicacion: '★★||★★★★★: las barras en los huecos 3 y 4.' },
-    { id: 'distintos', tipo: 'elegir', enunciado: 'Se reparten 5 libros <em>distintos</em> entre 3 personas. ¿Sirve estrellas y barras?', opciones: ['No: con objetos distintos importa cuál va a cada una, son $3^5$', 'Sí: $\\binom{7}{2}$', 'Sí, pero sin vacías: $\\binom{4}{2}$', 'No: son $\\binom{5}{3}$'], correcta: 0, explicacion: 'Estrellas y barras es para objetos <em>iguales</em>. Con objetos distintos, cada uno elige caja: $3^5$ (parada 1).' },
-    { id: 'multiconj', tipo: 'demostrar', enunciado: 'Demuestra que el número de multiconjuntos de tamaño $r$ con elementos de un conjunto de $n$ tipos es $\\binom{n+r-1}{r}$.', pistas: ['Un multiconjunto queda dado por la multiplicidad de cada tipo.'], solucion: [
-      { texto: 'Un multiconjunto de tamaño $r$ sobre $n$ tipos es una lista $(m_1, \\ldots, m_n)$ con $m_i \\ge 0$ y $\\sum m_i = r$.', porque: 'Definición de multiconjunto: la función multiplicidad.' },
-      { texto: 'Eso es repartir $r$ objetos iguales en $n$ categorías: $\\binom{r+n-1}{n-1}$.', porque: 'Estrellas y barras.' },
-      { texto: 'Por la simetría, $\\binom{n+r-1}{n-1} = \\binom{n+r-1}{r}$.', porque: '$(n - 1) + r = n + r - 1$.' },
-    ] },
-  ],
+  retos: RETOS['8-8-estrellas'],
 };

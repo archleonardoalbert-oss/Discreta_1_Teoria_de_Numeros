@@ -5,6 +5,7 @@ import { grafo } from '../../motor/cinta.js';
 import { TERMINA_A } from '../10/maquinas.js';
 import { TRES } from '../10/10-7-aceptar.js';
 import { cable, codigo, lamparas, maquina } from './dibujos.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 /** El esquema de la Figura 4: S es «transformar la pregunta» seguido de R. */
@@ -123,14 +124,5 @@ export default {
     { titulo: 'La dirección importa', texto: 'Para probar que $B$ es indecidible, reduce PARADA a $B$ (de lo conocido a lo nuevo). Mostrar que un decididor de PARADA resolvería $B$ no dice nada malo de $B$.' },
     { titulo: 'Transformar sin ejecutar', texto: 'La transformación debe terminar siempre: solo puede escribir código. Si para construir la instancia necesitas ejecutar $M$, la construcción no vale.' },
   ],
-  retos: [
-    { id: 'direccion', tipo: 'elegir', enunciado: 'Quieres probar que el problema $B$ es indecidible. ¿Qué tienes que mostrar?', opciones: ['Que un decididor de $B$ permitiría decidir PARADA', 'Que un decididor de PARADA permitiría decidir $B$', 'Que $B$ es reconocible', 'Que $B$ y PARADA son iguales'], correcta: 0, explicacion: 'Se reduce PARADA a $B$: si $B$ fuera fácil, PARADA también lo sería.' },
-    { id: 'finales', tipo: 'elegir', enunciado: 'En el Ejemplo 6, ¿por qué $M\'$ acepta $w$ exactamente cuando $M$ se detiene con $w$?', opciones: ['Porque todos sus estados son finales y tiene las mismas reglas que $M$', 'Porque $M\'$ simula a $M$ dos veces', 'Porque $M\'$ nunca se detiene', 'Porque $M\'$ ignora $w$'], correcta: 0, explicacion: 'Se traba donde $M$, y cualquier estado donde se trabe es final.' },
-    { id: 'hola-orden', tipo: 'elegir', enunciado: 'En el Ejemplo 7, ¿por qué $Q$ descarta lo que imprime $P$?', opciones: ['Para que $Q$ no pueda saludar antes de que $P$ termine', 'Para ir más rápido', 'Porque $P$ no imprime nada', 'Por estética'], correcta: 0, explicacion: 'Si $P$ imprimiera «hola mundo» y no terminara, $Q$ saludaría sin que $P$ termine, y la equivalencia fallaría.' },
-    { id: 'imprime-algo', tipo: 'demostrar', enunciado: 'Demuestra que es indecidible saber si un programa $P$, con entrada $x$, llega a ejecutar una línea concreta, por ejemplo la última.', pistas: ['Construye un programa que solo llegue a su última línea si $P$ termina.'], solucion: [
-      { texto: 'Supón que existe llega_al_final(P, x). Para decidir si $P$ termina con $x$, escribe $Q$ = «ejecutar $P$ con $x$; luego, una última línea vacía».', porque: 'Solo se escribe el texto de $Q$.' },
-      { texto: '$Q$ llega a su última línea $\\iff$ $P$ termina con $x$.', porque: 'La última línea va después de ejecutar $P$.' },
-      { texto: 'llega_al_final(Q, x) decidiría PARADA. Contradicción.', porque: 'Reducción de PARADA al problema nuevo.' },
-    ] },
-  ],
+  retos: RETOS['11-8-reducir'],
 };

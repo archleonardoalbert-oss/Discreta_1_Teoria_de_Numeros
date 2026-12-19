@@ -20,7 +20,7 @@ export default {
     { idea: 'Primos en dos factorizaciones', texto: R`Un primo de un lado tiene que estar en el otro: es el paso clave de la unicidad del Teorema Fundamental.` },
   ],
   'cor-potencia': [
-    { idea: '$p | a^k \Rightarrow p | a$', texto: R`Las potencias no esconden primos nuevos: los primos de $a^k$ son los de $a$. Así se prueba que $\sqrt 2$ es irracional ($2 | a^2 \Rightarrow 2 | a$).` },
+    { idea: '$p | a^k \\Rightarrow p | a$', texto: R`Las potencias no esconden primos nuevos: los primos de $a^k$ son los de $a$. Así se prueba que $\sqrt 2$ es irracional ($2 | a^2 \Rightarrow 2 | a$).` },
     { idea: 'Y luego $p^k | a^k$', texto: R`Si $p | a$, cada copia de $a$ aporta un $p$: el exponente se multiplica por $k$.` },
   ],
   'teo-fundamental': [

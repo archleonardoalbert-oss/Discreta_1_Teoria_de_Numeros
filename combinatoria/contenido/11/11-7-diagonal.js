@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, ROJO, BLANCO, TEXTO, mezcla } from '../
 import { caja, linea, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { ovalo } from './dibujos.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 /** La tabla de la conferencia (filas M1..M4) y dos filas más. true = «para». */
@@ -115,15 +116,5 @@ export default {
     { titulo: 'Diagonalizar', texto: 'Para probar que una lista no contiene algo, construye ese algo eligiendo, en la posición $i$, lo contrario de lo que hace el elemento $i$ de la lista.' },
     { titulo: 'Tres niveles', texto: 'Ante un lenguaje nuevo, pregúntate en qué nivel está: ¿decidible?, ¿reconocible pero no decidible?, ¿ni siquiera reconocible? El Teorema 3 conecta los tres.' },
   ],
-  retos: [
-    { id: 'fila-d', tipo: 'calcular', enunciado: 'En la tabla de la conferencia, ¿en cuántas de las 4 primeras columnas dice «para» la fila de $D$?', respuesta: 2, pistas: ['Voltea la diagonal: para, no, para, no.'], explicacion: 'La fila de $D$ es no, para, no, para: 2.' },
-    { id: 'diagonal-tocar', tipo: 'manipular', enunciado: 'En el paso 6, haz que la fila de $D$ diga «para» en las 6 columnas.', cumple: (e) => filaD(tablaDe(e)).every(Boolean), pendiente: (e) => `La fila de D dice «para» en ${filaD(tablaDe(e)).filter(Boolean).length} de 6.`, pistas: ['$D$ para en la columna $i$ cuando $M_i$ no para con su propio código.'], explicacion: 'Pon «no» en toda la diagonal.' },
-    { id: 'cantor', tipo: 'elegir', enunciado: '¿Qué resultado de Cantor usa la misma idea?', opciones: ['Que hay más números reales que naturales', 'Que hay infinitos primos', 'Que √2 es irracional', 'Que todo conjunto finito es numerable'], correcta: 0, explicacion: 'El argumento diagonal: un real que difiere del real $i$-ésimo en la cifra $i$-ésima.' },
-    { id: 'tres-niveles', tipo: 'elegir', enunciado: '¿En qué nivel está $A_{MT}$?', opciones: ['Reconocible pero no decidible', 'Decidible', 'Ni siquiera reconocible', 'No es un lenguaje'], correcta: 0, explicacion: 'U lo reconoce; que no es decidible se demuestra en la próxima parada, reduciendo PARADA.' },
-    { id: 'no-cabe', tipo: 'demostrar', enunciado: 'Demuestra que el conjunto de todos los lenguajes sobre {0, 1} no se puede poner en una lista $L_1, L_2, \\ldots$', pistas: ['Ordena las cadenas $w_1, w_2, \\ldots$ y diagonaliza.'], solucion: [
-      { texto: 'Ordena las cadenas binarias $w_1, w_2, \\ldots$ y supón que los lenguajes están en una lista $L_1, L_2, \\ldots$', porque: 'Reducción al absurdo.' },
-      { texto: 'Define $L = \\{w_i \\mid w_i \\notin L_i\\}$.', porque: 'Diagonal: en la casilla $i$, lo contrario de $L_i$.' },
-      { texto: '$L$ difiere de cada $L_i$ en la cadena $w_i$, así que no está en la lista. Contradicción: no hay tal lista.', porque: 'Como las máquinas sí caben en una lista, hay lenguajes que ninguna máquina reconoce.' },
-    ] },
-  ],
+  retos: RETOS['11-7-diagonal'],
 };

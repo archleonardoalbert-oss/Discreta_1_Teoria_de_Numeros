@@ -4,6 +4,7 @@ import { ev } from '../../motor/tiempo.js';
 import { hora, reloj } from '../../motor/reloj.js';
 import { mcd, mod, phi } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('5-7-euler');
@@ -58,15 +59,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'e10', tipo: 'calcular', enunciado: '¿Qué resto deja $3^{4}$ al dividir entre 10?', respuesta: 1, pistas: ['$\\varphi(10) = 4$.'], explicacion: '$81 \\equiv 1$.' },
-    { id: 'cifra', tipo: 'calcular', enunciado: '¿Cuál es la última cifra de $7^{2023}$?', respuesta: 3, pistas: ['$7^4 \\equiv 1 \\pmod{10}$ y $2023 = 4 \\cdot 505 + 3$.'], explicacion: '$7^{2023} \\equiv 7^3 = 343 \\equiv 3$.' },
-    { id: 'choque', tipo: 'manipular', enunciado: 'En la escena, con $n = 15$, elige un $a$ que provoque choques.', cumple: (e) => e.n === 15 && mcd(Math.min(e.a, 14), 15) > 1, pendiente: (e) => (e.n !== 15 ? 'Pon $n = 15$.' : `(${Math.min(e.a, 14)}, 15) = 1: baraja.`), pistas: ['Un múltiplo de 3 o de 5.'], explicacion: 'Por ejemplo $a = 3$ o $a = 5$.' },
-    { id: 'fermat', tipo: 'elegir', enunciado: '¿Qué teorema sale del de Euler al tomar $n = p$ primo?', opciones: ['El pequeño teorema de Fermat', 'El de Wilson', 'El chino del resto', 'Ninguno'], correcta: 0, explicacion: '$\\varphi(p) = p - 1$.' },
-    { id: 'demo', tipo: 'demostrar', enunciado: 'Demuestra que si $(a, n) = 1$, multiplicar un SRR por $a$ da otro SRR.', pistas: ['Comprueba que siguen siendo primos relativos con $n$ y que no chocan.'], solucion: [
-      { texto: 'Si $(k, n) = 1$ y $(a, n) = 1$, entonces $(ak, n) = 1$.', porque: 'Un primo que divida a $n$ y a $ak$ dividiría a $a$ o a $k$ (Euclides).' },
-      { texto: 'Si $ak_i \\equiv ak_j$, se cancela $a$: $k_i \\equiv k_j$.', porque: 'Cancelación con $(a, n) = 1$.' },
-      { texto: 'Son $\\varphi(n)$ números primos relativos con $n$ e incongruentes: un SRR.', porque: 'Definición.' },
-    ] },
-  ],
+  retos: RETOS['5-7-euler'],
 };

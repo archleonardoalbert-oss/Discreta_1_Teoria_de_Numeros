@@ -3,6 +3,7 @@ import { linea, orbe, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { mcd, mod } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('5-2-ecuacion');
@@ -64,15 +65,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'una', tipo: 'calcular', enunciado: 'Resuelve $5x \\equiv 3 \\pmod 7$ con $0 \\le x < 7$.', respuesta: 2, pistas: ['Prueba valores.'], explicacion: '$5 \\cdot 2 = 10 \\equiv 3$.' },
-    { id: 'cuantas', tipo: 'calcular', enunciado: '¿Cuántas soluciones módulo 20 tiene $8x \\equiv 12 \\pmod{20}$?', respuesta: 4, pistas: ['$(8, 20) = 4$ y $4 \\mid 12$.'], explicacion: 'Cuatro: $x \\equiv 4, 9, 14, 19$.' },
-    { id: 'tres', tipo: 'manipular', enunciado: 'En la escena, construye una ecuación con exactamente 3 soluciones.', cumple: (e) => soluciones(Math.min(e.a, e.n - 1), Math.min(e.b, e.n - 1), e.n).length === 3, pendiente: (e) => `Ahora tiene ${soluciones(Math.min(e.a, e.n - 1), Math.min(e.b, e.n - 1), e.n).length}.`, pistas: ['Necesitas $(a, n) = 3$ y $3 \\mid b$.'], explicacion: 'Por ejemplo $3x \\equiv 0 \\pmod 9$, o $6x \\equiv 3 \\pmod 9$.' },
-    { id: 'cuando', tipo: 'elegir', enunciado: '¿Cuándo tiene $ax \\equiv b \\pmod n$ solución única módulo $n$?', opciones: ['Cuando $(a, n) = 1$', 'Siempre', 'Cuando $b = 1$', 'Cuando $a \\mid b$'], correcta: 0, explicacion: 'Corolario de la conferencia: $d = 1$ solución.' },
-    { id: 'demo', tipo: 'demostrar', enunciado: 'Demuestra que si $ax \\equiv b \\pmod n$ tiene solución, entonces $(a, n) \\mid b$.', pistas: ['Escribe la congruencia como igualdad.'], solucion: [
-      { texto: '$ax - b = kn$ para algún entero $k$.', porque: 'Definición de congruencia.' },
-      { texto: '$b = ax - kn$.', porque: 'Despejar.' },
-      { texto: '$d = (a, n)$ divide a $a$ y a $n$, así que divide a $b$.', porque: 'Divide a toda combinación lineal.' },
-    ] },
-  ],
+  retos: RETOS['5-2-ecuacion'],
 };

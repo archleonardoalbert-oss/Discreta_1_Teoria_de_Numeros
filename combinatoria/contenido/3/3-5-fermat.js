@@ -4,6 +4,7 @@ import { ev } from '../../motor/tiempo.js';
 import { esPrimo } from '../../nucleo/aritmetica.js';
 import { collar, collares } from '../4/4-4-fermat.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('3-5-fermat');
@@ -66,15 +67,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'filas7', tipo: 'calcular', enunciado: 'Con 7 cuentas y 2 colores, ¿cuántas filas de 7 collares hay?', respuesta: 18, pistas: ['$2^7 - 2 = 126$.'], explicacion: '$\\frac{126}{7} = 18$.' },
-    { id: 'resto', tipo: 'calcular', enunciado: '¿Qué resto deja $3^{10}$ al dividir entre 11?', respuesta: 1, pistas: ['Fermat con $p = 11$.'], explicacion: '$11 \\nmid 3$, así que $3^{10} \\equiv 1$.' },
-    { id: 'corta', tipo: 'manipular', enunciado: 'En la escena, elige un número de cuentas en el que aparezca alguna fila de tamaño distinto de 1 y de $p$.', cumple: (e) => collares(e.p).some((g) => g.length !== 1 && g.length !== e.p), pendiente: (e) => `Con ${e.p} todas las filas tienen 1 o ${e.p}.`, pistas: ['Un compuesto: 4 o 6.'], explicacion: 'Con 4, el collar 0101 solo tiene 2 giros distintos.' },
-    { id: 'hipotesis', tipo: 'elegir', enunciado: '¿Por qué hace falta $p \\nmid a$ para pasar de $p \\mid a^p - a$ a $a^{p-1} \\equiv 1$?', opciones: ['Para poder usar el lema de Euclides y quitar el factor $a$', 'Porque si no, $a^p$ es negativo', 'Por estética', 'Para que $a$ sea primo'], correcta: 0, explicacion: 'Con $a = p$: $p \\mid p^p - p$, pero $p^{p-1} \\equiv 0$, no 1.' },
-    { id: 'tres', tipo: 'demostrar', enunciado: 'Demuestra que $n^3 - n$ es múltiplo de 3 para todo entero $n$.', pistas: ['Es el corolario con $p = 3$.'], solucion: [
-      { texto: 'El corolario dice $p \\mid a^p - a$ para todo entero $a$ y todo primo $p$.', porque: 'Conferencia 3.' },
-      { texto: 'Con $p = 3$ y $a = n$: $3 \\mid n^3 - n$.', porque: 'Sustitución.' },
-      { texto: 'Con collares: los $n^3$ collares de 3 cuentas y $n$ colores, menos los $n$ lisos, se agrupan de 3 en 3.', porque: 'La misma idea, con $n$ colores.' },
-    ] },
-  ],
+  retos: RETOS['3-5-fermat'],
 };

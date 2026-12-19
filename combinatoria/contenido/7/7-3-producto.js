@@ -1,6 +1,7 @@
 import { CIAN, GRIS, ORO, VIOLETA, ROSA, BLANCO } from '../../motor/colores.js';
 import { linea, luz, orbe, tex, texto, trazo } from '../../motor/primitivas.js';
 import { ev } from '../../motor/tiempo.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const LET = 'abcde';
@@ -114,10 +115,5 @@ export default {
     { titulo: 'Codifica como una cadena', texto: 'Si cada objeto se describe con una cadena de longitud fija, con un número fijo de opciones por posición, contar objetos es multiplicar.' },
     { titulo: '¿Suma o producto?', texto: '«Uno <em>u</em> otro caso» → suma. «Una decisión <em>y luego</em> otra» → producto.' },
   ],
-  retos: [
-    { id: 'menu', tipo: 'calcular', enunciado: 'Un menú tiene 4 entrantes, 5 platos fuertes y 3 postres. ¿Cuántas comidas distintas de entrante, plato y postre hay?', respuesta: 60, pistas: ['Tres decisiones, una detrás de otra.'], explicacion: '$4 \\cdot 5 \\cdot 3 = 60$.' },
-    { id: 'diez', tipo: 'calcular', enunciado: '¿Cuántos subconjuntos tiene un conjunto de 10 elementos?', respuesta: 1024, pistas: ['$2^{10}$.'], explicacion: '$2^{10} = 1024$.' },
-    { id: 'treinta-y-dos', tipo: 'manipular', enunciado: 'Pon en la escena un conjunto con 32 subconjuntos y haz clic en la hoja que es $\\{a, c, e\\}$.', cumple: (e) => e.n === 5 && e.estado.marcada === '10101', pendiente: (e) => (e.n !== 5 ? 'Primero ajusta el número de elementos.' : 'Busca la cadena que corresponde a {a, c, e} y haz clic en ella.'), pistas: ['$2^5 = 32$.', '$\\{a, c, e\\}$ es 1 0 1 0 1.'], explicacion: 'Cinco preguntas, la cadena 10101.' },
-    { id: 'suma-producto', tipo: 'elegir', enunciado: 'Para viajar de La Habana a Matanzas hay 3 guaguas y 2 trenes. ¿Cuántas formas hay de hacer el viaje en un solo transporte?', opciones: ['$3 \\cdot 2 = 6$', '$3 + 2 = 5$', '$2^5$', '$3^2$'], correcta: 1, explicacion: 'Es guagua <em>o</em> tren, no las dos cosas: se suma.' },
-  ],
+  retos: RETOS['7-3-producto'],
 };

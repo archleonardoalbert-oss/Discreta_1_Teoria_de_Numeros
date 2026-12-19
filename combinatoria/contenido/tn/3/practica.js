@@ -35,7 +35,7 @@ export default {
           aprendes: {
             resultado: R`Si $a^n - 1$ es primo, entonces $a = 2$ y $n$ es primo (los primos de Mersenne). El recíproco es falso: $2^{11} - 1 = 2047 = 23 \cdot 89$.`,
             ideas: [
-              { idea: 'La factorización $x^m - 1 = (x - 1)(x^{m-1} + \dots + 1)$', texto: R`Es LA descomposición de las potencias menos uno. Cada vez que veas $a^n - 1$ (o $a^n - b^n$), piensa en ella: hace visible el factor $a - 1$ y, si $n = rs$, el factor $a^r - 1$.` },
+              { idea: 'La factorización $x^m - 1 = (x - 1)(x^{m-1} + \\dots + 1)$', texto: R`Es LA descomposición de las potencias menos uno. Cada vez que veas $a^n - 1$ (o $a^n - b^n$), piensa en ella: hace visible el factor $a - 1$ y, si $n = rs$, el factor $a^r - 1$.` },
               { idea: 'Para probar «no es primo», exhibe un divisor intermedio', texto: R`Un primo solo tiene los divisores $1$ y él mismo. Basta un divisor $d$ con $1 \lt d \lt m$; comprobar las dos desigualdades es parte de la prueba.` },
               { idea: 'Experimentar para encontrar la factorización', texto: R`Si no ves la descomposición, calcula unos casos y mira qué número divide a todos. El patrón te dice qué factor buscar.` },
             ],
@@ -281,7 +281,7 @@ export default {
         aprendes: {
           resultado: R`Para $n \gt 2$ hay un primo $p$ con $n \lt p \lt n!$.`,
           ideas: [
-            { idea: '«$\pm 1$» esquiva a todos los divisores', texto: R`$M \pm 1$ no es divisible por ningún divisor $\gt 1$ de $M$. Con $M = n!$ o $M = p_1 \cdots p_k$ se obtienen números sin primos pequeños.` },
+            { idea: '«$\\pm 1$» esquiva a todos los divisores', texto: R`$M \pm 1$ no es divisible por ningún divisor $\gt 1$ de $M$. Con $M = n!$ o $M = p_1 \cdots p_k$ se obtienen números sin primos pequeños.` },
             { idea: 'Revisar dónde se usa cada hipótesis', texto: R`$n \gt 2$ solo sirve para que $n! - 1 \gt 1$. Encontrar el papel de cada hipótesis comprueba la demostración.` },
           ],
         },

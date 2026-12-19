@@ -1,6 +1,7 @@
 import W, { factorialMod } from '../3/3-4-wilson.js';
 import { esPrimo } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const D = deParada('5-5-wilson');
 
@@ -29,15 +30,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'w17', tipo: 'calcular', enunciado: '¿Qué resto deja $16!$ al dividir entre 17?', respuesta: 16, pistas: ['$-1 \\equiv 16$.'], explicacion: 'Wilson: $16! \\equiv -1 \\equiv 16 \\pmod{17}$.' },
-    { id: 'w15', tipo: 'calcular', enunciado: '¿Qué resto deja $15!$ al dividir entre 17?', respuesta: 1, pistas: ['$16! = 16 \\cdot 15!$ y $16 \\equiv -1$.'], explicacion: '$-1 \\equiv 16! \\equiv -15!$, así que $15! \\equiv 1$.' },
-    { id: 'compuesto', tipo: 'manipular', enunciado: 'En la escena, busca un $p$ compuesto con el que $(p - 1)! \\equiv 0$.', cumple: (e) => !esPrimo(e.p) && factorialMod(e.p) === 0, pendiente: (e) => (esPrimo(e.p) ? `${e.p} es primo.` : `(${e.p} − 1)! ≡ ${factorialMod(e.p)}.`), pistas: ['Cualquier compuesto mayor que 4.'], explicacion: 'Con $n = ab$ compuesto y $n > 4$, $a$ y $b$ (o $a$ y $2a$) aparecen en $(n-1)!$.' },
-    { id: 'menos-uno', tipo: 'elegir', enunciado: '¿Por qué $p - 1$ es su propio inverso módulo $p$?', opciones: ['Porque $(p - 1)^2 = p^2 - 2p + 1 \\equiv 1$', 'Porque $p - 1$ es par', 'Porque $p - 1 < p$', 'No lo es'], correcta: 0, explicacion: '$p - 1 \\equiv -1$ y $(-1)^2 = 1$.' },
-    { id: 'demo', tipo: 'demostrar', enunciado: 'Demuestra que si $x^2 \\equiv 1 \\pmod p$ con $p$ primo, entonces $x \\equiv \\pm 1$.', pistas: ['Factoriza $x^2 - 1$.'], solucion: [
-      { texto: '$p \\mid x^2 - 1 = (x - 1)(x + 1)$.', porque: 'Definición de congruencia.' },
-      { texto: '$p \\mid x - 1$ o $p \\mid x + 1$.', porque: 'Lema de Euclides.' },
-      { texto: 'Es decir, $x \\equiv 1$ o $x \\equiv -1 \\pmod p$.', porque: 'Definición de congruencia.' },
-    ] },
-  ],
+  retos: RETOS['5-5-wilson'],
 };

@@ -3,6 +3,7 @@ import { caja, linea, luz, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { reloj } from '../../motor/reloj.js';
 import { llavesChinas, mcd, mod, restoChino } from '../../nucleo/aritmetica.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const EJ = { restos: [2, 3, 2], modulos: [3, 5, 7] };
@@ -141,15 +142,5 @@ export default {
     { titulo: 'Llaves (bases que se anulan)', texto: 'Para resolver varias condiciones a la vez, construye una pieza por condición que cumpla la suya y no estorbe a las demás. Luego combínalas. Es la misma idea que la interpolación de Lagrange.' },
     { titulo: 'Contar en vez de construir', texto: 'Si una función entre dos conjuntos del mismo tamaño no repite valores, llega a todos. Para probar que una solución existe, a veces basta ver que no puede haber dos.' },
   ],
-  retos: [
-    { id: 'tres-cinco', tipo: 'calcular', enunciado: '¿Qué número entre 0 y 14 deja resto 1 al dividir entre 3 y resto 4 al dividir entre 5?', respuesta: 4, pistas: ['Mira la casilla (1, 4) de la rejilla.'], explicacion: '$4 = 3 + 1 = 0 \\cdot 5 + 4$.' },
-    { id: 'llave', tipo: 'calcular', enunciado: 'Para los módulos 3, 5 y 7, ¿cuál es la llave del reloj de 5 (el número entre 0 y 104 que vale 1 módulo 5 y 0 módulo 3 y 7)?', respuesta: 21, pistas: ['Tiene que ser múltiplo de 21.'], explicacion: '$21 \\equiv 1 \\pmod 5$ y es múltiplo de 3 y de 7.' },
-    { id: 'casilla', tipo: 'manipular', enunciado: 'Con $m = 5$ y $n = 7$, elige en el paso 3 los restos de 23 (módulo 5 y módulo 7).', cumple: (e) => e.m === 5 && e.n === 7 && e.ra === 3 && e.rb === 2, pendiente: (e) => (e.m !== 5 || e.n !== 7 ? 'Pon m = 5 y n = 7.' : `Esa casilla es ${restoChino([e.ra, e.rb], [5, 7]).x}.`), pistas: ['$23 = 5 \\cdot 4 + 3 = 7 \\cdot 3 + 2$.'], explicacion: 'La casilla (3, 2) guarda el 23.' },
-    { id: 'coprimos', tipo: 'elegir', enunciado: '¿Por qué con módulos 4 y 6 no hay solución para $x \\equiv 1 \\pmod 4$, $x \\equiv 0 \\pmod 6$?', opciones: ['Porque el primero pide $x$ impar y el segundo $x$ par', 'Porque 4 < 6', 'Porque hay demasiadas soluciones', 'Sí hay solución'], correcta: 0, explicacion: 'Los dos relojes comparten el factor 2 y piden paridades distintas: esa casilla nunca se pisa.' },
-    { id: 'unica', tipo: 'demostrar', enunciado: 'Demuestra que si $m$ y $n$ son coprimos, dos números $0 \\le x < y < mn$ no pueden tener los mismos restos módulo $m$ y módulo $n$.', pistas: ['Mira $y - x$.'], solucion: [
-      { texto: 'Si tienen los mismos restos, $m \\mid y - x$ y $n \\mid y - x$.', porque: 'Mismo resto ⟺ la diferencia es múltiplo.' },
-      { texto: 'Como $\\text{mcd}(m, n) = 1$, $mn \\mid y - x$.', porque: 'Libro II: si dos coprimos dividen a un número, su producto también.' },
-      { texto: 'Pero $0 < y - x < mn$: contradicción.', porque: 'Un múltiplo positivo de $mn$ es al menos $mn$.' },
-    ] },
-  ],
+  retos: RETOS['5-4-chino'],
 };

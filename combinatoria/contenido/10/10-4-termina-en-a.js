@@ -4,6 +4,7 @@ import { ev } from '../../motor/tiempo.js';
 import { cintaEditable, editarEntrada, grafo, maquinaEnMarcha, tabla } from '../../motor/cinta.js';
 import { ejecutar } from '../../nucleo/turing.js';
 import { TERMINA_A as M } from './maquinas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const DUR_PASO = 1050;
@@ -61,15 +62,5 @@ export default {
     { titulo: 'Buscar el final', texto: 'Una máquina encuentra el final de la entrada avanzando hasta el primer blanco. Es la primera rutina de casi todas las máquinas.' },
     { titulo: 'Rechazar sin decir nada', texto: 'No hace falta un estado de rechazo: basta con no poner regla. La máquina se traba en un estado no final y eso ya es rechazar.' },
   ],
-  retos: [
-    { id: 'pasos-abba', tipo: 'calcular', enunciado: '¿Cuántos pasos da la máquina con la entrada <b>abba</b> hasta trabarse?', respuesta: 6, pistas: ['4 pasos para llegar al blanco, 1 para volver, 1 más en q1.'], explicacion: '4 (avanzar) + 1 (retroceder) + 1 (leer la a y pasar a q2) = 6.' },
-    { id: 'pasos-n', tipo: 'calcular', enunciado: 'Con una cadena de 10 letras que termina en b, ¿cuántos pasos da antes de trabarse?', respuesta: 11, pistas: ['En q1 ya no hay regla para b.'], explicacion: '10 pasos hasta el blanco y 1 para retroceder: en q1 lee b y se traba.' },
-    { id: 'escribe-acepta', tipo: 'manipular', enunciado: 'En el paso 4, escribe una cadena de al menos 5 letras que la máquina acepte y que tenga exactamente una a.', cumple: (e) => { const w = e.estado.entrada; return w.length >= 5 && w.split('a').length === 2 && ejecutar(M, w).fin === 'acepta'; }, pendiente: (e) => `Ahora la cinta tiene «${e.estado.entrada || 'ε'}».`, pistas: ['La única a tiene que ir al final.'], explicacion: 'bbbba: la única a, al final.' },
-    { id: 'por-que-traba', tipo: 'elegir', enunciado: '¿Cómo rechaza esta máquina una cadena que termina en b?', opciones: ['Se traba en q1, que no es final', 'Entra en un estado de rechazo', 'Se queda dando vueltas', 'Borra la cinta'], correcta: 0, explicacion: 'No hay regla para (q1, b): se detiene en q1, que no es final.' },
-    { id: 'termina-ab', tipo: 'demostrar', enunciado: 'Diseña una máquina que reconozca las cadenas sobre {a, b} que terminan en <b>ab</b>.', pistas: ['Igual que antes, pero al volver hay que mirar dos casillas.'], solucion: [
-      { texto: '$q_0$: con a o b, avanzar a la derecha; con ∗, retroceder y pasar a $q_1$.', porque: 'Buscar el final.' },
-      { texto: '$q_1$: con b, retroceder y pasar a $q_2$. Sin regla para a.', porque: 'La última letra tiene que ser b.' },
-      { texto: '$q_2$: con a, quedarse y pasar a $q_3$, que es final. Sin regla para b ni ∗.', porque: 'La penúltima tiene que ser a; si no hay penúltima, se lee ∗ y se traba.' },
-    ] },
-  ],
+  retos: RETOS['10-4-termina-en-a'],
 };

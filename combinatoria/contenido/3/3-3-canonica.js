@@ -4,6 +4,7 @@ import { ev, mix } from '../../motor/tiempo.js';
 import { esPrimo, factorizar } from '../../nucleo/aritmetica.js';
 import { hojas, arbol } from './arbol.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('3-3-canonica');
@@ -60,15 +61,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'exp', tipo: 'calcular', enunciado: '¿Cuál es el exponente del 2 en la forma canónica de 720?', respuesta: 4, pistas: ['$720 = 16 \\cdot 45$.'], explicacion: '$720 = 2^4 \\cdot 3^2 \\cdot 5$.' },
-    { id: 'q', tipo: 'calcular', enunciado: 'El primo 101 se escribe como $6q \\pm 1$. ¿Cuánto vale $q$?', respuesta: 17, pistas: ['$6 \\cdot 17 = 102$.'], explicacion: '$101 = 6 \\cdot 17 - 1$.' },
-    { id: 'tres-torres', tipo: 'manipular', enunciado: 'En la escena, elige un $n$ cuya forma canónica tenga 4 primos distintos.', cumple: (e) => factorizar(e.n).length === 4, pendiente: (e) => `Tiene ${factorizar(e.n).length}.`, pistas: ['El menor es $2 \\cdot 3 \\cdot 5 \\cdot 7$.'], explicacion: '210, 420, 630…' },
-    { id: 'reciproco', tipo: 'elegir', enunciado: '¿Es primo todo número de la forma $6q + 1$?', opciones: ['No: 25 = 6 · 4 + 1 es compuesto', 'Sí, siempre', 'Solo si q es par', 'Solo si q es primo'], correcta: 0, explicacion: 'El lema va en un solo sentido: los primos están en esas columnas, pero no todo lo que hay en ellas es primo.' },
-    { id: 'lema', tipo: 'demostrar', enunciado: 'Demuestra que todo primo $p > 3$ es de la forma $6q \\pm 1$.', pistas: ['Divide $p$ entre 6.'], solucion: [
-      { texto: '$p = 6q + r$ con $r \\in \\{0, 1, 2, 3, 4, 5\\}$.', porque: 'Algoritmo de la división.' },
-      { texto: 'Si $r = 0, 2, 4$, $p$ es par; si $r = 3$, $3 \\mid p$. Como $p > 3$ es primo, nada de eso puede pasar.', porque: 'Un primo mayor que 3 no es múltiplo de 2 ni de 3.' },
-      { texto: 'Queda $r = 1$ o $r = 5$, es decir $p = 6q + 1$ o $p = 6(q + 1) - 1$.', porque: 'Las columnas que no se tachan.' },
-    ] },
-  ],
+  retos: RETOS['3-3-canonica'],
 };

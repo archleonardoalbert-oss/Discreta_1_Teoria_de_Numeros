@@ -4,6 +4,7 @@ import { ev, mix } from '../../motor/tiempo.js';
 import { cinta, cintaEditable, editarEntrada, grafo, maquinaEnMarcha } from '../../motor/cinta.js';
 import { ejecutar } from '../../nucleo/turing.js';
 import { PALINDROMO_LITERAL as L, PALINDROMO as F } from './maquinas.js';
+import RETOS from './retos.js';
 
 const DUR = 560;
 const dur = (M, w) => (ejecutar(M, w).reglas.length + 2) * DUR;
@@ -101,8 +102,8 @@ export default {
     { tipo: 'demo', titulo: 'La tabla acepta cualquier cadena', plan: 'Se sigue dónde queda cada símbolo.<span class="anadido">Esta revisión no está en la conferencia. Las dos versiones se comprobaron con todas las cadenas de hasta 8 símbolos: la literal acepta las 511; la corregida, exactamente los palíndromos.</span>', pasos: [
       { texto: 'Tras $q_0$, el cabezal 1 está sobre la última letra $w_n$ y el cabezal 2 en la casilla $-1$.', porque: 'La última regla de $q_0$ mueve los dos a la izquierda.' },
       { texto: '$q_1$ escribe $w_n, w_{n-1}, \\ldots, w_1$ en la cinta 2, de izquierda a derecha. El cabezal 2 termina justo a la derecha de $w_1$.', porque: 'La cinta 1 va hacia atrás (−1) y la 2 hacia delante (+1).' },
-      { texto: 'La regla de $q_1$ con (\\$, \\$) deja el cabezal 1 sobre $w_1$ y el 2 sobre la última casilla escrita, que contiene $w_1$.', porque: 'Movimientos +1 y −1.' },
-      { texto: '$q_2$ compara y mueve la cinta 1 a la derecha y la 2 a la izquierda: compara $w_1$ con $w_1$, $w_2$ con $w_2$… Siempre coinciden, y al final las dos leen \\$: acepta.', porque: 'Recorrer hacia atrás una copia invertida da la cadena original.' },
+      { texto: 'La regla de $q_1$ con (<code>$</code>, <code>$</code>) deja el cabezal 1 sobre $w_1$ y el 2 sobre la última casilla escrita, que contiene $w_1$.', porque: 'Movimientos +1 y −1.' },
+      { texto: '$q_2$ compara y mueve la cinta 1 a la derecha y la 2 a la izquierda: compara $w_1$ con $w_1$, $w_2$ con $w_2$… Siempre coinciden, y al final las dos leen <code>$</code>: acepta.', porque: 'Recorrer hacia atrás una copia invertida da la cadena original.' },
       { texto: 'Corrección: rebobinar la cinta 2 hasta su principio (estado $q_1\'$) y comparar con movimientos +1, +1. Ahora se compara $w_i$ con $w_{n+1-i}$.', porque: 'El principio de la cinta 2 contiene $w_n$.' },
     ] },
     { tipo: 'nota', titulo: 'Por qué no ganan poder', texto: 'Una cinta puede simular $k$ cintas guardándolas intercaladas en casillas (una de cada $k$ es de la cinta 1, etc.) y marcando dónde está cada cabezal. Una máquina determinista simula una no determinista recorriendo su árbol de cómputo por niveles. Cuestan más pasos, pero reconocen los mismos lenguajes.<span class="anadido">La conferencia afirma la equivalencia sin dar estas ideas de simulación.</span>' },
@@ -111,15 +112,5 @@ export default {
     { titulo: 'Una cinta auxiliar como memoria', texto: 'Con una segunda cinta puedes guardar una copia, un contador o la pila de un algoritmo, sin estropear la entrada.' },
     { titulo: 'Leer una copia invertida', texto: 'Si copias al revés, para obtener el orden invertido hay que leer la copia en el mismo sentido en que se escribió. Leerla al revés deshace la inversión.' },
   ],
-  retos: [
-    { id: 'pal-4', tipo: 'calcular', enunciado: '¿Cuántos palíndromos de largo 4 hay sobre {a, b}?', respuesta: 4, pistas: ['Las dos primeras letras deciden las dos últimas.'], explicacion: '$2^2 = 4$: aaaa, abba, baab, bbbb.' },
-    { id: 'literal-acepta', tipo: 'calcular', enunciado: '¿Cuántas de las 8 cadenas de largo 3 sobre {a, b} acepta la tabla de la conferencia?', respuesta: 8, pistas: ['Mira el paso 3.'], explicacion: 'Todas: compara cada cadena consigo misma.' },
-    { id: 'discrepa', tipo: 'manipular', enunciado: 'En el paso 7, escribe una cadena de 5 letras en la que las dos versiones de la máquina discrepen.', cumple: (e) => { const w = e.estado.entrada; return w.length === 5 && (ejecutar(L, w).fin === 'acepta') !== (ejecutar(F, w).fin === 'acepta'); }, pendiente: (e) => `Con «${e.estado.entrada || 'ε'}» coinciden o no tiene 5 letras.`, pistas: ['Cualquier cadena de 5 letras que no sea palíndromo.'], explicacion: 'Por ejemplo aabbb: la tabla la acepta y la corregida la rechaza.' },
-    { id: 'no-det', tipo: 'elegir', enunciado: '¿Cuándo acepta una máquina no determinista?', opciones: ['Si alguna rama de su cómputo acepta', 'Si todas las ramas aceptan', 'Si la mayoría acepta', 'Si la primera rama acepta'], correcta: 0, explicacion: 'Basta un camino de elecciones que lleve a aceptar.' },
-    { id: 'sin-segunda', tipo: 'demostrar', enunciado: 'Describe cómo reconocer palíndromos con una sola cinta.', pistas: ['Compara y tacha los extremos.'], solucion: [
-      { texto: 'Lee el primer símbolo $x$, bórralo y recuérdalo en el estado.', porque: 'Memoria en el estado, como en la rotación.' },
-      { texto: 'Ve al último símbolo. Si es distinto de $x$, rechaza; si es igual, bórralo.', porque: 'Se comparan los extremos.' },
-      { texto: 'Vuelve al principio y repite. Si la cinta queda vacía (o queda un símbolo), acepta.', porque: 'Cada vuelta quita dos símbolos que coinciden.' },
-    ] },
-  ],
+  retos: RETOS['10-10-varias-cintas'],
 };

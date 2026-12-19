@@ -3,6 +3,7 @@ import { orbe, tex, texto } from '../../motor/primitivas.js';
 import { ev } from '../../motor/tiempo.js';
 import { bezout, esPrimo, factorizar, mcd } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('3-1-lema-euclides');
@@ -72,15 +73,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'contra', tipo: 'calcular', enunciado: '10 divide a $4 \\cdot b$ pero no a 4 ni a $b$. Da el menor $b > 1$ posible.', respuesta: 5, pistas: ['Al 4 le falta un 5 para tener un 10.'], explicacion: '$4 \\cdot 5 = 20$ y 10 no divide ni a 4 ni a 5.' },
-    { id: 'potencia', tipo: 'calcular', enunciado: 'Si $p$ es primo y $p \\mid a^5$, ¿qué potencia de $p$ divide con seguridad a $a^5$?', respuesta: 5, pistas: ['Primero, $p \\mid a$.'], explicacion: '$p \\mid a$, luego $p^5 \\mid a^5$.' },
-    { id: 'reparte', tipo: 'manipular', enunciado: 'En la escena, busca $p$, $a$, $b$ en los que $p$ divida a $ab$ sin dividir a $a$ ni a $b$, con $p \\ne 6$.', cumple: (e) => e.p !== 6 && seReparte(e.p, e.a, e.b), pendiente: (e) => ((e.a * e.b) % e.p ? `${e.p} no divide a ${e.a * e.b}.` : `${e.p} divide a uno de los factores.`), pistas: ['$p$ tiene que ser compuesto: 10, 12, 4…'], explicacion: 'Por ejemplo $p = 10$, $a = 4$, $b = 15$; o $p = 4$, $a = 2$, $b = 6$.' },
-    { id: 'por-que', tipo: 'elegir', enunciado: 'En la prueba, ¿por qué es $(p, a) = 1$ cuando $p \\nmid a$?', opciones: ['Porque los únicos divisores positivos de $p$ son 1 y $p$, y $p$ no divide a $a$', 'Porque $a < p$', 'Porque $a$ es primo', 'Por el Teorema Fundamental'], correcta: 0, explicacion: 'El mcd es un divisor de $p$: o 1 o $p$; y no puede ser $p$.' },
-    { id: 'tres', tipo: 'demostrar', enunciado: 'Demuestra que si $p$ es primo y $p \\mid abc$, entonces $p$ divide a alguno de los tres.', pistas: ['Agrupa $abc = a(bc)$.'], solucion: [
-      { texto: '$p \\mid a(bc)$, así que $p \\mid a$ o $p \\mid bc$.', porque: 'Lema de Euclides con los factores $a$ y $bc$.' },
-      { texto: 'Si $p \\mid bc$, otra vez: $p \\mid b$ o $p \\mid c$.', porque: 'Lema de Euclides.' },
-      { texto: 'En todos los casos divide a uno de los tres.', porque: 'Es la inducción del teorema para $n$ factores.' },
-    ] },
-  ],
+  retos: RETOS['3-1-lema-euclides'],
 };

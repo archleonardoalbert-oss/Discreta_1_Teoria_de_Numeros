@@ -3,6 +3,7 @@ import { linea, orbe, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { arbol, dibujarArbol, hojas, profundidad } from './arbol.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('3-2-fundamental');
@@ -60,15 +61,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'hojas', tipo: 'calcular', enunciado: '¿Cuántas hojas (contando repeticiones) tiene cualquier árbol de factores de 360?', respuesta: 6, pistas: ['$360 = 2^3 \\cdot 3^2 \\cdot 5$.'], explicacion: '$3 + 2 + 1 = 6$.' },
-    { id: 'mayor', tipo: 'calcular', enunciado: '¿Cuál es el mayor factor primo de 1001?', respuesta: 13, pistas: ['$1001 = 7 \\cdot 143$.'], explicacion: '$1001 = 7 \\cdot 11 \\cdot 13$.' },
-    { id: 'alto', tipo: 'manipular', enunciado: 'En la escena, elige un $n$ cuyo árbol de la izquierda tenga al menos 7 niveles.', cumple: (e) => profundidad(arbol(e.n, 'menor')) >= 7, pendiente: (e) => `Ahora tiene ${profundidad(arbol(e.n, 'menor'))}.`, pistas: ['Muchas piezas: una potencia de 2.'], explicacion: '$256 = 2^8$ da 7 niveles por debajo de la raíz.' },
-    { id: 'falla', tipo: 'elegir', enunciado: 'En los números pares $2, 4, 6, 8, \\ldots$ (sin los impares), 60 = 6 · 10 = 2 · 30, y 6, 10, 2, 30 no se pueden partir en pares más pequeños. ¿Qué falla ahí?', opciones: ['No hay lema de Euclides: 6 divide a 2 · 30 sin dividir a 2 ni a 30', 'No existe la factorización', '60 no es par', 'Nada, la factorización es única'], correcta: 0, explicacion: 'Sin el lema de Euclides la unicidad se pierde: por eso es la pieza clave.' },
-    { id: 'existe', tipo: 'demostrar', enunciado: 'Demuestra que todo $n \\ge 2$ es producto de primos.', pistas: ['Inducción fuerte.'], solucion: [
-      { texto: 'Si $n$ es primo, ya está.', porque: 'Un primo es producto de un solo primo.' },
-      { texto: 'Si no, $n = ab$ con $1 < a, b < n$.', porque: 'Definición de compuesto.' },
-      { texto: 'Por hipótesis de inducción, $a$ y $b$ son productos de primos; juntando, $n$ también.', porque: 'Inducción fuerte: vale para todos los menores que $n$.' },
-    ] },
-  ],
+  retos: RETOS['3-2-fundamental'],
 };

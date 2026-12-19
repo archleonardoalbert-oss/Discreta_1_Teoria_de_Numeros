@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, ROJO, BLANCO, TEXTO, mezcla } from '../
 import { caja, linea, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { cable, codigo, giro, lamparas, maquina } from './dibujos.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const PY = [
@@ -110,14 +111,5 @@ export default {
     { titulo: 'Autorreferencia', texto: 'Para refutar «existe una máquina que predice todo sobre las máquinas», construye una máquina que use esa predicción sobre sí misma y haga lo contrario.' },
     { titulo: 'Las piezas supuestas deben responder siempre', texto: 'Al usar una máquina hipotética como subrutina, comprueba que la construcción termina en cada paso. Aquí funciona porque $H$, por hipótesis, siempre responde.' },
   ],
-  retos: [
-    { id: 'anio', tipo: 'calcular', enunciado: '¿En qué año publicó Turing este resultado?', respuesta: 1936, pistas: ['El mismo año de su artículo de las máquinas.'], explicacion: '1936, en «On Computable Numbers».' },
-    { id: 'que-pregunta', tipo: 'elegir', enunciado: '¿Qué le pregunta $D$ a $H$ cuando recibe $\\langle M \\rangle$?', opciones: ['Si $M$ se detiene con la entrada $\\langle M \\rangle$', 'Si $M$ se detiene con la cadena vacía', 'Si $D$ se detiene', 'Si $M$ acepta alguna cadena'], correcta: 0, explicacion: 'Pregunta por $\\langle M, \\langle M \\rangle \\rangle$: $M$ con su propio código.' },
-    { id: 'r-vs-h', tipo: 'elegir', enunciado: '¿Qué diferencia hay entre $R$ (Teorema 4) y la supuesta $H$?', opciones: ['$R$ puede no detenerse; $H$ siempre se detiene', '$R$ es más rápida', '$H$ simula y $R$ no', 'Ninguna'], correcta: 0, explicacion: '$R$ reconoce PARADA; $H$ la decidiría.' },
-    { id: 'complemento', tipo: 'demostrar', enunciado: 'Usa el Teorema 3 para demostrar que el complemento de PARADA no es reconocible.', pistas: ['PARADA es reconocible y no decidible.'], solucion: [
-      { texto: 'PARADA es reconocible (Teorema 4).', porque: 'La máquina $R$.' },
-      { texto: 'Si su complemento también lo fuera, por el Teorema 3 PARADA sería decidible.', porque: 'Decidible ⟺ ella y su complemento reconocibles.' },
-      { texto: 'Pero PARADA no es decidible (Teorema 5): su complemento no es reconocible.', porque: 'Es el Corolario 6 de la conferencia.' },
-    ] },
-  ],
+  retos: RETOS['11-6-parada'],
 };

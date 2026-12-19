@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, BLANCO, mezcla } from '../../motor/colores.js
 import { caja, circulo, linea, luz, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { combinaciones } from '../../nucleo/cuentas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 
@@ -147,15 +148,5 @@ export default {
     { titulo: 'Desarrollar es escoger', texto: 'Un producto de sumas, desarrollado, es la suma de todas las formas de escoger un término de cada factor. Contar los sumandos de un tipo es un problema de combinatoria.' },
     { titulo: 'Agrupar por lo que no depende del orden', texto: 'Si muchos casos «valen lo mismo», agrúpalos y cuenta cuántos hay en cada grupo. Es la misma idea de la fusión, pero sumando en vez de dividir.' },
   ],
-  retos: [
-    { id: 'coef-5', tipo: 'calcular', enunciado: '¿Cuál es el coeficiente de $a^3b^2$ en $(a + b)^5$?', respuesta: 10, pistas: ['Palabras de tamaño 5 con 2 letras $b$.'], explicacion: '$\\binom{5}{2} = 10$.' },
-    { id: 'coef-2x', tipo: 'calcular', enunciado: '¿Cuál es el coeficiente de $x^2$ en $(2x + 1)^4$?', respuesta: 24, pistas: ['Escoge el $2x$ en 2 paréntesis y el $1$ en los otros 2.', '$\\binom{4}{2} \\cdot 2^2$.'], explicacion: 'Hay $\\binom{4}{2} = 6$ formas de escoger los dos $2x$, y cada una vale $(2x)^2 = 4x^2$: $6 \\cdot 4 = 24$.' },
-    { id: 'veinte', tipo: 'manipular', enunciado: 'En la escena, busca el $n$ cuya columna central tenga <span class="o">20</span> palabras.', cumple: (e) => combinaciones(e.n, Math.floor(e.n / 2)) === 20, pendiente: (e) => `La columna más alta tiene ahora ${combinaciones(e.n, Math.floor(e.n / 2))}.`, pistas: ['$\\binom{6}{3}$.'], explicacion: '$\\binom{6}{3} = 20$: el término $20a^3b^3$ de $(a + b)^6$.' },
-    { id: 'por-que-binom', tipo: 'elegir', enunciado: '¿Por qué el número de palabras con $k$ letras $b$ es $\\binom{n}{k}$ y no $V^n_k$?', opciones: ['Porque las $b$ son todas iguales: solo importa qué posiciones ocupan', 'Porque $V^n_k$ es demasiado grande', 'Porque hay que dividir entre $2^n$', 'Porque las $a$ no cuentan'], correcta: 0, explicacion: 'Una palabra con $k$ letras $b$ queda determinada por el <em>conjunto</em> de sus posiciones. Intercambiar dos $b$ no cambia la palabra.' },
-    { id: 'suma-2n', tipo: 'demostrar', enunciado: 'Demuestra contando que $\\sum_{k=0}^{n} \\binom{n}{k} = 2^n$.', pistas: ['Cuenta los subconjuntos de un conjunto de $n$ elementos de dos formas.'], solucion: [
-      { texto: 'Un conjunto de $n$ elementos tiene $2^n$ subconjuntos.', porque: 'Cada elemento está o no está (Conferencia 7).' },
-      { texto: 'Clasificando los subconjuntos por su tamaño $k$, hay $\\binom{n}{k}$ de cada tamaño.', porque: 'Definición de combinación.' },
-      { texto: 'Los tamaños $0, 1, \\ldots, n$ son casos disjuntos que cubren todo, así que la suma es $2^n$.', porque: 'Principio de la suma.' },
-    ] },
-  ],
+  retos: RETOS['8-2-binomio'],
 };

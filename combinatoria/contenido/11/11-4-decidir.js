@@ -5,6 +5,7 @@ import { cinta, vista } from '../../motor/cinta.js';
 import { ejecutar } from '../../nucleo/turing.js';
 import { TRES } from '../10/10-7-aceptar.js';
 import { cable, giro, lamparas, maquina } from './dibujos.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 /** Dos grafos para CONEXO: uno conexo y otro con dos trozos. Posiciones y aristas. */
@@ -126,15 +127,5 @@ export default {
     { titulo: 'Para decidir, acota', texto: 'Para convertir una búsqueda en un decididor hace falta una cota: «como mucho $|V|$ rondas», «como mucho $n!$ ordenaciones», «como mucho $k$ pasos». Sin cota, la búsqueda solo reconoce.' },
     { titulo: 'Decidible ≠ rápido', texto: 'La decidibilidad solo pregunta si el algoritmo termina. Lo rápido que termina es otra teoría: la complejidad.' },
   ],
-  retos: [
-    { id: 'rondas', tipo: 'calcular', enunciado: 'En el primer grafo del paso 3, ¿en qué ronda se marcan los dos últimos vértices?', respuesta: 3, pistas: ['Ronda 0: el primero. Luego sus vecinos…'], explicacion: 'Rondas: 0 (inicial), 1 (sus dos vecinos), 2 (el del centro), 3 (los dos de la derecha).' },
-    { id: 'k-min', tipo: 'calcular', enunciado: '¿Cuál es el menor $k$ con el que ACEPTA-EN-$k$ responde sí para la máquina del paso 5 y la entrada «ba»?', respuesta: 4, pistas: ['Cuenta los pasos hasta que se traba en $q_2$.'], explicacion: '2 pasos hasta el blanco, 1 para volver y 1 para pasar a $q_2$: 4.' },
-    { id: 'cuatro', tipo: 'manipular', enunciado: 'En el paso 5, pon el menor $k$ con el que la respuesta para «ba» es sí.', cumple: (e) => e.k === 4, pendiente: (e) => `Con k = ${e.k} ${e.k < 4 ? 'aún no le da tiempo' : 'ya acepta, pero hay uno menor'}.`, pistas: ['Son 4 pasos.'], explicacion: '$k = 4$.' },
-    { id: 'callado', tipo: 'elegir', enunciado: '¿Qué puede hacer un reconocedor de $L$ con una cadena que no está en $L$?', opciones: ['Rechazarla o no detenerse nunca', 'Solo rechazarla', 'Aceptarla', 'Solo no detenerse'], correcta: 0, explicacion: 'Lo único prohibido es aceptarla.' },
-    { id: 'finito', tipo: 'demostrar', enunciado: 'Demuestra que todo lenguaje finito es decidible.', pistas: ['Una máquina puede tener la lista dentro.'], solucion: [
-      { texto: 'Sea $L = \\{w_1, \\ldots, w_n\\}$. Construye $M$ = «Con entrada $w$: compara $w$ con $w_1, \\ldots, w_n$; si coincide con alguna, aceptar; si no, rechazar.»', porque: 'La lista es finita: cabe en los estados de la máquina.' },
-      { texto: 'Cada comparación termina, y son $n$: $M$ siempre se detiene.', porque: 'Comparar dos cadenas finitas es un cálculo finito.' },
-      { texto: '$M$ acepta exactamente las cadenas de $L$: es un decididor de $L$.', porque: 'Definición 3.' },
-    ] },
-  ],
+  retos: RETOS['11-4-decidir'],
 };

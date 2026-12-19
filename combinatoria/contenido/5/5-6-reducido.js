@@ -3,6 +3,7 @@ import { caja, linea, tex, texto } from '../../motor/primitivas.js';
 import { ev } from '../../motor/tiempo.js';
 import { factorizar, mcd, phi } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('5-6-reducido');
@@ -57,15 +58,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'p30', tipo: 'calcular', enunciado: '¿Cuánto vale $\\varphi(30)$?', respuesta: 8, pistas: ['1, 7, 11, 13, …'], explicacion: '1, 7, 11, 13, 17, 19, 23, 29.' },
-    { id: 'p32', tipo: 'calcular', enunciado: '¿Cuánto vale $\\varphi(32)$?', respuesta: 16, pistas: ['$32 = 2^5$.'], explicacion: '$2^5 - 2^4 = 16$.' },
-    { id: 'mitad', tipo: 'manipular', enunciado: 'En la escena, elige un $n > 20$ con $\\varphi(n) = n/2$.', cumple: (e) => e.n > 20 && 2 * phi(e.n) === e.n, pendiente: (e) => `φ(${e.n}) = ${phi(e.n)}.`, pistas: ['Las potencias de 2.'], explicacion: '$n = 32$: solo se tachan los pares.' },
-    { id: 'primo', tipo: 'elegir', enunciado: 'Si $\\varphi(n) = n - 1$, entonces:', opciones: ['$n$ es primo', '$n$ es par', '$n$ es una potencia de 2', 'Nada'], correcta: 0, explicacion: 'Todos los números de 1 a $n - 1$ son primos relativos con $n$: no tiene divisores propios.' },
-    { id: 'potencia', tipo: 'demostrar', enunciado: 'Demuestra que $\\varphi(p^k) = p^k - p^{k-1}$.', pistas: ['¿Qué números de 1 a $p^k$ comparten factor con $p^k$?'], solucion: [
-      { texto: 'Un número comparte factor con $p^k$ si y solo si es múltiplo de $p$.', porque: 'El único primo de $p^k$ es $p$.' },
-      { texto: 'Entre 1 y $p^k$ hay $\\frac{p^k}{p} = p^{k-1}$ múltiplos de $p$.', porque: 'Uno de cada $p$.' },
-      { texto: 'Quedan $p^k - p^{k-1}$.', porque: 'Los que no se tachan.' },
-    ] },
-  ],
+  retos: RETOS['5-6-reducido'],
 };

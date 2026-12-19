@@ -3,6 +3,7 @@ import { caja, circulo, linea, luz, tex, texto } from '../../motor/primitivas.js
 import { ev, mix } from '../../motor/tiempo.js';
 import { cinta, grafo, vista } from '../../motor/cinta.js';
 import { ejecutar } from '../../nucleo/turing.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 /** Una máquina con los tres destinos: acepta si termina en a, rechaza la vacía y se queda corriendo si termina en b. */
@@ -100,15 +101,5 @@ export default {
     { titulo: 'Rellenar los huecos de δ', texto: 'Para cambiar lo que pasa cuando una máquina se traba, añade reglas justo en las parejas (estado, símbolo) que no tenían. Las reglas existentes no se tocan, así que el resto del comportamiento se conserva.' },
     { titulo: 'Un ciclo a propósito', texto: 'Un estado que lee cualquier cosa, la deja igual, no se mueve y vuelve a sí mismo es un ciclo infinito. Sirve para que la máquina «no responda» cuando conviene.' },
   ],
-  retos: [
-    { id: 'parada-acepta', tipo: 'calcular', enunciado: 'Con la máquina de la escena y el criterio de parada, ¿cuántas de las cadenas de largo como mucho 2 sobre {a, b} acepta? (Hay 7, contando la vacía.)', respuesta: 4, pistas: ['Para con las que terminan en a y con la vacía.'], explicacion: 'Para con ε, a, aa y ba: 4. Con b, ab y bb corre para siempre.' },
-    { id: 'final-acepta', tipo: 'calcular', enunciado: '¿Y con el criterio de estado final?', respuesta: 3, pistas: ['Ahora la vacía no cuenta.'], explicacion: 'a, aa y ba: 3.' },
-    { id: 'tres-destinos', tipo: 'elegir', enunciado: 'Con el criterio de estado final, ¿qué pasa con una cadena con la que la máquina no se detiene nunca?', opciones: ['Se considera rechazada', 'Se considera aceptada', 'Depende del último estado', 'No tiene sentido preguntarlo'], correcta: 0, explicacion: 'Nunca llega a trabarse en un estado final, así que no se acepta.' },
-    { id: 'ciclo', tipo: 'elegir', enunciado: 'En la transformación de estado final a parada, ¿para qué sirve $q_\\infty$?', opciones: ['Para que la máquina no se detenga donde antes se trababa en un estado no final', 'Para aceptar más cadenas', 'Para que la máquina sea más rápida', 'Para marcar el final de la cinta'], correcta: 0, explicacion: 'Con el criterio de parada, detenerse es aceptar; los atascos no finales deben convertirse en «no parar».' },
-    { id: 'equivalencia', tipo: 'demostrar', enunciado: 'Demuestra que si $L$ lo reconoce una máquina por estado final, también lo reconoce una máquina por parada.', pistas: ['Usa $q_\\infty$.'], solucion: [
-      { texto: 'Sea $M$ la máquina. Construye $M\'$ añadiendo, para cada pareja ($q$, $s$) con $q \\notin F$ y sin regla, la regla $\\delta(q, s) = (q_\\infty, s, 0)$, y $\\delta(q_\\infty, s) = (q_\\infty, s, 0)$ para todo $s$.', porque: 'Es la transformación de la conferencia.' },
-      { texto: '$M\'$ se detiene con $w$ exactamente cuando $M$ se detiene con $w$ en un estado final.', porque: 'Los atascos no finales ahora llevan a un ciclo, y los demás pasos no cambian.' },
-      { texto: 'Por tanto, $M\'$ acepta por parada exactamente $L$.', porque: 'Definición de cada criterio.' },
-    ] },
-  ],
+  retos: RETOS['10-7-aceptar'],
 };

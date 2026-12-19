@@ -3,6 +3,7 @@ import { caja, linea, luz, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { mcd } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('2-1-mcd');
@@ -76,15 +77,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'g-48-36', tipo: 'calcular', enunciado: '¿Cuánto vale $(48, 36)$?', respuesta: 12, pistas: ['Divisores comunes: 1, 2, 3, 4, 6, 12.'], explicacion: '12.' },
-    { id: 'g-neg', tipo: 'calcular', enunciado: '¿Cuánto vale $(-35, 21)$?', respuesta: 7, pistas: ['El signo no cambia el mcd.'], explicacion: '$(35, 21) = 7$.' },
-    { id: 'coprimos', tipo: 'manipular', enunciado: 'En la escena, elige dos números compuestos, los dos mayores que 10, que sean primos relativos.', cumple: (e) => e.a > 10 && e.b > 10 && mcd(e.a, e.b) === 1 && comunes(e.a, e.a).length > 2 && comunes(e.b, e.b).length > 2, pendiente: (e) => `(${e.a}, ${e.b}) = ${mcd(e.a, e.b)}.`, pistas: ['Por ejemplo 14 y 15, o 25 y 27.'], explicacion: 'Ningún trozo mayor que 1 mide las dos.' },
-    { id: 'a-divide', tipo: 'elegir', enunciado: 'Si $7 \\mid 91$, ¿cuánto vale $(7, 91)$?', opciones: ['7', '91', '1', '13'], correcta: 0, explicacion: 'Si $a \\mid b$, $(a, b) = |a|$.' },
-    { id: 'consecutivos', tipo: 'demostrar', enunciado: 'Demuestra que dos enteros consecutivos $n$ y $n + 1$ son primos relativos.', pistas: ['Un divisor común divide a la diferencia.'], solucion: [
-      { texto: 'Si $d \\mid n$ y $d \\mid n + 1$, entonces $d \\mid (n + 1) - n = 1$.', porque: 'Un divisor común divide a la diferencia.' },
-      { texto: 'Los únicos divisores de 1 son $\\pm 1$.', porque: 'Un divisor no supera al número.' },
-      { texto: 'Así que $(n, n + 1) = 1$.', porque: 'Definición de primos relativos.' },
-    ] },
-  ],
+  retos: RETOS['2-1-mcd'],
 };

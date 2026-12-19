@@ -1,6 +1,7 @@
 import { CIAN, GRIS, ORO, VIOLETA, ROSA, mezcla } from '../../motor/colores.js';
 import { caja, linea, orbe, tex, texto, trazo } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 
@@ -94,15 +95,5 @@ export default {
     { titulo: 'Prefijos', texto: 'Cuando se buscan bloques consecutivos con una propiedad aditiva, mira las sumas de los prefijos: un bloque es la diferencia de dos prefijos.' },
     { titulo: 'Restos como casillas', texto: 'Para probar que una diferencia es múltiplo de $n$, busca dos números con el mismo resto: hay solo $n$ restos posibles.' },
   ],
-  retos: [
-    { id: 'prefijos', tipo: 'calcular', enunciado: 'Con la lista 3, 5, 4, 6, 1 y $n = 5$, calcula las sumas de los prefijos y sus restos. Los dos primeros prefijos con el mismo resto dan un bloque: ¿cuánto suma ese bloque?', respuesta: 5, pistas: ['Prefijos: 3, 8, 12, 18, 19. Restos: 3, 3, 2, 3, 4.'], explicacion: '$S(A_1) = 3$ y $S(A_2) = 8$ dejan resto 3. El bloque es $\\{a_2\\} = \\{5\\}$, que suma 5.' },
-    { id: 'restos', tipo: 'calcular', enunciado: 'Si ningún prefijo de una lista de 7 números es múltiplo de 7, ¿cuántos restos distintos pueden tener como mucho los 7 prefijos?', respuesta: 6, pistas: ['El resto 0 está descartado.'], explicacion: 'Solo $1, \\ldots, 6$: 6 casillas para 7 palomas.' },
-    { id: 'choque', tipo: 'manipular', enunciado: 'En la escena, busca una lista en la que <em>ningún</em> prefijo sea múltiplo de $n$ (el bloque tiene que salir de restar dos prefijos).', cumple: (e) => { const b = bloque(lista(e.n, e.s)); return b && b.j > 0; }, pendiente: () => 'En esta lista un prefijo ya es múltiplo de $n$. Prueba otra.', pistas: ['Mueve «otra lista» y $n$.'], explicacion: 'Ahí el palomar actúa de verdad: dos prefijos chocan.' },
-    { id: 'por-que-n-1', tipo: 'elegir', enunciado: '¿Por qué se usan $n - 1$ casillas y no $n$?', opciones: ['Porque si algún prefijo cayera en el resto 0 ya habríamos terminado', 'Porque hay $n - 1$ números', 'Porque el último prefijo no cuenta', 'Por la simetría'], correcta: 0, explicacion: 'El caso «resto 0» se resuelve aparte; en el otro caso solo quedan los restos $1, \\ldots, n - 1$.' },
-    { id: 'mejor', tipo: 'demostrar', enunciado: 'Demuestra que con $n - 1$ números no siempre se puede: da un ejemplo.', pistas: ['Prueba con todos iguales.'], solucion: [
-      { texto: 'Toma $n - 1$ números iguales a 1.', porque: 'Un contraejemplo concreto.' },
-      { texto: 'Cualquier subconjunto no vacío suma entre 1 y $n - 1$.', porque: 'Hay como mucho $n - 1$ unos.' },
-      { texto: 'Ninguno de esos números es múltiplo de $n$.', porque: 'Están entre 1 y $n - 1$.' },
-    ] },
-  ],
+  retos: RETOS['9-6-suma-divisible'],
 };

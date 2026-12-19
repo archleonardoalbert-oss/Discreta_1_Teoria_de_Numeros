@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, TEXTO, mezcla } from '../../motor/color
 import { caja, circulo, linea, luz, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { combinaciones, subconjuntos } from '../../nucleo/cuentas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const L = 'abcdefgh';
@@ -116,16 +117,5 @@ export default {
     { titulo: 'Fija un elemento', texto: 'Para contar subconjuntos (o palabras, o caminos), fíjate en un elemento concreto y separa los casos en que está y en que no está. Cada caso suele ser el mismo problema pero más pequeño.' },
     { titulo: 'Quitar y poner es una biyección', texto: 'Los subconjuntos que contienen a $x$ están en biyección con los subconjuntos del resto, quitando $x$. Es la forma rigurosa de decir «$x$ ya está, faltan los demás».' },
   ],
-  retos: [
-    { id: 'fila-7', tipo: 'calcular', enunciado: 'Sabiendo que $\\binom{7}{3} = 35$ y $\\binom{7}{4} = 35$, ¿cuánto vale $\\binom{8}{4}$?', respuesta: 70, pistas: ['$\\binom{8}{4} = \\binom{7}{4} + \\binom{7}{3}$.'], explicacion: '$35 + 35 = 70$.' },
-    { id: 'con-a', tipo: 'calcular', enunciado: 'De 10 personas, ¿cuántos comités de 4 incluyen a Ana?', respuesta: 84, pistas: ['Ana ya está; faltan 3 de las otras 9.'], explicacion: '$\\binom{9}{3} = 84$.' },
-    { id: 'mitad', tipo: 'manipular', enunciado: 'En la escena, busca $n$ y $k$ con el mismo número de fichas a la izquierda y a la derecha.', cumple: (e) => { const k = Math.min(e.k, e.n - 1); return combinaciones(e.n - 1, k) === combinaciones(e.n - 1, k - 1); }, pendiente: (e) => { const k = Math.min(e.k, e.n - 1); return `Ahora: ${combinaciones(e.n - 1, k)} sin y ${combinaciones(e.n - 1, k - 1)} con.`; }, pistas: ['$\\binom{n-1}{k} = \\binom{n-1}{k-1}$ cuando $k + (k - 1) = n - 1$.'], explicacion: 'Por la simetría, cuando $n = 2k$ las dos mitades son iguales.' },
-    { id: 'que-se-fija', tipo: 'elegir', enunciado: 'En la demostración, ¿por qué los subconjuntos que contienen a $a_i$ son $\\binom{n-1}{k-1}$?', opciones: ['Porque $a_i$ ya ocupa un lugar y los demás $k - 1$ salen de los otros $n - 1$', 'Porque se quita un elemento de cada lado', 'Porque hay $k - 1$ formas de colocar $a_i$', 'Porque es la mitad de $\\binom{n}{k}$'], correcta: 0, explicacion: 'Quitar $a_i$ de esos subconjuntos da, exactamente una vez, cada subconjunto de tamaño $k - 1$ de los otros $n - 1$.' },
-    { id: 'induccion', tipo: 'demostrar', enunciado: 'Usa la fórmula de Pascal para demostrar por inducción que $\\sum_{k=0}^{n} \\binom{n}{k} = 2^n$.', pistas: ['Cada $\\binom{n-1}{j}$ aparece en dos términos de la fila $n$.'], solucion: [
-      { texto: 'Para $n = 0$: $\\binom{0}{0} = 1 = 2^0$.', porque: 'Caso base.' },
-      { texto: '$\\sum_k \\binom{n}{k} = \\sum_k \\binom{n-1}{k} + \\sum_k \\binom{n-1}{k-1}$.', porque: 'Pascal en cada término.' },
-      { texto: 'Cada suma de la derecha recorre toda la fila $n - 1$, que suma $2^{n-1}$ por hipótesis. Total: $2 \\cdot 2^{n-1} = 2^n$.', porque: 'Los términos fuera de rango valen 0.' },
-      { texto: 'Lectura combinatoria: cada subconjunto de los $n - 1$ primeros se extiende de dos formas, sin o con el último.', porque: 'Es la misma partición de la demostración de Pascal.' },
-    ] },
-  ],
+  retos: RETOS['8-4-pascal'],
 };

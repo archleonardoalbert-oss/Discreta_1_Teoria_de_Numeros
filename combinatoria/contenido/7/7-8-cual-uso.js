@@ -1,6 +1,7 @@
 import { CIAN, GRIS, ORO, VIOLETA, ROSA, BLANCO, mezcla } from '../../motor/colores.js';
 import { caja, linea, luz, orbe, tex, texto, trazo } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 
@@ -114,11 +115,5 @@ export default {
     { titulo: 'La prueba del intercambio', texto: 'Toma una solución concreta e intercambia dos elementos. ¿Has obtenido otra solución distinta? Entonces el orden importa.' },
     { titulo: 'Ordenar = elegir y luego ordenar', texto: 'Si dudas entre variación y combinación, recuerda $V^n_k = \\binom{n}{k} \\cdot k!$: la diferencia entre las dos es exactamente el orden de los $k$ elegidos.' },
   ],
-  retos: [
-    { id: 'equipo', tipo: 'elegir', enunciado: 'De 15 jugadores, el entrenador elige 11 para salir de titulares (sin posiciones). ¿Qué es?', opciones: ['Permutación', 'Variación', 'Combinación'], correcta: 2, explicacion: 'Intercambiar dos titulares da el mismo equipo: $\\binom{15}{11} = 1365$.' },
-    { id: 'pin', tipo: 'elegir', enunciado: 'Un PIN de 4 cifras distintas. ¿Qué es?', opciones: ['Permutación', 'Variación', 'Combinación'], correcta: 1, explicacion: '1234 no es 4321, y se usan 4 de las 10 cifras: $V^{10}_4 = 5040$.' },
-    { id: 'cola', tipo: 'elegir', enunciado: 'Las 7 personas de una oficina hacen cola para el café. ¿De cuántas formas puede quedar la cola? ¿Qué es?', opciones: ['Permutación', 'Variación', 'Combinación'], correcta: 0, explicacion: 'Una fila con todos: $7! = 5040$.' },
-    { id: 'mano', tipo: 'calcular', enunciado: 'Una mano de 5 cartas de una baraja de 40. ¿Cuántas manos distintas hay?', respuesta: 658008, pistas: ['En una mano, el orden en que te llegan las cartas no importa.', '$\\binom{40}{5}$.'], explicacion: '$\\binom{40}{5} = 658\\,008$.' },
-    { id: 'diagrama', tipo: 'manipular', enunciado: 'En la escena, busca con el deslizador el problema del helado y comprueba en qué salida cae.', cumple: (e) => e.ej === 6, pendiente: () => 'Ese no es el del helado.', pistas: ['Es el último problema.'], explicacion: 'Una copa con los mismos 4 sabores es la misma copa: combinación, $\\binom{12}{4} = 495$.' },
-  ],
+  retos: RETOS['7-8-cual-uso'],
 };

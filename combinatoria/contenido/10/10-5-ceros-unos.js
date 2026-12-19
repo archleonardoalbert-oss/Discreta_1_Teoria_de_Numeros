@@ -4,6 +4,7 @@ import { ev } from '../../motor/tiempo.js';
 import { cinta, cintaEditable, editarEntrada, grafo, maquinaEnMarcha, tabla } from '../../motor/cinta.js';
 import { cadenas, ejecutar } from '../../nucleo/turing.js';
 import { CEROS_UNOS_TABLA as T, CEROS_UNOS_REVISA as V } from './maquinas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const DUR = 520;
@@ -25,7 +26,7 @@ export default {
     pasos: [
       { dur: 4200, texto: 'La idea: emparejar cada 0 con un 1. Se <span class="r">tacha</span> el primer 0 con una X, se busca el primer 1 a su derecha, se tacha también, se vuelve al principio y se repite. Si al final todo está tachado, había tantos 0 como 1.' },
       { dur: () => dur(T, '0011'), texto: 'En marcha con <span class="v">0011</span>. $q_0$ tacha un 0; $q_1$ corre a la derecha saltando 0 y X hasta un 1 y lo tacha; $q_2$ vuelve a la izquierda hasta el blanco. Cuando $q_0$ no encuentra más 0 y llega al blanco, pasa a $q_3$: <span class="o">acepta</span>.' },
-      { dur: () => dur(T, '001'), texto: 'Con <span class="v">001</span> sobra un 0: $q_1$ lo cruza buscando un 1 y llega al blanco. No hay regla para ($q_1$, \\$): <span class="rj">rechaza</span>.' },
+      { dur: () => dur(T, '001'), texto: 'Con <span class="v">001</span> sobra un 0: $q_1$ lo cruza buscando un 1 y llega al blanco. No hay regla para ($q_1$, <code>$</code>): <span class="rj">rechaza</span>.' },
       { dur: () => dur(T, '0101'), texto: 'Ahora <span class="v">0101</span>, que <b>no</b> es de la forma $0^n1^n$. Mira bien… La máquina tacha el primer 0 con el primer 1, luego el segundo 0 con el segundo 1… y <span class="rj">acepta</span>. La tabla nunca comprueba que los 0 vayan antes que los 1.' },
       { dur: 5200, texto: '¿Qué reconoce entonces? Lee cada 0 como «(» y cada 1 como «)»: acepta exactamente las cadenas de <b>paréntesis balanceados</b>. Todas las $0^n1^n$ lo son, pero también 0101 = ()(), 001011 = (()()…' },
       { dur: () => dur(V, '0101'), texto: 'La Conferencia 10 lo arregla en su descripción de alto nivel: «primero, si aparece un 0 a la derecha de un 1, rechazar». Son tres estados nuevos delante: $q_4$ recorre los 0, $q_6$ los 1 y, si después de un 1 aparece un 0, <span class="rj">se traba</span>; $q_5$ vuelve al principio y empieza la tabla de siempre.' },
@@ -89,7 +90,7 @@ export default {
   entender: [
     { tipo: 'idea', texto: 'Una máquina no puede contar hasta un número arbitrario con sus estados, que son finitos. Pero puede usar la cinta como memoria: tachar un 0 y un 1 cada vez es emparejarlos, y si no sobra ninguno, había los mismos.' },
     { tipo: 'ejemplo', texto: 'Con 0011, la cinta después de cada vuelta:', tabla: [['Inicio', '0 0 1 1'], ['Tras la 1.ª pareja', 'X 0 X 1'], ['Tras la 2.ª pareja', 'X X X X'], ['q0 llega al blanco', 'acepta']], cierre: 'Con 0101: X 1 0 1 → X X 0 1 → X X X X. También todo tachado: la tabla acepta.' },
-    { tipo: 'formal', fuente: 'Conferencia 9 (versión 2)', titulo: 'Ejemplo: 0ⁿ1ⁿ', tex: 'Diseñemos una MT que decida el lenguaje $L = \\{0^n1^n \\mid n \\ge 0\\}$. La idea es la siguiente: usemos el símbolo X para consumir o tachar caracteres. Buscamos el primer 0 (ignorando todos los X), lo tachamos y nos desplazamos hacia la derecha (ignorando los X) hasta encontrar el primer 1, lo tachamos y nos desplazamos hacia la izquierda hasta encontrar un blank; entonces nos movemos a la derecha para reiniciar el proceso y contar la siguiente pareja.', lee: 'La tabla: $q_0$: 0 → X, R, $q_1$; X → X, R, $q_0$; \\$ → \\$, −, $q_3$. $q_1$: 0 → 0, R; X → X, R; 1 → X, L, $q_2$. $q_2$: X → X, L; 0 → 0, L; \\$ → \\$, R, $q_0$. Final: $q_3$.' },
+    { tipo: 'formal', fuente: 'Conferencia 9 (versión 2)', titulo: 'Ejemplo: 0ⁿ1ⁿ', tex: 'Diseñemos una MT que decida el lenguaje $L = \\{0^n1^n \\mid n \\ge 0\\}$. La idea es la siguiente: usemos el símbolo X para consumir o tachar caracteres. Buscamos el primer 0 (ignorando todos los X), lo tachamos y nos desplazamos hacia la derecha (ignorando los X) hasta encontrar el primer 1, lo tachamos y nos desplazamos hacia la izquierda hasta encontrar un blank; entonces nos movemos a la derecha para reiniciar el proceso y contar la siguiente pareja.', lee: 'La tabla: $q_0$: 0 → X, R, $q_1$; X → X, R, $q_0$; <code>$</code> → <code>$</code>, −, $q_3$. $q_1$: 0 → 0, R; X → X, R; 1 → X, L, $q_2$. $q_2$: X → X, L; 0 → 0, L; <code>$</code> → <code>$</code>, R, $q_0$. Final: $q_3$.' },
     { tipo: 'demo', titulo: 'La tabla acepta 0101', plan: 'Se comprueba siguiendo la ejecución, y después se identifica todo lo que acepta.<span class="anadido">Esta observación no está en la Conferencia 9. La Conferencia 10, al resumir la máquina, añade justo el paso que falta: «si aparece un 0 a la derecha de un 1, rechazar».</span>', pasos: [
       { texto: 'Con 0101: $q_0$ tacha el primer 0 y $q_1$ encuentra el 1 de la posición 2: X X 0 1. $q_2$ vuelve al blanco.', porque: 'Es exactamente lo que dice la tabla.' },
       { texto: '$q_0$ salta las X, tacha el 0 de la posición 3, y $q_1$ tacha el 1 de la posición 4: X X X X.', porque: '$q_1$ salta las X sin quejarse.' },
@@ -102,15 +103,5 @@ export default {
     { titulo: 'Tachar para contar', texto: 'Para comparar cantidades, tacha un símbolo de cada lado por vuelta. La cinta hace de contador.' },
     { titulo: 'Prueba la máquina con cadenas que no deberían pasar', texto: 'Comprobar que acepta las buenas no basta: hay que buscar cadenas malas que la engañen. Las cadenas «casi buenas», como 0101, son las mejores.' },
   ],
-  retos: [
-    { id: 'vueltas', tipo: 'calcular', enunciado: 'Con la entrada $0^5 1^5$, ¿cuántas X hay en la cinta cuando la máquina acepta?', respuesta: 10, pistas: ['Se tacha todo.'], explicacion: 'Las 10 casillas acaban en X.' },
-    { id: 'pasos-01', tipo: 'calcular', enunciado: '¿Cuántos pasos da la tabla con la entrada 01 hasta trabarse?', respuesta: 7, pistas: ['Tacha el 0, tacha el 1, vuelve al blanco, recorre las X.'], explicacion: '$q_0$ tacha el 0 (1); $q_1$ tacha el 1 y retrocede (2); $q_2$ cruza la X (3) y, en el blanco, vuelve a la derecha (4); $q_0$ cruza las dos X (5, 6) y lee el blanco: pasa a $q_3$ (7), donde se traba.' },
-    { id: 'engana', tipo: 'manipular', enunciado: 'En el paso 7, escribe una cadena distinta de 0101 que la tabla original acepte y la corregida rechace.', cumple: (e) => { const w = e.estado.entrada; return w !== '0101' && ejecutar(T, w).fin === 'acepta' && ejecutar(V, w).fin !== 'acepta'; }, pendiente: (e) => `Con «${e.estado.entrada || 'ε'}» las dos máquinas coinciden.`, pistas: ['Busca otra cadena de paréntesis balanceados que no sea 0ⁿ1ⁿ.'], explicacion: 'Por ejemplo 001011, 010011 o 010101.' },
-    { id: 'falla', tipo: 'elegir', enunciado: '¿Qué comprobación le falta a la tabla de la conferencia?', opciones: ['Que no haya un 0 a la derecha de un 1', 'Que la cadena no sea vacía', 'Que haya al menos un 1', 'Que el número de 0 sea par'], correcta: 0, explicacion: 'Empareja bien las cantidades, pero no mira el orden.' },
-    { id: 'parentesis', tipo: 'demostrar', enunciado: 'Demuestra que la tabla rechaza toda cadena con más 0 que 1.', pistas: ['¿Qué hace $q_1$ cuando no encuentra un 1?'], solucion: [
-      { texto: 'Cada vuelta completa tacha exactamente un 0 y un 1.', porque: 'Una vuelta va de $q_0$ a $q_1$ (tacha un 0) y de $q_1$ a $q_2$ (tacha un 1).' },
-      { texto: 'Si hay más 0, en alguna vuelta $q_0$ tacha un 0 y $q_1$ ya no encuentra ningún 1: llega al blanco.', porque: 'Se acabaron los 1.' },
-      { texto: '$q_1$ no tiene regla para el blanco y no es final: se traba y rechaza.', porque: 'Criterio de estado final.' },
-    ] },
-  ],
+  retos: RETOS['10-5-ceros-unos'],
 };

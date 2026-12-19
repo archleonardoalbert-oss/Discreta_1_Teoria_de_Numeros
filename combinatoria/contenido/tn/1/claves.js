@@ -13,7 +13,7 @@ export default {
   ],
   'teo-pbo-pim': [
     { idea: 'Patrón del contraejemplo mínimo', texto: R`1) $C$ = los $n$ donde falla. 2) Supón $C \neq \varnothing$ y toma $m = \min C$. 3) Usa que todo lo menor que $m$ funciona. 4) Fabrica la contradicción. Cualquier inducción se puede escribir así, y a veces es más natural.` },
-    { idea: 'Entre enteros, $\gt$ es $\ge + 1$', texto: R`$m \gt n_0$ con enteros significa $m \ge n_0 + 1$. Este paso tan pequeño es el que hace funcionar el argumento: en los racionales no es cierto, y por eso no hay PBO allí.` },
+    { idea: 'Entre enteros, $\\gt$ es $\\ge + 1$', texto: R`$m \gt n_0$ con enteros significa $m \ge n_0 + 1$. Este paso tan pequeño es el que hace funcionar el argumento: en los racionales no es cierto, y por eso no hay PBO allí.` },
     { idea: 'Para probar que algo es vacío', texto: R`Supón que tiene un elemento, toma el mínimo y llega a contradicción. Es la forma estándar de probar «no hay contraejemplos».` },
   ],
   'ej-suma-impares': [
@@ -22,7 +22,7 @@ export default {
   ],
   'def-divide': [
     { idea: 'Traducir «divide» a una igualdad', texto: R`En cuanto veas $a | b$, escribe «existe $q$ con $b = aq$». Casi todas las pruebas de divisibilidad empiezan así y terminan fabricando un $q$ entero.` },
-    { idea: 'Para probar $a \nmid b$', texto: R`Basta encontrar el resto: si $b = aq + r$ con $0 \lt r \lt |a|$, no divide.` },
+    { idea: 'Para probar $a \\nmid b$', texto: R`Basta encontrar el resto: si $b = aq + r$ con $0 \lt r \lt |a|$, no divide.` },
   ],
   'lema-divisor-0': [
     { idea: 'Comprobar todas las condiciones de la definición', texto: R`La definición de $a | b$ tiene dos partes ($a \neq 0$ y el $q$). Una prueba rigurosa revisa cada condición, aunque una sea trivial.` },
@@ -43,7 +43,7 @@ export default {
     { idea: 'El resto es el atajo universal', texto: R`Todo entero es $bq + r$ con $0 \le r \lt b$: puedes partir cualquier problema en $b$ casos (por ejemplo, $n$ par o impar; $n = 3q, 3q + 1, 3q + 2$).` },
   ],
   'def-primo': [
-    { idea: 'Para probar que $n$ es primo basta hasta $\sqrt n$', texto: R`Si $n = ab$ con $a \le b$, entonces $a \le \sqrt n$. Basta probar divisores hasta $\sqrt n$.` },
+    { idea: 'Para probar que $n$ es primo basta hasta $\\sqrt n$', texto: R`Si $n = ab$ con $a \le b$, entonces $a \le \sqrt n$. Basta probar divisores hasta $\sqrt n$.` },
     { idea: 'El 1 no es primo', texto: R`La definición pide $n \gt 1$; si no, la factorización en primos no sería única ($6 = 2 \cdot 3 = 1 \cdot 2 \cdot 3$).` },
   ],
   'cor-compuesto': [

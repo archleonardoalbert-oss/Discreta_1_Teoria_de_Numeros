@@ -4,6 +4,7 @@ import { ev, mix } from '../../motor/tiempo.js';
 import { recta, salto } from '../../motor/recta.js';
 import { bezout, mcd } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('2-2-combinaciones');
@@ -69,15 +70,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'menor', tipo: 'calcular', enunciado: '¿Cuál es el menor entero positivo de la forma $12x + 18y$ con $x, y$ enteros?', respuesta: 6, pistas: ['Es el mcd.'], explicacion: '$(12, 18) = 6 = 12 \\cdot (-1) + 18 \\cdot 1$.' },
-    { id: 'llega', tipo: 'calcular', enunciado: 'Con saltos de 9 y 15, ¿cuál es la casilla positiva más cercana al 0 a la que puede llegar la rana?', respuesta: 3, pistas: ['$(9, 15)$.'], explicacion: '$3 = 9 \\cdot 2 - 15 \\cdot 1$.' },
-    { id: 'todas', tipo: 'manipular', enunciado: 'En la escena, elige dos saltos, ambos mayores que 5, con los que la rana llegue a todas las casillas.', cumple: (e) => e.a > 5 && e.b > 5 && mcd(e.a, e.b) === 1, pendiente: (e) => `Con (${e.a}, ${e.b}) = ${mcd(e.a, e.b)} solo pisa múltiplos de ${mcd(e.a, e.b)}.`, pistas: ['Necesitas que sean primos relativos.'], explicacion: 'Por ejemplo 7 y 10: $(7, 10) = 1$.' },
-    { id: 'imposible', tipo: 'elegir', enunciado: '¿Se puede escribir 5 como $4x + 6y$ con enteros?', opciones: ['No: $4x + 6y$ es siempre par', 'Sí, con $x = 2$, $y = -1$', 'Sí, porque 5 < 6', 'Depende de los signos'], correcta: 0, explicacion: 'Todo $4x + 6y$ es múltiplo de $(4, 6) = 2$.' },
-    { id: 'multiplos', tipo: 'demostrar', enunciado: 'Demuestra que si $d \\mid a$ y $d \\mid b$, entonces $d$ divide a toda combinación $ax + by$.', pistas: ['Escribe $a$ y $b$ como múltiplos de $d$.'], solucion: [
-      { texto: '$a = d a\'$ y $b = d b\'$.', porque: 'Definición de divide.' },
-      { texto: '$ax + by = d(a\'x + b\'y)$.', porque: 'Factor común.' },
-      { texto: 'Por tanto $d \\mid ax + by$.', porque: 'La rana solo pisa múltiplos de $d$.' },
-    ] },
-  ],
+  retos: RETOS['2-2-combinaciones'],
 };

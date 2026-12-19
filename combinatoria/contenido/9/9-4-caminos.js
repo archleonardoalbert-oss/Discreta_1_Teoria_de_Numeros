@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, TEXTO, mezcla } from '../../motor/color
 import { caja, linea, luz, tex, texto, trazo } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { combinaciones } from '../../nucleo/cuentas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const W = 10, H = 5, S = 58, X0 = 110, Y0 = 470;
@@ -122,15 +123,5 @@ export default {
     { titulo: 'Caminos por puntos obligados', texto: 'Los caminos mínimos que pasan por un punto o un segmento se cuentan multiplicando los caminos de cada tramo.' },
     { titulo: 'Propiedades incompatibles', texto: 'Si dos propiedades no pueden darse a la vez, sus intersecciones valen 0 y la fórmula se simplifica mucho.' },
   ],
-  retos: [
-    { id: 'por-cd', tipo: 'calcular', enunciado: '¿Cuántos caminos mínimos de O a P pasan por CD?', respuesta: 840, pistas: ['De O a C: 4 derecha, 2 arriba. De D a P: 5 derecha, 3 arriba.'], explicacion: '$\\binom{6}{2}\\binom{8}{3} = 15 \\cdot 56 = 840$.' },
-    { id: 'ninguno', tipo: 'calcular', enunciado: '¿Cuántos caminos mínimos no pasan por ningún segmento sombreado?', respuesta: 1374, pistas: ['$N(0) = S_0 - S_1 + S_2 - S_3 + S_4$.'], explicacion: '$3003 - 2340 + 861 - 150 + 0 = 1374$.' },
-    { id: 'construye', tipo: 'manipular', enunciado: 'En el último paso de la escena, construye un camino completo de O a P que pase exactamente por dos segmentos sombreados.', cumple: (e) => { const p = puntos(e.estado.movs), f = p[p.length - 1]; return f[0] === W && f[1] === H && usados(e.estado.movs).length === 2; }, pendiente: (e) => `Ahora usa ${usados(e.estado.movs).length} y te faltan ${15 - e.estado.movs.length} pasos.`, pistas: ['Ir recto por la fila 2 desde A pasa por AB y CD.'], explicacion: 'Es uno de los 411.' },
-    { id: 'incompatibles', tipo: 'elegir', enunciado: '¿Por qué ningún camino mínimo pasa a la vez por EF y GH?', opciones: ['Porque tras subir por EF el camino está en la fila 3 y no puede bajar a la fila 2', 'Porque EF y GH son paralelos', 'Porque están demasiado lejos', 'Sí que hay caminos así'], correcta: 0, explicacion: 'Un camino mínimo nunca baja. GH empieza en G, en la fila 2.' },
-    { id: 'al-menos-uno', tipo: 'demostrar', enunciado: 'Calcula los caminos que pasan por al menos un segmento sombreado de dos formas distintas y comprueba que coinciden.', pistas: ['Una: $S_1 - S_2 + S_3 - S_4$. Otra: $S_0 - N(0)$.'], solucion: [
-      { texto: 'Por inclusión-exclusión: $S_1 - S_2 + S_3 - S_4 = 2340 - 861 + 150 - 0 = 1629$.', porque: 'Fórmula de la unión.' },
-      { texto: 'Por complemento: $3003 - 1374 = 1629$.', porque: '$N(0)$ cuenta los que no pasan por ninguno.' },
-      { texto: 'También $N(1) + N(2) + N(3) + N(4) = 1068 + 411 + 150 + 0 = 1629$.', porque: 'Principio de la suma por número exacto de segmentos.' },
-    ] },
-  ],
+  retos: RETOS['9-4-caminos'],
 };

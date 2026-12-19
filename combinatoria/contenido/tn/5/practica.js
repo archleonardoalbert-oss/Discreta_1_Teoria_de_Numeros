@@ -167,7 +167,7 @@ export default {
         aprendes: {
           resultado: R`$n = 213$ (todas las soluciones: $n \equiv 3 \pmod{210}$).`,
           ideas: [
-            { idea: '«$m \mid n + c$» es «$n \equiv -c \pmod m$»', texto: R`Pasar de divisibilidades a congruencias con el resto ya despejado es el primer movimiento de cualquier sistema.` },
+            { idea: '«$m \\mid n + c$» es «$n \\equiv -c \\pmod m$»', texto: R`Pasar de divisibilidades a congruencias con el resto ya despejado es el primer movimiento de cualquier sistema.` },
             { idea: 'Buscar restos iguales', texto: R`Dos condiciones con el mismo resto se juntan en una sola con el mcm. Ahorra la mitad del trabajo del Teorema Chino.` },
             { idea: 'La paridad es una congruencia más', texto: R`«Impar» es $n \equiv 1 \pmod 2$. Inclúyela en el sistema en lugar de tratarla aparte.` },
           ],
@@ -198,7 +198,7 @@ export default {
           resultado: R`$k = -(p + q)$ cumple $pq \mid pn^q + qn^p + kn$ para todo $n$.`,
           ideas: [
             { idea: 'Dividir un módulo compuesto en sus primos', texto: R`$pq \mid E$ equivale a $p \mid E$ y $q \mid E$. Cada primo por separado es más fácil, y Fermat solo funciona con módulo primo.` },
-            { idea: 'Fermat como $n^p \equiv n$', texto: R`La forma $n^p \equiv n \pmod p$ vale para todo $n$ (incluso múltiplos de $p$). Úsala para bajar potencias de exponente $p$.` },
+            { idea: 'Fermat como $n^p \\equiv n$', texto: R`La forma $n^p \equiv n \pmod p$ vale para todo $n$ (incluso múltiplos de $p$). Úsala para bajar potencias de exponente $p$.` },
             { idea: 'Buscar el parámetro con las condiciones', texto: R`Escribe qué tiene que cumplir $k$ en cada módulo y luego elige uno que cumpla todas. A veces hay una elección evidente ($-(p+q)$); si no, el Teorema Chino la da.` },
           ],
         },

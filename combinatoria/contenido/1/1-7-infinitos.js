@@ -3,6 +3,7 @@ import { caja, linea, luz, orbe, tex, texto, trazo, arco } from '../../motor/pri
 import { ev, mix } from '../../motor/tiempo.js';
 import { factorizar } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('1-7-infinitos');
@@ -62,15 +63,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'n4', tipo: 'calcular', enunciado: 'Con la lista {2, 3, 5, 7}, ¿cuánto vale $N$?', respuesta: 211, pistas: ['$2 \\cdot 3 \\cdot 5 \\cdot 7 + 1$.'], explicacion: '$210 + 1 = 211$, que es primo.' },
-    { id: 'resto', tipo: 'calcular', enunciado: '¿Qué resto deja 30031 al dividir entre 11?', respuesta: 1, pistas: ['$30030$ es múltiplo de 11.'], explicacion: '$30031 = 11 \\cdot 2730 + 1$.' },
-    { id: 'no-primo', tipo: 'manipular', enunciado: 'En la escena, busca el $k$ con el que $N$ no es primo.', cumple: (e) => factorizar(euclidesN(e.k)).length > 1, pendiente: (e) => `Con k = ${e.k}, N = ${euclidesN(e.k)} es primo.`, pistas: ['Prueba el mayor.'], explicacion: '$k = 6$: $30031 = 59 \\cdot 509$.' },
-    { id: 'falacia', tipo: 'elegir', enunciado: '¿Qué afirma de verdad la demostración sobre $N = p_1 \\cdots p_k + 1$?', opciones: ['Que tiene un factor primo fuera de la lista', 'Que $N$ es primo', 'Que $N$ es el siguiente primo', 'Que $N$ es par'], correcta: 0, explicacion: '$N$ puede ser compuesto; lo importante es que sus factores primos no están en la lista.' },
-    { id: 'factorial', tipo: 'demostrar', enunciado: 'Demuestra que para todo $n$ existe un primo mayor que $n$ usando $n! + 1$.', pistas: ['¿Qué primos pueden dividir a $n! + 1$?'], solucion: [
-      { texto: '$n! + 1 > 1$ tiene un divisor primo $p$.', porque: 'Lema de la parada anterior.' },
-      { texto: 'Si $p \\le n$, $p \\mid n!$, y entonces $p \\mid (n! + 1) - n! = 1$. Imposible.', porque: 'Un divisor común de dos números divide a su diferencia.' },
-      { texto: 'Así que $p > n$.', porque: 'Y como vale para todo $n$, hay infinitos primos.' },
-    ] },
-  ],
+  retos: RETOS['1-7-infinitos'],
 };

@@ -3,6 +3,7 @@ import { caja, linea, luz, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { recta, salto } from '../../motor/recta.js';
 import { deParada } from '../tn/parada.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const D = deParada('1-5-division');
@@ -57,15 +58,5 @@ export default {
     ...D.formales,
   ],
   tecnicas: D.tecnicas,
-  retos: [
-    { id: 'resto-neg', tipo: 'calcular', enunciado: '¿Cuál es el resto $r$ de dividir $-17$ entre $5$ (con $0 \\le r < 5$)?', respuesta: 3, pistas: ['El múltiplo de 5 que no pasa de −17 es −20.'], explicacion: '$-17 = 5 \\cdot (-4) + 3$.' },
-    { id: 'cociente', tipo: 'calcular', enunciado: '¿Cuál es el cociente de dividir 100 entre 7?', respuesta: 14, pistas: ['$7 \\cdot 14 = 98$.'], explicacion: '$100 = 7 \\cdot 14 + 2$.' },
-    { id: 'resto-cero', tipo: 'manipular', enunciado: 'En la escena, elige un $a$ negativo y un $b$ con resto 0.', cumple: (e) => e.a < 0 && e.a % e.b === 0, pendiente: (e) => `Ahora r = ${division(e.a, e.b).r}${e.a >= 0 ? ' y a no es negativo' : ''}.`, pistas: ['Por ejemplo a = −12, b = 4.'], explicacion: 'Los saltos caen justo en $a$.' },
-    { id: 'por-que', tipo: 'elegir', enunciado: '¿Por qué el resto nunca llega a $b$?', opciones: ['Porque entonces cabría otro salto de tamaño $b$', 'Porque $b > 0$', 'Por la definición de primo', 'Porque $q$ es único'], correcta: 0, explicacion: 'Si $r \\ge b$, se podría dar otro salto sin pasarse.' },
-    { id: 'paridad', tipo: 'demostrar', enunciado: 'Demuestra que todo entero es de la forma $2k$ o $2k + 1$.', pistas: ['Divide entre 2.'], solucion: [
-      { texto: 'Por el algoritmo de la división con $b = 2$: $a = 2q + r$ con $0 \\le r < 2$.', porque: 'Existencia de $q$ y $r$.' },
-      { texto: 'Los únicos restos posibles son 0 y 1.', porque: '$r$ es entero y $0 \\le r < 2$.' },
-      { texto: 'Si $r = 0$, $a = 2q$; si $r = 1$, $a = 2q + 1$.', porque: 'Y por la unicidad, no puede ser de las dos formas a la vez.' },
-    ] },
-  ],
+  retos: RETOS['1-5-division'],
 };

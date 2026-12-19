@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, ROJO, BLANCO, TEXTO, mezcla } from '../
 import { caja, circulo, linea, luz, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { ovalo } from './dibujos.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const RECETA = [
@@ -118,15 +119,5 @@ export default {
     { titulo: '¿Lenguaje o máquina?', texto: 'Antes de aplicar Rice, comprueba que la pregunta depende solo de $L(M)$: si dos máquinas con el mismo lenguaje pudieran dar respuestas distintas, Rice no se aplica (aunque la pregunta pueda ser indecidible por otra reducción).' },
     { titulo: 'La receta como plantilla', texto: 'Casi todas las pruebas de indecidibilidad del curso siguen los cuatro pasos. Escríbelos siempre, aunque sea en una línea cada uno: así no te olvidas del «si y solo si».' },
   ],
-  retos: [
-    { id: 'rice-si', tipo: 'elegir', enunciado: '¿A cuál de estas preguntas se aplica el teorema de Rice?', opciones: ['¿Acepta $M$ exactamente tres cadenas?', '¿Tiene $M$ menos de 10 estados?', '¿Acepta $M$ a $w$ en menos de 50 pasos?', '¿Mueve $M$ el cabezal a la izquierda en el primer paso?'], correcta: 0, explicacion: 'Es una propiedad no trivial del lenguaje: $|L(M)| = 3$. Las otras son sobre la máquina y son decidibles.' },
-    { id: 'trivial', tipo: 'elegir', enunciado: '«$L(M)$ es reconocible», ¿es una propiedad a la que se aplica Rice?', opciones: ['No: es trivial, todas las máquinas la cumplen', 'Sí: es indecidible', 'Sí, pero solo para máquinas finitas', 'No: no es una propiedad del lenguaje'], correcta: 0, explicacion: 'Todo $L(M)$ es reconocible por definición; el conjunto es el de todas las máquinas, que es decidible.' },
-    { id: 'error', tipo: 'elegir', enunciado: 'Un estudiante escribe: «Para decidir PARADA, ejecuto $M$ con $w$ y, si termina, le paso el resultado a $R$». ¿Qué falla?', opciones: ['La construcción ejecuta $M$, que puede no terminar', 'Reduce en la dirección equivocada', 'Solo prueba una implicación', 'Nada'], correcta: 0, explicacion: 'Es el segundo error de la lista: la transformación solo puede escribir código.' },
-    { id: 'pasos', tipo: 'calcular', enunciado: '¿Cuántos pasos tiene la receta de la conferencia?', respuesta: 4, pistas: ['Elegir, construir, demostrar, concluir.'], explicacion: '4.' },
-    { id: 'finito', tipo: 'demostrar', enunciado: 'Demuestra con la técnica de $M_w$ que $\\{\\langle M \\rangle \\mid L(M) \\text{ es finito}\\}$ es indecidible.', pistas: ['$L(M_w)$ es $\\Sigma^*$ (infinito) o $\\emptyset$ (finito).'], solucion: [
-      { texto: 'Supón que $R$ decide FINITO. Dada $\\langle M, w \\rangle$, construye $\\langle M_w \\rangle$.', porque: 'La construcción del Ejemplo 8.' },
-      { texto: 'Si $M$ para con $w$, $L(M_w) = \\Sigma^*$, infinito. Si no, $L(M_w) = \\emptyset$, finito.', porque: 'Todo o nada.' },
-      { texto: '$S$ = «construir $\\langle M_w \\rangle$; si $R$ acepta, rechazar; si $R$ rechaza, aceptar» decide PARADA. Contradicción.', porque: 'Las dos implicaciones están probadas en el paso anterior.' },
-    ] },
-  ],
+  retos: RETOS['11-10-rice'],
 };

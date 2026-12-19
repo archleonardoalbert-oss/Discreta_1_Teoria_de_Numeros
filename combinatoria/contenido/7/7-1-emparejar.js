@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, ROSA, VIOLETA, mezcla } from '../../motor/colores.js';
 import { arco, caja, linea, luz, orbe, tex, texto, trazo } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { torneo } from '../../nucleo/cuentas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 
@@ -123,15 +124,5 @@ export default {
     { titulo: 'Cambia lo que cuentas', texto: 'Si contar $A$ es difícil, busca un $B$ fácil y una biyección. Muchas veces la biyección es «a cada cosa, lo que produce»: a cada partido, su perdedor.' },
     { titulo: 'Comprueba las dos mitades', texto: 'Para una biyección hay que ver que es función, inyectiva y sobreyectiva. Si falla una, el conteo sale mal.' },
   ],
-  retos: [
-    { id: 'cien', tipo: 'calcular', enunciado: 'Un torneo de eliminación empieza con 100 jugadores. ¿Cuántos partidos se juegan?', respuesta: 99, pistas: ['No hace falta dibujar el cuadro.', '¿Cuántos descalificados hay al final?'], explicacion: 'Cada partido descalifica a uno, y se descalifica a todos menos al campeón: 99.' },
-    { id: 'contar-n', tipo: 'manipular', enunciado: 'En la escena, pon un número de jugadores con el que se jueguen exactamente 12 partidos.', cumple: (e) => e.n === 13, pendiente: (e) => `Con ${e.n} jugadores se juegan ${e.n - 1} partidos.`, pistas: ['Partidos = jugadores − 1.'], explicacion: '13 jugadores, 12 partidos.' },
-    { id: 'inyectiva', tipo: 'elegir', enunciado: 'En el torneo, ¿qué falla si se permite a un jugador perder dos partidos y seguir jugando?', opciones: ['$f$ deja de ser función', '$f$ deja de ser inyectiva: dos partidos tendrían el mismo descalificado', '$f$ deja de ser sobreyectiva', 'Nada'], correcta: 1, explicacion: 'Dos partidos distintos irían al mismo jugador, y ya no habría tantos partidos como descalificados.' },
-    { id: 'parejas', tipo: 'demostrar', enunciado: 'Demuestra que en $\\mathbb{N}_{2n}$ hay tantos números pares como impares, con una biyección.', pistas: ['Empareja cada impar con el número siguiente.'], solucion: [
-      { texto: 'Sea $f(k) = k + 1$, de los impares de $\\mathbb{N}_{2n}$ a los pares.', porque: 'El siguiente de un impar es par, y como el mayor impar es $2n - 1$, su siguiente $2n$ sigue dentro.' },
-      { texto: 'Es inyectiva: $k + 1 = k\' + 1 \\Rightarrow k = k\'$.', porque: 'Se resta 1 a los dos lados.' },
-      { texto: 'Es sobreyectiva: cada par $m \\in \\mathbb{N}_{2n}$ es $f(m - 1)$, con $m - 1$ impar y $\\ge 1$.', porque: 'El par más pequeño es 2, y $2 - 1 = 1$ sigue en el conjunto.' },
-      { texto: 'Luego hay tantos pares como impares: $n$ de cada.', porque: 'El teorema de los coordinables.' },
-    ] },
-  ],
+  retos: RETOS['7-1-emparejar'],
 };

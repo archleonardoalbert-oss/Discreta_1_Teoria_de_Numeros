@@ -3,6 +3,7 @@ import { caja, linea, luz, orbe, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { combinaciones, factorial, permutaciones, subconjuntos, variaciones } from '../../nucleo/cuentas.js';
 import { candidato, elegidos, silla } from './7-5-variacion.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const L = 'abcdefghij';
@@ -143,15 +144,5 @@ export default {
     { titulo: 'Cuenta de más y divide', texto: 'Si no sabes contar algo sin orden, cuéntalo con orden y divide entre los órdenes de cada caso. Funciona solo si todos los casos se repiten el mismo número de veces.' },
     { titulo: 'La prueba del intercambio', texto: 'Para saber si el orden importa, intercambia dos elementos de una solución. Si sale una solución <em>distinta</em>, el orden importa (variación); si sale la misma, no importa (combinación).' },
   ],
-  retos: [
-    { id: 'comision', tipo: 'calcular', enunciado: 'Un grupo de 12 estudiantes debe enviar una comisión de 4 a una reunión. ¿Cuántas comisiones posibles hay?', respuesta: 495, pistas: ['En una comisión no hay cargos.', '$\\binom{12}{4} = \\frac{12 \\cdot 11 \\cdot 10 \\cdot 9}{4!}$.'], explicacion: '$\\binom{12}{4} = \\frac{11\\,880}{24} = 495$.' },
-    { id: 'apretones', tipo: 'calcular', enunciado: 'En una fiesta hay 9 personas y cada una da la mano una vez a cada una de las demás. ¿Cuántos apretones de manos hay?', respuesta: 36, pistas: ['Un apretón es un par de personas. ¿Importa quién empieza?', '$\\binom{9}{2}$.'], explicacion: 'Cada apretón es un subconjunto de 2 personas: $\\binom{9}{2} = 36$.' },
-    { id: 'treinta-y-cinco', tipo: 'manipular', enunciado: 'En la escena, busca $n$ y $k$ tales que queden exactamente <span class="o">35</span> comités tras la fusión.', cumple: (e) => combinaciones(e.n, Math.min(e.k, e.n)) === 35, pendiente: (e) => `Ahora quedan ${combinaciones(e.n, Math.min(e.k, e.n))}.`, pistas: ['Con $k = 3$, prueba con valores de $n$ pequeños.'], explicacion: '$\\binom{7}{3} = 35$. Fíjate: $\\binom{7}{4}$ también es 35. En la Conferencia 8 verás por qué.' },
-    { id: 'divide', tipo: 'elegir', enunciado: '¿Por qué se divide entre $k!$ y no entre $(n-k)!$?', opciones: ['Porque $k!$ es más pequeño', 'Porque cada comité aparece una vez por cada orden de <em>sus</em> $k$ miembros', 'Porque los $n - k$ de fuera no existen', 'Es indiferente'], correcta: 1, explicacion: 'Lo que se repite es el orden de los elegidos. Los $(n-k)!$ ya se dividieron al pasar de $n!$ a $V^n_k$.' },
-    { id: 'simetria', tipo: 'demostrar', enunciado: 'Demuestra sin cuentas que $\\binom{n}{k} = \\binom{n}{n-k}$.', pistas: ['Elegir quién entra en el comité, ¿no es lo mismo que elegir quién se queda fuera?'], solucion: [
-      { texto: 'A cada subconjunto $S$ de $k$ elementos le asociamos su complemento, $\\overline{S}$, que tiene $n - k$ elementos.', porque: 'Quitar $k$ de $n$ deja $n - k$.' },
-      { texto: 'La asociación es biyectiva: el complemento del complemento es el propio $S$.', porque: 'Una función que es su propia inversa es biyectiva.' },
-      { texto: 'Los subconjuntos de tamaño $k$ y los de tamaño $n - k$ son coordinables, luego tienen el mismo cardinal.', porque: 'El teorema de la primera parada: contar es emparejar.' },
-    ] },
-  ],
+  retos: RETOS['7-6-combinacion'],
 };

@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, ROSA, VIOLETA, BLANCO, TENUE } from '../../motor/color
 import { circulo, linea, luz, tex, texto, caja } from '../../motor/primitivas.js';
 import { ev } from '../../motor/tiempo.js';
 import { anillo } from '../../nucleo/cuentas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const O = [330, 320], U = 52;
@@ -84,17 +85,13 @@ export default {
     { tipo: 'formal', fuente: 'Conferencia 7', titulo: 'Teorema', tex: 'Si $A_1, A_2, \\ldots, A_n$ son conjuntos finitos disjuntos por pares entonces $\\left|\\bigcup_{i=1}^n A_i\\right| = |A_1 \\cup A_2 \\cup \\cdots \\cup A_n| = \\sum_{i=1}^n |A_i|$.' },
     { tipo: 'demo', titulo: 'Del principio al teorema', plan: 'La conferencia no lo demuestra. Se hace por inducción en $n$, usando el principio con dos conjuntos.<span class="anadido">Demostración añadida: la conferencia enuncia el teorema sin probarlo.</span>', pasos: [
       { texto: 'Para $n = 1$ no hay nada que probar.', porque: 'La unión de un solo conjunto es él mismo.' },
-      { texto: 'Supuesto cierto para $n - 1$, sea $B = A_1 \\cup \\cdots \\cup A_{n-1}$. Entonces $B \\cap A_n = \\bigcup_{i<n} (A_i \\cap A_n) = \\emptyset$.', porque: 'La intersección se distribuye sobre la unión, y cada $A_i \\cap A_n$ es vacío por ser disjuntos por pares.' },
-      { texto: '$|B \\cup A_n| = |B| + |A_n| = \\sum_{i<n} |A_i| + |A_n|$.', porque: 'El principio de la suma con dos conjuntos, y la hipótesis de inducción para $|B|$.' },
+      { texto: 'Supuesto cierto para $n - 1$, sea $B = A_1 \\cup \\cdots \\cup A_{n-1}$. Entonces $B \\cap A_n = \\bigcup_{i \\lt n} (A_i \\cap A_n) = \\emptyset$.', porque: 'La intersección se distribuye sobre la unión, y cada $A_i \\cap A_n$ es vacío por ser disjuntos por pares.' },
+      { texto: '$|B \\cup A_n| = |B| + |A_n| = \\sum_{i \\lt n} |A_i| + |A_n|$.', porque: 'El principio de la suma con dos conjuntos, y la hipótesis de inducción para $|B|$.' },
     ] },
   ],
   tecnicas: [
     { titulo: 'Parte por una cantidad que tenga cada elemento', texto: 'Si cada elemento tiene un único valor de algo (aquí, $x^2 + y^2$), agrupar por ese valor da trozos disjuntos automáticamente.' },
     { titulo: 'Los casos vacíos también cuentan', texto: 'Escríbelos: un trozo vacío suma 0, pero olvidarse de comprobarlo es como se cuelan errores.' },
   ],
-  retos: [
-    { id: 'cota-diez', tipo: 'calcular', enunciado: '¿Cuántos pares de enteros cumplen $x^2 + y^2 \\le 10$? Usa la escena si quieres comprobarlo después.', respuesta: 37, pistas: ['Además de los 21 que ya tienes, faltan los anillos 6, 7, 8, 9 y 10.', '$S_8$: $(\\pm 2, \\pm 2)$. $S_9$: $(\\pm 3, 0), (0, \\pm 3)$. $S_{10}$: $(\\pm 1, \\pm 3), (\\pm 3, \\pm 1)$.'], explicacion: '$21 + 0 + 0 + 4 + 4 + 8 = 37$.' },
-    { id: 'vacios', tipo: 'manipular', enunciado: 'Sube la cota hasta que el total llegue exactamente a 45.', cumple: (e) => [...Array(e.lim + 1).keys()].reduce((s, i) => s + anillo(i).length, 0) === 45, pendiente: (e) => `Con cota ${e.lim} hay ${[...Array(e.lim + 1).keys()].reduce((s, i) => s + anillo(i).length, 0)}.`, pistas: ['Los anillos 11 y 12 están vacíos.'], explicacion: 'Con cota 13: los anillos 11 y 12 están vacíos y el 13 aporta 8, así que 37 + 8 = 45.' },
-    { id: 'no-disjuntos', tipo: 'elegir', enunciado: 'En un grupo, 12 personas hablan inglés y 8 francés. ¿Podemos asegurar que el grupo tiene 20 personas?', opciones: ['Sí, por el principio de la suma', 'No: si alguien habla los dos idiomas, se cuenta dos veces', 'Sí, porque son idiomas distintos', 'No, porque 12 y 8 no son iguales'], correcta: 1, explicacion: 'El principio exige trozos disjuntos. Cuando se solapan, hace falta restar lo común: es la inclusión-exclusión de la Conferencia 9.' },
-  ],
+  retos: RETOS['7-2-suma'],
 };

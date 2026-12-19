@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, ROJO, BLANCO } from '../../motor/colore
 import { arco, caja, texto, trazo, tex } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { inversiones } from '../../nucleo/cuentas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 export const INICIAL = [1, 2, 3, 4, 6, 5, 7, 8, null];
@@ -135,10 +136,5 @@ export default {
     { titulo: 'Busca lo que no cambia', texto: 'Ante «¿se puede llegar?», busca una cantidad que las jugadas conserven: una suma, una paridad, un resto. Si difiere entre el inicio y el final, es imposible.' },
     { titulo: 'La paridad es el invariante más barato', texto: 'Si cada jugada cambia una cantidad en un número par, su paridad es invariante.' },
   ],
-  retos: [
-    { id: 'contar-inv', tipo: 'calcular', enunciado: '¿Cuántas inversiones tiene la permutación 3 1 4 2?', respuesta: 3, pistas: ['Revisa todos los pares: el primero con los de su derecha, luego el segundo…'], explicacion: '(3, 1), (3, 2) y (4, 2).' },
-    { id: 'max-inv', tipo: 'calcular', enunciado: '¿Cuál es el máximo número de inversiones que puede tener una permutación de 1, …, 8?', respuesta: 28, pistas: ['¿Qué permutación tiene todos sus pares invertidos?', 'Todos los pares: $\\binom{8}{2}$.'], explicacion: '8 7 6 5 4 3 2 1 tiene todos sus pares invertidos: $\\binom{8}{2} = 28$.' },
-    { id: 'jugar', tipo: 'manipular', enunciado: 'En el último paso de la escena, haz al menos 6 movimientos y comprueba que las inversiones siguen siendo impares.', cumple: (e) => e.estado.movs >= 6 && inversiones(e.estado.t).length % 2 === 1, pendiente: (e) => `Llevas ${e.estado.movs} movimientos.`, pistas: ['Haz clic en las fichas junto al hueco.'], explicacion: 'Y seguirán siéndolo, hagas los movimientos que hagas.' },
-    { id: 'por-que-dos', tipo: 'elegir', enunciado: 'En un movimiento vertical, ¿por qué la ficha salta exactamente 2 fichas en la lista?', opciones: ['Porque el tablero es de 3 columnas: entre una casilla y la de debajo hay 2 casillas', 'Porque hay 8 fichas', 'Porque el hueco cuenta como 2', 'Depende de la fila'], correcta: 0, explicacion: 'Con 3 columnas, la casilla de abajo está 3 posiciones más allá; quitando el hueco, se saltan 2.' },
-  ],
+  retos: RETOS['7-9-invariantes'],
 };

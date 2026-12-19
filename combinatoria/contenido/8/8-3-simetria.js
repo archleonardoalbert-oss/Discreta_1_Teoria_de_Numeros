@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, mezcla } from '../../motor/colores.js';
 import { caja, linea, orbe, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { combinaciones, subconjuntos } from '../../nucleo/cuentas.js';
+import RETOS from './retos.js';
 
 const R = String.raw;
 const L = 'abcdefgh';
@@ -100,15 +101,5 @@ export default {
     { titulo: 'Doble conteo', texto: 'Para probar que dos expresiones son iguales, busca un conjunto que cada una cuente de una manera distinta. La igualdad sale sola.' },
     { titulo: 'Elegir el complemento', texto: 'Si elegir $k$ es difícil, elige los $n - k$ que no están. En los cálculos, $\\binom{100}{98} = \\binom{100}{2} = 4950$ se hace de cabeza.' },
   ],
-  retos: [
-    { id: 'cien', tipo: 'calcular', enunciado: 'Calcula $\\binom{100}{98}$ de cabeza.', respuesta: 4950, pistas: ['$\\binom{100}{98} = \\binom{100}{2}$.'], explicacion: '$\\binom{100}{2} = \\frac{100 \\cdot 99}{2} = 4950$.' },
-    { id: 'quien-falta', tipo: 'calcular', enunciado: 'De 12 jugadores, el entrenador elige 11 titulares. ¿De cuántas formas puede hacerlo?', respuesta: 12, pistas: ['Elegir 11 que juegan es elegir 1 que no juega.'], explicacion: '$\\binom{12}{11} = \\binom{12}{1} = 12$.' },
-    { id: 'treinta-y-cinco', tipo: 'manipular', enunciado: 'En la escena, pon $n = 7$ y un $k$ cuyas listas tengan 35 parejas, distinto de 3.', cumple: (e) => e.n === 7 && e.k === 4, pendiente: (e) => (e.n !== 7 ? 'Primero pon $n = 7$.' : `Con $k = ${e.k}$ hay ${combinaciones(7, e.k)}.`), pistas: ['$\\binom{7}{3} = 35$. ¿Qué otro $k$ da lo mismo?'], explicacion: '$\\binom{7}{4} = \\binom{7}{3} = 35$.' },
-    { id: 'cual-falla', tipo: 'elegir', enunciado: '¿Cuál de estas igualdades es un caso de la propiedad?', opciones: ['$\\binom{9}{4} = \\binom{9}{5}$', '$\\binom{9}{4} = \\binom{8}{4}$', '$\\binom{9}{4} = \\binom{4}{9}$', '$\\binom{9}{4} = \\binom{9}{3}$'], correcta: 0, explicacion: '$4 + 5 = 9$: elegir 4 es dejar 5 fuera.' },
-    { id: 'tres', tipo: 'demostrar', enunciado: 'Demuestra contando que repartir $n$ personas en tres grupos con nombre, de tamaños $a$, $b$ y $c$ ($a + b + c = n$), da $\\binom{n}{a}\\binom{n-a}{b}$ formas, y que eso también es $\\binom{n}{c}\\binom{n-c}{b}$.', pistas: ['Llena los grupos en orden distinto.'], solucion: [
-      { texto: 'Primero se elige el grupo de tamaño $a$: $\\binom{n}{a}$. De los que quedan, el de tamaño $b$: $\\binom{n-a}{b}$. El tercero queda obligado.', porque: 'Principio de la multiplicación.' },
-      { texto: 'Si se empieza por el de tamaño $c$ y luego el de tamaño $b$: $\\binom{n}{c}\\binom{n-c}{b}$.', porque: 'El mismo razonamiento en otro orden.' },
-      { texto: 'Las dos expresiones cuentan los mismos repartos, luego son iguales.', porque: 'Doble conteo.' },
-    ] },
-  ],
+  retos: RETOS['8-3-simetria'],
 };

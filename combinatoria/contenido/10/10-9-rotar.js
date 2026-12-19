@@ -4,6 +4,7 @@ import { ev } from '../../motor/tiempo.js';
 import { cinta, cintaEditable, editarEntrada, grafo, instante, maquinaEnMarcha } from '../../motor/cinta.js';
 import { contenido, ejecutar } from '../../nucleo/turing.js';
 import { ROTAR as M } from './maquinas.js';
+import RETOS from './retos.js';
 
 const DUR = 480;
 const dur = (w) => (ejecutar(M, w).reglas.length + 2) * DUR;
@@ -58,12 +59,12 @@ export default {
   manipulacion: '<ul><li>En el paso 4 escribe cadenas que terminen en a, en b y en c, y mira en el paso 5 qué estado $r$ se enciende.</li><li>Con una sola letra, la rotación no cambia nada: la máquina la borra y la vuelve a escribir en la casilla de la izquierda.</li><li>Fíjate en que la cadena acaba una casilla más a la izquierda que donde empezó. Como la cinta es infinita, no importa.</li></ul>',
   entender: [
     { tipo: 'idea', texto: 'Los estados de una máquina son su memoria interna: finita, pero suficiente para recordar una cantidad acotada de información, como «qué letra estoy llevando». Para una letra de un alfabeto de 3 símbolos bastan 3 estados de transporte.' },
-    { tipo: 'ejemplo', texto: 'Con abc:', tabla: [['q0 va al final', 'a b c $'], ['q1 lee c, la borra, pasa a rc', 'a b $ $'], ['rc vuelve a la izquierda', '$ a b'], ['rc escribe c en el blanco', 'c a b']], cierre: 'La cadena ha quedado una casilla más a la izquierda, pero dice cab.' },
+    { tipo: 'ejemplo', texto: 'Con abc:', tabla: [['q0 va al final', '<code>a b c $</code>'], ['q1 lee c, la borra, pasa a rc', '<code>a b $ $</code>'], ['rc vuelve a la izquierda', '<code>$ a b</code>'], ['rc escribe c en el blanco', '<code>c a b</code>']], cierre: 'La cadena ha quedado una casilla más a la izquierda, pero dice cab.' },
     { tipo: 'formal', fuente: 'Conferencia 9 (versión 2)', titulo: 'Ejercicio', tex: 'Construya una MT cuya función sea: dado el lenguaje $L$ sobre las cadenas del alfabeto $a, b, c$, rote todos los caracteres a la derecha. Es decir, todos los caracteres se mueven una posición a la derecha excepto el último, que caería en la primera posición. La idea es trabajar sobre la cinta. Recibiremos una cadena de caracteres y, al trabarnos en un estado final, la cadena resultante en la cinta será la rotación de la cadena original. Se deja la tarea a los estudiantes.' },
     { tipo: 'demo', titulo: 'Una solución', plan: 'Ir al final, recordar el último símbolo en el estado, borrarlo y escribirlo delante.<span class="anadido">La conferencia deja el ejercicio abierto. Esta máquina es nuestra y está comprobada con todas las cadenas de hasta 5 letras.</span>', pasos: [
-      { texto: '$q_0$: con a, b o c, avanzar a la derecha; con \\$, retroceder y pasar a $q_1$.', porque: 'Buscar el final.' },
-      { texto: '$q_1$: con una letra $x$, escribir \\$, retroceder y pasar a $r_x$. Con \\$ (cadena vacía), pasar a $q_f$.', porque: 'El estado recuerda qué letra se borró.' },
-      { texto: '$r_x$: con a, b o c, retroceder sin cambiar nada. Con \\$, escribir $x$ y pasar a $q_f$, que es final.', porque: 'El primer blanco a la izquierda está justo antes de la primera letra.' },
+      { texto: '$q_0$: con a, b o c, avanzar a la derecha; con <code>$</code>, retroceder y pasar a $q_1$.', porque: 'Buscar el final.' },
+      { texto: '$q_1$: con una letra $x$, escribir <code>$</code>, retroceder y pasar a $r_x$. Con <code>$</code> (cadena vacía), pasar a $q_f$.', porque: 'El estado recuerda qué letra se borró.' },
+      { texto: '$r_x$: con a, b o c, retroceder sin cambiar nada. Con <code>$</code>, escribir $x$ y pasar a $q_f$, que es final.', porque: 'El primer blanco a la izquierda está justo antes de la primera letra.' },
       { texto: 'Al terminar, la cinta contiene $x$ seguido de la cadena sin su última letra: la rotación.', porque: 'Son 6 estados y 20 reglas.' },
     ] },
     { tipo: 'nota', titulo: 'Rotar en el sitio', texto: 'Si se pidiera que la cadena rotada empezara exactamente en la misma casilla, habría que desplazar todas las letras una posición a la derecha, llevando cada una en el estado a la siguiente casilla. Es la misma técnica, repetida para cada letra.' },
@@ -72,15 +73,5 @@ export default {
     { titulo: 'Recordar en el estado', texto: 'Si hay que llevar un dato de un sitio a otro y el dato es de un conjunto finito y pequeño, crea un estado por cada valor posible. El estado actual «es» el dato.' },
     { titulo: 'Usar el espacio de la izquierda', texto: 'La cinta es infinita en las dos direcciones. Escribir delante del principio evita desplazar la cadena entera.' },
   ],
-  retos: [
-    { id: 'estados-k', tipo: 'calcular', enunciado: 'Si el alfabeto tuviera 5 letras, ¿cuántos estados de transporte ($r_x$) harían falta?', respuesta: 5, pistas: ['Uno por letra.'], explicacion: 'Uno por cada letra que se puede llevar: 5.' },
-    { id: 'pasos-abc', tipo: 'calcular', enunciado: '¿Cuántos pasos da la máquina con abc?', respuesta: 8, pistas: ['3 hasta el blanco, 1 para volver, 1 para borrar, 2 para cruzar a y b, 1 para escribir.'], explicacion: '3 + 1 + 1 + 2 + 1 = 8.' },
-    { id: 'termina-b', tipo: 'manipular', enunciado: 'En el paso 4, escribe una cadena de 4 letras que, rotada, empiece por b y termine por c.', cumple: (e) => { const w = e.estado.entrada; return w.length === 4 && rotada(w)[0] === 'b' && rotada(w).at(-1) === 'c'; }, pendiente: (e) => `«${e.estado.entrada || 'ε'}» rotada es «${rotada(e.estado.entrada) || 'ε'}».`, pistas: ['La última letra pasa a ser la primera; la penúltima, la última.'], explicacion: 'Por ejemplo aacb → baac.' },
-    { id: 'memoria', tipo: 'elegir', enunciado: '¿Por qué no se puede usar un solo estado de transporte para las tres letras?', opciones: ['Porque al llegar al blanco no sabría qué letra escribir', 'Porque sería más lento', 'Porque la cinta se acabaría', 'Sí se podría'], correcta: 0, explicacion: 'La letra no está en la cinta (se borró): solo el estado puede recordarla.' },
-    { id: 'izquierda', tipo: 'demostrar', enunciado: 'Describe una máquina que rote a la <em>izquierda</em>: abc → bca.', pistas: ['Ahora la primera letra va al final.'], solucion: [
-      { texto: '$q_0$: lee la primera letra $x$, escribe \\$, se mueve a la derecha y pasa a $r_x$. (Con \\$, la cadena es vacía: final.)', porque: 'Recordar la primera letra.' },
-      { texto: '$r_x$: avanza a la derecha sobre a, b, c; con \\$, escribe $x$ y pasa a un estado final.', porque: 'El primer blanco a la derecha está justo después de la última letra.' },
-      { texto: 'La cinta queda con la cadena sin su primera letra, seguida de esa letra: la rotación a la izquierda.', porque: 'Mismo truco, en espejo.' },
-    ] },
-  ],
+  retos: RETOS['10-9-rotar'],
 };

@@ -84,7 +84,7 @@ export default {
     { idea: 'Describir todos los objetos', texto: R`El teorema no da solo uno: da la forma de todos los múltiplos comunes. Busca siempre la descripción completa.` },
   ],
   'cor-mcm-mcd': [
-    { idea: '$(a,b) \cdot [a,b] = |ab|$', texto: R`Si conoces el mcd (por Euclides), el mcm sale gratis dividiendo: $[a,b] = \frac{|ab|}{(a,b)}$.` },
+    { idea: '$(a,b) \\cdot [a,b] = |ab|$', texto: R`Si conoces el mcd (por Euclides), el mcm sale gratis dividiendo: $[a,b] = \frac{|ab|}{(a,b)}$.` },
     { idea: 'Coprimos', texto: R`Si $(a,b) = 1$, $[a,b] = |ab|$: por eso en el Teorema Chino del Resto el módulo final es el producto.` },
   ],
   'cor-multiplo-mcm': [
