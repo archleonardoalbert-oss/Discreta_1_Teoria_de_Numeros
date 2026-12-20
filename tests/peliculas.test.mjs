@@ -20,12 +20,13 @@ export function contextoFalso(W, H, quejas) {
     setTransform(a, b, c, d, e, f) { m = [a, b, c, d, e, f]; },
     translate(x, y) { m = [m[0], m[1], m[2], m[3], m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; },
     scale(x, y) { m = [m[0] * x, m[1] * x, m[2] * y, m[3] * y, m[4], m[5]]; },
+    rotate(t) { const c = Math.cos(t), s = Math.sin(t); m = [m[0] * c + m[2] * s, m[1] * c + m[3] * s, -m[0] * s + m[2] * c, -m[1] * s + m[3] * c, m[4], m[5]]; },
     measureText(t) { const tam = parseFloat(/(\d+(\.\d+)?)px/.exec(this.font)?.[1] ?? 10); return { width: String(t).length * tam * 0.6 }; },
     fillText(t, x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { quejas.push(`texto «${t}» en (${x}, ${y})`); return; }
       if (this.globalAlpha < 0.05 || String(t).trim() === '') return;
       const tam = parseFloat(/(\d+(\.\d+)?)px/.exec(this.font)?.[1] ?? 10), w = this.measureText(t).width;
-      const [sx, sy] = aplicar(x, y), esc = Math.abs(m[0]);
+      const [sx, sy] = aplicar(x, y), esc = Math.hypot(m[0], m[1]);
       const x0 = this.textAlign === 'center' ? sx - w * esc / 2 : this.textAlign === 'right' ? sx - w * esc : sx;
       if (x0 < -4 || x0 + w * esc > W + 4 || sy - tam * esc < -4 || sy > H + 4) quejas.push(`«${t}» se sale del lienzo (${Math.round(x0)}, ${Math.round(sy)})`);
     },
