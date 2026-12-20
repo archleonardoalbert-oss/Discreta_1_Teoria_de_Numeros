@@ -15,7 +15,7 @@ export function factores(N) {
   return f;
 }
 const producto = (xs) => xs.reduce((p, x) => p * BigInt(x), 1n);
-const posCaja = (i, n) => [CAJA.x + 40 + i * Math.min(62, (CAJA.w - 80) / Math.max(1, n - 1)), CAJA.y + CAJA.h / 2];
+const posCaja = (i, n, w = CAJA.w) => [CAJA.x + 40 + i * Math.min(62, (w - 80) / Math.max(1, n - 1)), CAJA.y + CAJA.h / 2];
 
 export default {
   W: 1000, H: 620,
@@ -54,9 +54,9 @@ export default {
   pintar(ctx, st, t) {
     const lista = st.lista, P = producto(lista), N = P + 1n, Nn = Number(N);
     const nuevos = st.modo === 'tocar' ? [...new Set(factores(N).map(Number))] : st.otra > 0 ? [73, 607] : [211];
-    const enCaja = st.modo === 'tocar' ? lista : st.otra > 0.5 ? [...lista, 211] : lista;
+    const enCaja = st.modo === 'tocar' ? lista : st.otra > 0 ? [...lista, 211] : lista;
     // --- la caja
-    const crece = st.modo === 'tocar' ? 0 : suave(st.grieta) * 120 + suave(st.otra) * 0;
+    const crece = st.modo === 'tocar' ? 0 : suave(st.grieta) * 120;
     const cw = CAJA.w + crece;
     ctx.strokeStyle = rgba(COL.cian, 0.8 * st.caja); ctx.lineWidth = 1.6; ctx.strokeRect(CAJA.x, CAJA.y, cw, CAJA.h);
     rotulo(ctx, 'TODOS LOS PRIMOS', CAJA.x, CAJA.y - 12, COL.cian, 12, 'left', 600, st.caja);
@@ -68,7 +68,7 @@ export default {
     // las cuentas de la caja (y su viaje hacia la torre)
     const enTorre = st.modo === 'tocar' ? 0 : suave(st.torre) * (1 - suave(st.recta));
     enCaja.forEach((p, i) => {
-      const [x0, y0] = posCaja(i, enCaja.length), xt = 700 + (i - (enCaja.length - 1) / 2) * 42, yt = 120;
+      const total = enCaja.length + (st.modo === 'tocar' ? 0 : nuevos.length), [x0, y0] = posCaja(i, total, cw), xt = 700 + (i - (enCaja.length - 1) / 2) * 42, yt = 120;
       const x = lerp(x0, xt, enTorre), y = lerp(y0, yt, enTorre) - Math.sin(enTorre * Math.PI) * 40;
       cuenta(ctx, x, y, 19, COL.oro, clamp(st.caja * 1.8 - i * 0.2) || (st.modo === 'tocar' ? 1 : 0), p, 0.3);
     });
@@ -76,8 +76,8 @@ export default {
     const aN = st.modo === 'tocar' ? 1 : st.torre;
     if (aN > 0.02) {
       const txt = `${lista.join(' · ')} + 1`;
-      rotuloColores(ctx, [[txt, COL.texto], [' = ', COL.gris], [`${N}`, COL.violeta]], 700, 200, 18, 600, aN * (st.modo === 'tocar' ? 1 : st.mas1), 'center');
-      rotulo(ctx, 'N', 700, 230, COL.violeta, 14, 'center', 600, aN * (st.modo === 'tocar' ? 1 : st.mas1));
+      rotuloColores(ctx, [[txt, COL.texto], [' = ', COL.gris], [`${N}`, COL.violeta]], 700, 200, 18, 600, aN * (st.modo === 'tocar' ? 1 : st.mas1 * (1 - st.otra)), 'center');
+      rotulo(ctx, 'N', 700, 230, COL.violeta, 14, 'center', 600, aN * (st.modo === 'tocar' ? 1 : st.mas1 * (1 - st.otra)));
     }
     // --- la recta de 0 a N y los saltos de cada primo
     const aR = st.modo === 'tocar' ? (Nn < 5000 ? 1 : 0) : st.recta * (1 - st.otra);
@@ -85,8 +85,8 @@ export default {
       const X = (v) => RX0 + (v / Nn) * (RX1 - RX0);
       ctx.strokeStyle = rgba(COL.gris, 0.45 * aR); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(0), RY); ctx.lineTo(X(Nn), RY); ctx.stroke();
       rotulo(ctx, '0', X(0), RY + 20, COL.gris, 12, 'center', 400, aR);
-      rotulo(ctx, `${Nn - 1}`, X(Nn - 1) - 14, RY + 20, COL.gris, 12, 'center', 400, aR);
-      rotulo(ctx, `N = ${Nn}`, X(Nn) + 4, RY + 20, COL.violeta, 13, 'center', 600, aR);
+      rotulo(ctx, `${Nn - 1}`, X(Nn - 1) - 4, RY + 20, COL.gris, 12, 'right', 400, aR);
+      rotulo(ctx, `N = ${Nn}`, X(Nn), RY + 40, COL.violeta, 13, 'center', 600, aR);
       const avance = st.modo === 'tocar' ? 1 : st.saltos;
       lista.forEach((p, i) => {
         const y = RY - 34 - i * 34, hasta = (Nn - 1) * avance, alto = Math.min(26, 4 + p * 0.9);
@@ -104,19 +104,18 @@ export default {
       rotulo(ctx, 'todos se quedan a 1 de N', 930, RY - 34 - lista.length * 34 - 8, COL.rojo, 13, 'right', 600, st.modo === 'tocar' ? 1 : st.choque);
     }
     // --- el intruso: el divisor primo de N que no estaba en la caja
-    const aI = st.modo === 'tocar' ? 1 : st.intruso;
+    const aI = st.modo === 'tocar' ? 1 : st.otra > 0 ? st.otra : st.intruso;
     if (aI > 0.01) {
       nuevos.forEach((p, i) => {
-        const fin = posCaja(enCaja.length + i, enCaja.length + nuevos.length);
+        const fin = posCaja(enCaja.length + i, enCaja.length + nuevos.length, cw);
         const x = st.modo === 'tocar' ? 700 + (i - (nuevos.length - 1) / 2) * 70 : lerp(940, fin[0], cubica(aI)), y = st.modo === 'tocar' ? 120 : lerp(300, fin[1], cubica(aI));
-        if (st.modo !== 'tocar' && st.otra > 0.5 && p === 211) return;
         brillo(ctx, x, y, 34, COL.rosa, 0.3 * aI);
         cuenta(ctx, x, y, 21, COL.rosa, aI, p);
       });
       if (st.modo === 'tocar') rotuloColores(ctx, [['N = ', COL.gris], [`${N}`, COL.violeta], [' = ', COL.gris], [factores(N).join(' · '), COL.rosa]], 700, 262, 16, 600, 1, 'center');
     }
     if (st.otra > 0 && st.modo !== 'tocar') rotuloColores(ctx, [['2 · 3 · 5 · 7 · 211 + 1 = ', COL.texto], ['44311', COL.violeta], [' = ', COL.gris], ['73 · 607', COL.rosa]], 500, 400, 18, 600, st.otra, 'center');
-    if (st.poster > 0) rotulo(ctx, 'N = p₁ · p₂ ⋯ p_k + 1  ⇒  ningún pᵢ divide a N', 500, 560, COL.oro, 17, 'center', 600, st.poster);
+    if (st.poster > 0) rotulo(ctx, 'N = p₁ · p₂ ⋯ pₖ + 1  ⇒  ningún pᵢ divide a N', 500, 560, COL.oro, 17, 'center', 600, st.poster);
   },
   tocar: {
     entrar(st, P) { P.decir('<b>Reto:</b> encuentra una caja cuyo $N$ <b>no</b> sea primo. Así se desmonta el error de creer que $N$ siempre es primo.'); },
