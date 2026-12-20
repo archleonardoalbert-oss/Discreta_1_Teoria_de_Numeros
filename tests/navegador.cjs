@@ -120,8 +120,8 @@ for (const [vieja, nueva] of [
 });
 
 const cargar = async () => (await import(path.join(RAIZ, 'combinatoria', 'contenido', 'catalogo.js'))).LIBROS.filter((l) => l.fila === 'teoria');
-t('Teoría de Números: cada parada abre sus cuatro pestañas sin errores ni fórmulas rotas', async (b, pg) => {
-  for (const l of await cargar()) for (const { id } of l.paradas) for (const pestana of ['', '#entiende', '#toca', '#demuestra']) {
+t('cada parada de todos los libros abre sus cuatro pestañas sin errores ni fórmulas rotas', async (b, pg) => {
+  for (const l of (await import(path.join(RAIZ, 'combinatoria', 'contenido', 'catalogo.js'))).LIBROS) for (const { id } of l.paradas ?? []) for (const pestana of ['', '#entiende', '#toca', '#demuestra']) {
     const errores = await abrir(pg, `${BASE_ARS}concepto.html?c=${id}${pestana}`);
     await pg.waitForSelector('.app');
     if (pestana === '#entiende') await pg.evaluate(() => window.pagina?.leerTodo?.());
@@ -130,6 +130,35 @@ t('Teoría de Números: cada parada abre sus cuatro pestañas sin errores ni fó
     afirmar(!rotos.length, `${id}${pestana}: KaTeX ${rotos.join(' | ')}`);
     afirmar(!errores.length, `${id}${pestana}: ${errores.join(' | ')}`);
     await pg.goto('about:blank');
+  }
+});
+
+t('películas: capítulos, leyenda que cambia, barra arrastrable y «Tócalo» sin errores', async (b, pg) => {
+  await abrir(pg, `${BASE_ARS}concepto.html?c=1-1-buen-orden`);
+  const ids = [];
+  const todos = (await import(path.join(RAIZ, 'combinatoria', 'contenido', 'catalogo.js'))).LIBROS;
+  for (const l of todos) for (const p of l.paradas ?? []) {
+    const tiene = await pg.evaluate(async (u) => !!(await import(u)).default.pelicula, `${BASE}combinatoria/contenido/${p.id.split('-')[0]}/${p.id}.js`).catch(() => false);
+    if (tiene) ids.push(p.id);
+  }
+  afirmar(ids.length >= 3, `${ids.length} películas: ${ids.join(", ")}`);
+  for (const id of ids) {
+    const errores = await abrir(pg, `${BASE_ARS}concepto.html?c=${id}#mira`);
+    await pg.waitForSelector('.pelicula .peli-marca');
+    const marcas = await pg.$$eval('.peli-marca', (x) => x.length);
+    afirmar(marcas >= 3, `${id}: ${marcas} capítulos`);
+    const ley1 = await pg.textContent('.peli-leyenda');
+    await pg.click('.peli-marca:nth-child(3)'); await pg.waitForTimeout(1300);
+    const ley3 = await pg.textContent('.peli-leyenda');
+    afirmar(ley1 !== ley3 && ley3.trim().length > 10, `${id}: la leyenda cambia de capítulo`);
+    await pg.$eval('.peli-tiempo', (r) => { r.value = 1000; r.dispatchEvent(new Event('input')); });
+    afirmar(await pg.evaluate(() => window.pagina.peli.tl.progress()) > 0.99, `${id}: la barra lleva al final`);
+    await pg.evaluate(() => window.pagina.irA(2)); await pg.waitForTimeout(500);
+    const cv = await pg.$('.pelicula canvas'); const r = await cv.boundingBox();
+    for (const [fx, fy] of [[0.5, 0.5], [0.3, 0.4], [0.7, 0.6]]) { await pg.mouse.move(r.x + r.width * fx, r.y + r.height * fy); await pg.mouse.down(); await pg.mouse.move(r.x + r.width * fx + 30, r.y + r.height * fy + 10); await pg.mouse.up(); }
+    for (const bt of await pg.$$('.peli-panel button')) await bt.click().catch(() => {});
+    await pg.waitForTimeout(600);
+    afirmar(!errores.length, `${id}: ${errores.join(' | ')}`);
   }
 });
 

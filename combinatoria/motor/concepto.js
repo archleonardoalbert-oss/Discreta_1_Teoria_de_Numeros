@@ -3,6 +3,7 @@ import { LIBROS, buscarParada, tema } from '../contenido/catalogo.js';
 import { crearProgreso, notaReto } from './progreso.js';
 import { crearUltimo } from './ultimo.js';
 import { montarEscena } from './escena.js';
+import { montarPelicula } from './pelicula.js';
 import { OPCIONES_KATEX } from './macros.js';
 
 export const h = (tag, props = {}, ...hijos) => {
@@ -257,13 +258,13 @@ export async function montarConcepto(raiz, id, { progreso = crearProgreso(), ult
   titulo.classList.add('titulo-parada');
   const textos = h('div', { className: 'pasos-lista' }), controles = h('div', { className: 'escena-controles' }), zona = h('div', { className: 'escena-lienzo' });
   const encaje = h('div', { className: 'encaje' }, zona);
-  encaje.style.setProperty('--ratio', String(c.escena.W / c.escena.H));
+  if (c.escena) encaje.style.setProperty('--ratio', String(c.escena.W / c.escena.H));
 
   const raiel = h('ol', { className: 'etapas' }), secciones = {};
   const huecoMira = h('div', { className: 'hueco-mira' }), huecoToca = h('div', { className: 'hueco-escena' });
   secciones.pregunta = h('section', { id: 'pregunta', className: 'seccion-pregunta' }, html('p', c.pregunta, 'pregunta'), c.origen ? html('p', c.origen, 'origen') : '');
   secciones.mira = h('section', { id: 'animacion' }, huecoMira);
-  const panelToca = h('div', { className: 'toca-panel' }, h('h2', { textContent: 'Ahora, tú' }), html('div', c.manipulacion, 'manipulacion'));
+  const panelToca = h('div', { className: 'toca-panel' }, h('h2', { textContent: 'Ahora, tú' }), c.manipulacion ? html('div', c.manipulacion, 'manipulacion') : '');
   secciones.toca = h('section', { id: 'manipulacion', className: 'toca' }, huecoToca, panelToca);
   const hilo = h('ol', { className: 'hilo' }), latido = h('div', { className: 'latido' }), marco = h('div', { className: 'latido-marco' }, latido);
   secciones.entiende = h('section', { id: 'rigor', className: 'lectura-guiada' }, hilo, marco);
@@ -281,7 +282,10 @@ export async function montarConcepto(raiz, id, { progreso = crearProgreso(), ult
     h('footer', { className: 'pie-etapa' }, atras, centro, seguir));
   raiz.replaceChildren(app);
 
-  const escena = montarEscena(zona, c.escena, { textos, controles, teclado: false, alCambiar: () => refrescarPie() });
+  // una parada tiene película (nueva) o escena por pasos (antigua)
+  const peli = c.pelicula ? montarPelicula(c.pelicula, { alCambiar: () => refrescarPie() }) : null;
+  const escena = peli ? null : montarEscena(zona, c.escena, { textos, controles, teclado: false, alCambiar: () => refrescarPie() });
+  const miraAlFinal = () => (peli ? peli.enUltimo() && peli.tl.progress() >= 1 : escena.estado().paso >= c.escena.pasos.length - 1);
 
   // --- retos, uno cada vez
   const tarjetas = c.retos.map((r) => tarjetaReto(r, { registrar: (rid, n) => { progreso.registrar(c.id, rid, n); pintarPestanas(); }, notaInicial: progreso.nota(c.id, r.id) }));
@@ -334,9 +338,9 @@ export async function montarConcepto(raiz, id, { progreso = crearProgreso(), ult
   let etapa = 0;
   ETAPAS.forEach((e, i) => { const b = h('button', { type: 'button', textContent: e.nombre }); b.addEventListener('click', () => irA(i)); raiel.append(h('li', {}, b)); });
   function refrescarPie() {
-    const e = ETAPAS[etapa], ultimo = escena.estado().paso >= c.escena.pasos.length - 1;
+    const e = ETAPAS[etapa], ultimo = miraAlFinal();
     let t = e.seguir;
-    if (e.id === 'mira' && !ultimo) t = 'Siguiente paso';
+    if (e.id === 'mira' && !ultimo) t = peli ? (peli.enUltimo() ? 'Ver hasta el final' : 'Siguiente capítulo') : 'Siguiente paso';
     if (e.id === 'entiende' && iLatido < latidos.length - 1) t = 'Seguir';
     if (e.id === 'demuestra' && iReto < c.retos.length - 1) t = 'Siguiente reto';
     seguir.textContent = `${t} →`;
@@ -350,8 +354,10 @@ export async function montarConcepto(raiz, id, { progreso = crearProgreso(), ult
     [...raiel.children].forEach((li, k) => { li.className = k < etapa ? 'pasada' : k === etapa ? 'actual' : 'futura'; });
     app.dataset.etapa = e.id;
     centro.replaceChildren();
-    if (e.id === 'mira') { huecoMira.replaceChildren(encaje, textos); centro.append(escena.barra); }
-    if (e.id === 'toca') { huecoToca.replaceChildren(encaje); panelToca.append(controles); controles.append(escena.barra, escena.mandos); escena.reposo(); }
+    if (e.id === 'mira' && peli) { huecoMira.replaceChildren(peli.nodo); peli.mirar(); }
+    if (e.id === 'toca' && peli) { huecoToca.replaceChildren(peli.nodo); panelToca.append(peli.panel); peli.tocar(); }
+    if (e.id === 'mira' && !peli) { huecoMira.replaceChildren(encaje, textos); centro.append(escena.barra); }
+    if (e.id === 'toca' && !peli) { huecoToca.replaceChildren(encaje); panelToca.append(controles); controles.append(escena.barra, escena.mandos); escena.reposo(); }
     if (e.id === 'demuestra') mostrarReto(iReto);
     if (e.id === 'entiende' && iLatido < 0) mostrarLatido(0);
     if (e.id === 'llegada') { const g = progreso.grado(c.id, c.retos); nota.textContent = `Tu nota aquí: ${coma(g)}. ${g < 0.7 ? 'Puedes seguir y volver a los retos cuando quieras: nada se bloquea.' : 'Lo tienes.'}`; }
@@ -365,14 +371,16 @@ export async function montarConcepto(raiz, id, { progreso = crearProgreso(), ult
   function irA(i) { const j = Math.max(0, Math.min(ETAPAS.length - 1, i)); if (j === etapa && app.dataset.etapa) return; const dir = j < etapa ? 'atras' : 'adelante'; etapa = j; transicion(aplicarEtapa, dir); }
   const adelante = () => {
     const e = ETAPAS[etapa];
-    if (e.id === 'mira' && escena.estado().paso < c.escena.pasos.length - 1) { escena.avanzar(); return; }
+    if (e.id === 'mira' && peli && peli.siguiente()) return;
+    if (e.id === 'mira' && !peli && escena.estado().paso < c.escena.pasos.length - 1) { escena.avanzar(); return; }
     if (e.id === 'entiende' && iLatido < latidos.length - 1) { mostrarLatido(iLatido + 1); return; }
     if (e.id === 'demuestra' && iReto < c.retos.length - 1) { mostrarReto(iReto + 1); return; }
     if (e.seguir) irA(etapa + 1); else location.href = destino;
   };
   const retroceder = () => {
     const e = ETAPAS[etapa];
-    if (e.id === 'mira' && escena.estado().paso > 0) { escena.retroceder(); return; }
+    if (e.id === 'mira' && peli && peli.anterior()) return;
+    if (e.id === 'mira' && !peli && escena.estado().paso > 0) { escena.retroceder(); return; }
     if (e.id === 'entiende' && iLatido > 0) { mostrarLatido(iLatido - 1); return; }
     if (e.id === 'demuestra' && iReto > 0) { mostrarReto(iReto - 1); return; }
     irA(etapa - 1);
@@ -383,6 +391,7 @@ export async function montarConcepto(raiz, id, { progreso = crearProgreso(), ult
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName) || ev.altKey || ev.ctrlKey || ev.metaKey) return;
     if (ev.key === 'ArrowRight') { ev.preventDefault(); adelante(); }
     if (ev.key === 'ArrowLeft') { ev.preventDefault(); retroceder(); }
+    if (ev.key === ' ' && peli && ETAPAS[etapa].id === 'mira') { ev.preventDefault(); peli.reproducir(); }
   });
 
   const pedido = ETAPAS.findIndex((e) => e.id === location.hash.slice(1));
@@ -394,5 +403,5 @@ export async function montarConcepto(raiz, id, { progreso = crearProgreso(), ult
     const vieja = app.querySelector('.ruta-libro');
     vieja.replaceWith(rutaLibro(libro, c.id, progreso, cargados));
   }).catch(() => {});
-  return { escena, irA, leerTodo: () => mostrarLatido(latidos.length - 1), LIBROS };
+  return { escena, peli, irA, leerTodo: () => mostrarLatido(latidos.length - 1), LIBROS };
 }

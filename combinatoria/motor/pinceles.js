@@ -1,0 +1,87 @@
+// Pinceles de las películas: los seis elementos de la guía de estilo dibujados sobre Canvas 2D, más las curvas y el
+// muelle crítico que comparten todas las escenas. Todo es puro: recibe el contexto y dibuja, sin guardar nada.
+
+export const COL = {
+  violeta: [180, 140, 255], cian: [95, 212, 232], oro: [244, 211, 69], rosa: [255, 126, 182], rojo: [255, 93, 93],
+  gris: [122, 130, 160], texto: [230, 233, 246], tinta: [11, 12, 25],
+};
+export const TAU = Math.PI * 2;
+export const MONO = "'JetBrains Mono', ui-monospace, Menlo, monospace";
+export const rgba = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${Math.max(0, Math.min(1, a))})`;
+export const mezcla = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const suave = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+export const cubica = (t) => { t = clamp(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+export const mod = (a, n) => ((a % n) + n) % n;
+
+/** Halo radial: la luz de la guía. Solo el oro debería brillar fuerte. */
+export function brillo(ctx, x, y, r, c, a) {
+  if (a <= 0.002 || r <= 0) return;
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, rgba(c, a)); g.addColorStop(1, rgba(c, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+}
+
+/** Una cuenta: disco oscuro, anillo del color de su papel y su nombre; `luz` enciende el halo dorado. */
+export function cuenta(ctx, x, y, r, c, a = 1, nombre = '', luz = 0) {
+  if (a <= 0.002 || r <= 0.3) return;
+  if (luz > 0) brillo(ctx, x, y, r * 3, COL.oro, 0.4 * luz * a);
+  ctx.fillStyle = rgba(COL.tinta, a); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  ctx.strokeStyle = rgba(c, a); ctx.lineWidth = Math.max(1, r * 0.12); ctx.stroke();
+  const s = String(nombre);
+  if (s !== '' && r > 5.5) {
+    ctx.fillStyle = rgba(c, a);
+    ctx.font = `600 ${Math.round(r * (s.length > 3 ? 0.62 : s.length > 2 ? 0.72 : 0.92))}px ${MONO}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y + 0.5);
+  }
+}
+
+/** Un hueco: contorno cian discontinuo. Las posiciones no se mueven. */
+export function hueco(ctx, x, y, r, a = 1, c = COL.cian) {
+  if (a <= 0.002) return;
+  ctx.strokeStyle = rgba(c, 0.6 * a); ctx.lineWidth = 1.3; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+}
+
+/** Texto en el lienzo (siempre mono, como los números de la escena). */
+export function rotulo(ctx, txt, x, y, c = COL.gris, tam = 13, al = 'center', peso = 400, a = 1) {
+  if (a <= 0.002) return;
+  ctx.globalAlpha = clamp(a); ctx.fillStyle = rgba(c); ctx.font = `${peso} ${tam}px ${MONO}`;
+  ctx.textAlign = al; ctx.textBaseline = 'alphabetic'; ctx.fillText(String(txt), x, y); ctx.globalAlpha = 1;
+}
+
+/** Texto hecho de trozos de colores, en una línea: [[texto, color], …]. Devuelve el ancho. */
+export function rotuloColores(ctx, trozos, x, y, tam = 15, peso = 600, a = 1, al = 'left') {
+  if (a <= 0.002) return 0;
+  ctx.font = `${peso} ${tam}px ${MONO}`; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  const ancho = trozos.reduce((s, [t]) => s + ctx.measureText(String(t)).width, 0);
+  let cx = al === 'center' ? x - ancho / 2 : al === 'right' ? x - ancho : x;
+  ctx.globalAlpha = clamp(a);
+  for (const [t, c] of trozos) { ctx.fillStyle = rgba(c); ctx.fillText(String(t), cx, y); cx += ctx.measureText(String(t)).width; }
+  ctx.globalAlpha = 1;
+  return ancho;
+}
+
+/** Una etiqueta flotante con fondo (para lo que señala el ratón). */
+export function globo(ctx, txt, x, y, W = 1000, c = COL.cian) {
+  ctx.font = `600 14px ${MONO}`;
+  const w = ctx.measureText(txt).width + 18, bx = clamp(x - w / 2, 8, W - 8 - w);
+  ctx.fillStyle = 'rgba(8,10,22,.92)'; ctx.strokeStyle = rgba(c, 0.6); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(bx, y - 18, w, 26, 7); ctx.fill(); ctx.stroke();
+  rotulo(ctx, txt, bx + w / 2, y, COL.texto, 14, 'center', 600);
+}
+
+/** Muelle con amortiguamiento crítico: llega sin rebote y conserva la velocidad si se interrumpe. v = { v: 0 }. */
+export function muelle(v, x, objetivo, dt, w = 14) {
+  const f = 1 + 2 * dt * w, hoo = dt * w * w, hhoo = dt * hoo, d = 1 / (f + hhoo);
+  const nx = (f * x + dt * v.v + hhoo * objetivo) * d;
+  v.v = (v.v + hoo * (objetivo - x)) * d;
+  return nx;
+}
+
+/** Distancia de un punto a un segmento, para tocar líneas con el ratón. */
+export function distanciaSegmento(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1, u = clamp(((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy || 1));
+  return Math.hypot(px - (x1 + u * dx), py - (y1 + u * dy));
+}
