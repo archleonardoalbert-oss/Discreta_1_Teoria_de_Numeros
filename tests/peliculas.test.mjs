@@ -34,7 +34,7 @@ export function contextoFalso(W, H, quejas) {
     createLinearGradient(...a) { comprobar('gradiente', a); return { addColorStop() {} }; },
   };
   const comprobar = (q, args) => { for (const v of args) if (typeof v === 'number' && !Number.isFinite(v)) { quejas.push(`${q}(${args.map((x) => (typeof x === 'number' ? x.toFixed?.(1) : x)).join(', ')})`); return; } };
-  for (const f of ['beginPath', 'moveTo', 'lineTo', 'arc', 'rect', 'roundRect', 'fill', 'stroke', 'fillRect', 'strokeRect', 'clearRect', 'closePath', 'clip', 'quadraticCurveTo', 'bezierCurveTo', 'setLineDash', 'ellipse'])
+  for (const f of ['beginPath', 'moveTo', 'lineTo', 'arc', 'rect', 'roundRect', 'fill', 'stroke', 'fillRect', 'strokeRect', 'clearRect', 'closePath', 'clip', 'quadraticCurveTo', 'bezierCurveTo', 'setLineDash', 'ellipse', 'arcTo'])
     ctx[f] = (...a) => comprobar(f, a);
   return ctx;
 }
