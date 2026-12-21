@@ -5,6 +5,7 @@ import { esPrimo } from '../../nucleo/aritmetica.js';
 import { collar, collares } from '../4/4-4-fermat.js';
 import { deParada } from '../tn/parada.js';
 import RETOS from './retos.js';
+import pelicula from './3-5-fermat.pelicula.js';
 
 const R = String.raw;
 const D = deParada('3-5-fermat');
@@ -17,49 +18,7 @@ export default {
   origen: 'El pequeño teorema de Fermat y su corolario p | aᵖ − a, tal como los enuncia la Conferencia 3. La prueba con collares es añadida; la prueba de la conferencia (la baraja de horas) está en el Libro IV.',
   pregunta: '$2^5 - 2 = 30$, múltiplo de 5. $2^7 - 2 = 126$, múltiplo de 7. $2^6 - 2 = 62$ no es múltiplo de 6. ¿Qué tienen los primos?',
   puente: 'Una última idea del libro: hay tramos de números tan largos como quieras sin ningún primo.',
-  escena: {
-    id: 'fermat-collares', W: 1100, H: 620,
-    entradas: [{ id: 'p', etiqueta: 'cuentas $p$', min: 2, max: 7, valor: 5 }],
-    pasos: [
-      { dur: 3000, texto: 'Collares de $p$ cuentas, cada una <span class="o">oro</span> o <span class="c">cian</span>. Con una posición fija, hay $2^p$ maneras de pintarlos.' },
-      { dur: (e) => 1500 + 260 * collares(e.p).length, texto: 'Ahora juntamos los que son el mismo collar girado. Cada grupo es una fila con todos los giros de un collar.' },
-      { dur: 4600, texto: 'Si $p$ es primo, cada fila tiene <span class="o">exactamente $p$ collares</span>, menos las dos de un solo color, que no cambian al girar. Así $2^p - 2$ se reparte en filas de $p$: $p \\mid 2^p - 2$. Con $p$ compuesto aparecen <span class="r">filas más cortas</span>.' },
-      { dur: 4400, texto: 'Con $a$ colores pasa igual: $p \\mid a^p - a = a(a^{p-1} - 1)$. Si $p \\nmid a$, el lema de Euclides deja $p \\mid a^{p-1} - 1$: el <span class="o">pequeño teorema de Fermat</span>.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const P = [], p = e.p, filas = filasDe(p), total = 2 ** p, primo = esPrimo(p);
-      if (paso === 0) {
-        const cols = Math.ceil(Math.sqrt(total * 2.2)), r = Math.min(16, 360 / cols), dx = Math.min(70, 1000 / cols);
-        for (let m = 0; m < total; m++) {
-          const s = [...Array(p).keys()].map((i) => (m >> i) & 1).join(''), c = m % cols, f = Math.floor(m / cols);
-          collar(P, 550 + (c - (cols - 1) / 2) * dx, 90 + f * dx, s, { r, alfa: ev(q(0), (m / total) * 0.7, (m / total) * 0.7 + 0.2) });
-        }
-        P.push(texto(550, 590, `${total} collares con la posición fija`, { tam: 18, color: TEXTO, alfa: ev(q(0), 0.7, 1) }));
-        return P;
-      }
-      if (paso <= 2) {
-        const porCol = Math.min(7, filas.length), cols = Math.ceil(filas.length / porCol), r = p <= 4 ? 13 : 11, dx = 2 * r + 22;
-        const anchoCol = p * dx + 60, x0 = 550 - (cols * anchoCol) / 2 + 40, dy = Math.min(70, 470 / porCol);
-        filas.forEach((g, i) => {
-          const c = Math.floor(i / porCol), f = i % porCol, a = paso === 1 ? ev(q(1), (i / filas.length) * 0.8, (i / filas.length) * 0.8 + 0.15) : 1;
-          const col = g.length === 1 ? CIAN : g.length === p ? ORO : ROJO;
-          g.forEach((s, j) => collar(P, x0 + c * anchoCol + j * dx, 80 + f * dy, s, { r, alfa: a }));
-          if (paso === 2) P.push(texto(x0 + c * anchoCol + p * dx + 6, 80 + f * dy, String(g.length), { tam: 15, color: col, alfa: ev(q(2), 0.1, 0.4), ancla: 'l', brillo: 6 }));
-        });
-        if (paso === 2) {
-          const largas = filas.filter((g) => g.length === p).length;
-          P.push(tex(550, 580, primo ? R`2^{${p}} - 2 = ${total - 2} = ${largas} \cdot ${p}` : R`2^{${p}} - 2 = ${total - 2} \equiv ${(total - 2) % p} \pmod{${p}}`, { clave: `c${p}`, tam: 26, color: primo ? ORO : ROJO, brillo: 10, alfa: Math.max(0.001, ev(q(2), 0.5, 0.8)) }));
-        }
-        return P;
-      }
-      P.push(tex(550, 170, R`p \mid a^p - a = a\,(a^{p-1} - 1)`, { clave: 'f1', tam: 30, color: TEXTO, alfa: Math.max(0.001, ev(q(3), 0.1, 0.4)) }));
-      P.push(tex(550, 280, R`p \nmid a \;\Rightarrow\; p \mid a^{p-1} - 1`, { clave: 'f2', tam: 30, color: CIAN, alfa: Math.max(0.001, ev(q(3), 0.4, 0.7)) }));
-      P.push(tex(550, 400, R`a^{p-1} \equiv 1 \pmod p`, { clave: 'f3', tam: 38, color: ORO, brillo: 14, alfa: Math.max(0.001, ev(q(3), 0.7, 1)) }));
-      P.push(texto(550, 500, 'el lema de Euclides: p divide al producto y no a a, así que divide al otro factor', { tam: 16, color: GRIS, alfa: ev(q(3), 0.5, 0.8) }));
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Con $p = 5$ o $7$, todas las filas tienen $p$ collares salvo las dos lisas.</li><li>Con $p = 4$ aparece una fila de 2 (el collar alterno); con $p = 6$, filas de 2 y de 3.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Girar un collar de $p$ cuentas, con $p$ primo, produce $p$ collares distintos, salvo que sea de un solo color. Así que los $a^p$ collares (con posición fija), quitando los $a$ lisos, se agrupan de $p$ en $p$. Eso es $p \\mid a^p - a$.' },
     { tipo: 'ejemplo', texto: 'Con 5 cuentas y 2 colores:', tabla: [['Collares fijos', '2⁵ = 32'], ['Lisos', '2'], ['Filas de 5', '30 ÷ 5 = 6'], ['Con 6 cuentas', 'filas de 1, 2, 3 y 6: 62 no se reparte en filas de 6']], cierre: 'El primo garantiza que ningún collar se repite antes de dar la vuelta completa.' },
