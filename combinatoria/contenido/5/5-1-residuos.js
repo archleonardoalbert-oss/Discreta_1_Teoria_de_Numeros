@@ -5,6 +5,7 @@ import { hora, reloj } from '../../motor/reloj.js';
 import { mcd, mod } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
 import RETOS from './retos.js';
+import pelicula from './5-1-residuos.pelicula.js';
 
 const R = String.raw;
 const D = deParada('5-1-residuos');
@@ -19,36 +20,7 @@ export default {
   origen: 'La definición de sistema residual completo de la Conferencia 5 y el teorema: si (k, n) = 1, multiplicar un SRC por k da otro SRC.',
   pregunta: '¿Qué tienen en común {0, 1, 2, 3, 4} y {10, −4, 7, 23, 1} módulo 5? Ninguno se parece al otro…',
   puente: 'Si multiplicar por $a$ baraja las horas, la ecuación $ax \\equiv b$ tiene exactamente una solución. Y si no, depende de $(a, n)$.',
-  escena: {
-    id: 'residuos', W: 1100, H: 620,
-    entradas: [
-      { id: 'n', etiqueta: '$n$', min: 3, max: 12, valor: 5 },
-      { id: 's', etiqueta: 'otro sistema', min: 0, max: 9, valor: 1 },
-      { id: 'k', etiqueta: 'multiplicar por $k$', min: 1, max: 11, valor: 3 },
-    ],
-    pasos: [
-      { dur: 4200, texto: '$n$ enteros cualesquiera, uno por cada hora. Al caer en el reloj, <span class="o">cada hora recibe exactamente uno</span>: son un <b>sistema residual completo</b>, $n$ enteros incongruentes dos a dos.' },
-      { dur: 4600, texto: 'Multiplicamos todos por $k$. Si $(k, n) = 1$, vuelven a llenar todas las horas, una cada uno: <span class="o">otro sistema completo</span>, barajado. Si $(k, n) > 1$, <span class="r">chocan</span> y quedan horas vacías.' },
-      { dur: 3600, texto: 'Por qué: si $ka_i \\equiv ka_j$ y $(k, n) = 1$, se cancela $k$ y $a_i \\equiv a_j$, así que $i = j$. Sin choques, $n$ números llenan $n$ horas.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const P = [], n = e.n, k = Math.min(e.k, 11), base = sistema(n, e.s), lista = paso === 0 ? base : base.map((v) => v * k), occ = ocupacion(lista, n);
-      reloj(P, C.x, C.y, C.r, n, { alfa: 0.9 });
-      const u = paso === 0 ? ev(q(0), 0.1, 0.7) : ev(q(1), 0.1, 0.7) + (paso > 1 ? 1 : 0), rr = Math.min(20, 110 / n + 8);
-      const vistos = Array(n).fill(0);
-      lista.forEach((v, i) => {
-        const h = mod(v, n), capa = vistos[h]++, [xd, yd] = hora(C.x, C.y, C.r - 70 - capa * 2 * rr, n, h), [x0, y0] = [700 + (i % 3) * 120, 140 + Math.floor(i / 3) * 60];
-        const t = Math.min(1, u), choca = occ[h] > 1;
-        P.push(orbe(mix(x0, xd, t), mix(y0, yd, t), String(v), { r: rr + (String(v).length > 3 ? 4 : 0), color: t >= 1 ? (choca ? ROJO : ORO) : paso === 0 ? VIOLETA : CIAN, brillo: 12 }));
-      });
-      if (Math.min(1, u) >= 1) for (let h = 0; h < n; h++) if (!occ[h]) { const [x, y] = hora(C.x, C.y, C.r - 70, n, h); P.push(circulo(x, y, rr, { color: ROSA, ancho: 1.5, discontinua: [3, 4] })); }
-      const g = mcd(k, n);
-      P.push(texto(820, 80, paso === 0 ? 'el sistema' : `cada número por ${k}`, { tam: 17, color: paso === 0 ? VIOLETA : CIAN }));
-      if (paso >= 1 && u >= 1) P.push(tex(820, 520, g === 1 ? R`(${k}, ${n}) = 1:\ \text{otro SRC}` : R`(${k}, ${n}) = ${g}:\ \text{ya no es SRC}`, { clave: `k${k}${n}`, tam: 22, color: g === 1 ? ORO : ROJO, brillo: 8 }));
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Cambia «otro sistema»: los números cambian, pero siempre llenan todas las horas.</li><li>Con $n = 12$, prueba $k = 5$ (baraja) y $k = 4$ (choques).</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Un sistema residual completo es una elección de un representante por cada hora del reloj. Multiplicar todos por un $k$ primo relativo con $n$ no provoca choques, así que se obtiene otra elección de un representante por hora.' },
     { tipo: 'ejemplo', texto: 'Módulo 5:', tabla: [['{0, 1, 2, 3, 4}', 'el sistema más simple'], ['{10, −4, 7, 23, 1}', 'horas 0, 1, 2, 3, 1: no, el 1 se repite'], ['{10, −4, 7, 23, 9}', 'horas 0, 1, 2, 3, 4: sí'], ['× 3', '{30, −12, 21, 69, 27}: horas 0, 3, 1, 4, 2']], cierre: 'Multiplicar por 3 ha barajado las horas.' },
