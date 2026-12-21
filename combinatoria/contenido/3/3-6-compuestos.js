@@ -4,6 +4,7 @@ import { ev } from '../../motor/tiempo.js';
 import { esPrimo } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
 import RETOS from './retos.js';
+import pelicula from './3-6-compuestos.pelicula.js';
 
 const R = String.raw;
 const D = deParada('3-6-compuestos');
@@ -17,38 +18,7 @@ export default {
   origen: 'El lema de la Conferencia 3: para todo n existen n enteros consecutivos compuestos, con la construcción (n + 1)! + 2, …, (n + 1)! + n + 1.',
   pregunta: 'Hay infinitos primos. Pero ¿puede haber, por ejemplo, un millón de números seguidos sin ningún primo?',
   puente: 'Has terminado el Libro III. La Clase práctica 3 trabaja con primos, factorizaciones y estos teoremas.',
-  escena: {
-    id: 'compuestos', W: 1100, H: 620,
-    entradas: [{ id: 'n', etiqueta: 'longitud $n$', min: 2, max: 6, valor: 4 }],
-    pasos: [
-      { dur: 3200, texto: 'Partimos de $(n + 1)! = 1 \\cdot 2 \\cdots (n + 1)$: es múltiplo de todos los números del 2 al $n + 1$.' },
-      { dur: (e) => 1200 + 700 * e.n, texto: 'A su lado, $n$ números seguidos: $(n+1)! + 2$, $(n+1)! + 3$, …, $(n+1)! + (n + 1)$. Al que le sumamos $k$, <span class="r">$k$ lo divide</span>: divide a $(n + 1)!$ y divide a $k$.' },
-      { dur: 3600, texto: 'Ninguno es primo: cada uno tiene un divisor entre 2 y él mismo. Un <span class="o">desierto de $n$ compuestos</span>, tan largo como quieras.' },
-      { dur: 4200, texto: 'El truco no da el primer desierto: suele haber uno mucho antes. Abajo, el primer tramo de $n$ compuestos seguidos que aparece.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const P = [], n = e.n, F = fact(n + 1), w = Math.min(140, 900 / n);
-      P.push(tex(550, 100, R`(${n}+1)! = ${[...Array(n + 1).keys()].map((i) => i + 1).join(R`\cdot`)} = ${F}`, { clave: `f${n}`, tam: 26, color: CIAN, alfa: Math.max(0.001, ev(q(0), 0.1, 0.5)) }));
-      if (paso >= 1) for (let k = 2; k <= n + 1; k++) {
-        const i = k - 2, x = 550 + (i - (n - 1) / 2) * w, a = paso === 1 ? ev(q(1), (i / n) * 0.8, (i / n) * 0.8 + 0.2) : 1;
-        P.push(caja(x - w / 2 + 6, 200, w - 12, 90, { color: paso >= 2 ? ORO : VIOLETA, radio: 10, alfa: a, alfaRelleno: 0.08, brillo: paso >= 2 ? 10 : 4 }));
-        P.push(texto(x, 230, String(F + k), { tam: Math.min(20, w / 5), color: TEXTO, alfa: a, mono: true }));
-        P.push(texto(x, 265, `${k} lo divide`, { tam: 14, color: ROSA, alfa: a }));
-      }
-      if (paso >= 2) P.push(texto(550, 340, `${n} compuestos seguidos, de ${F + 2} a ${F + n + 1}`, { tam: 19, color: ORO, brillo: 6, alfa: ev(q(2), 0.2, 0.5) || (paso > 2 ? 1 : 0) }));
-      if (paso === 3) {
-        const s = primerTramo(n), a = ev(q(3), 0.2, 0.6);
-        for (let v = s - 1; v <= s + n; v++) {
-          const i = v - (s - 1), x = 550 + (i - (n + 1) / 2) * Math.min(90, 900 / (n + 2)), pr = esPrimo(v);
-          P.push(caja(x - 34, 440, 68, 60, { color: pr ? CIAN : ROSA, radio: 8, alfa: a, alfaRelleno: 0.08 }));
-          P.push(texto(x, 470, String(v), { tam: 18, color: pr ? CIAN : TEXTO, alfa: a }));
-        }
-        P.push(texto(550, 540, `el primero: de ${s} a ${s + n - 1}, justo después del primo ${s - 1}`, { tam: 16, color: GRIS, alfa: ev(q(3), 0.5, 0.8) }));
-      }
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Sube $n$: $(n+1)!$ crece muy rápido, pero el argumento no cambia.</li><li>Compara en el último paso: el primer desierto real aparece mucho antes que el del truco.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Un factorial es múltiplo de todos los números pequeños. Sumándole 2, 3, …, $n + 1$ se obtienen $n$ números seguidos, cada uno con un divisor fabricado a propósito. Ninguno es primo.' },
     { tipo: 'ejemplo', texto: 'Con $n = 4$:', tabla: [['5!', '120'], ['122', 'divisible por 2'], ['123', 'divisible por 3'], ['124', 'divisible por 4'], ['125', 'divisible por 5']], cierre: 'Pero el primer tramo de 4 compuestos es 24, 25, 26, 27, mucho antes.' },
