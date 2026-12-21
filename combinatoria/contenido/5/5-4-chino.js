@@ -4,6 +4,7 @@ import { ev, mix } from '../../motor/tiempo.js';
 import { reloj } from '../../motor/reloj.js';
 import { llavesChinas, mcd, mod, restoChino } from '../../nucleo/aritmetica.js';
 import RETOS from './retos.js';
+import pelicula from './5-4-chino.pelicula.js';
 
 const R = String.raw;
 const EJ = { restos: [2, 3, 2], modulos: [3, 5, 7] };
@@ -48,73 +49,7 @@ export default {
   origen: 'El Teorema Chino del Resto de la Conferencia 5, con su demostración por construcción y su ejemplo: un número que deja restos 2, 3 y 2 al dividir entre 3, 5 y 7.',
   pregunta: '¿Qué número deja resto 2 al dividir entre 3, resto 3 al dividir entre 5 y resto 2 al dividir entre 7? ¿Hay alguno? ¿Hay solo uno?',
   puente: 'El teorema chino junta varios relojes en uno grande. Con él, la función φ de Euler resulta multiplicativa: la próxima parada lo aprovecha.',
-  escena: {
-    id: 'chino', W: 1100, H: 620,
-    entradas: [
-      { id: 'm', etiqueta: 'módulo $m$', min: 2, max: 7, valor: 3 },
-      { id: 'n', etiqueta: 'módulo $n$', min: 2, max: 7, valor: 5 },
-      { id: 'ra', etiqueta: 'resto módulo $m$', min: 0, max: 6, valor: 2, maxDe: (e) => e.m - 1 },
-      { id: 'rb', etiqueta: 'resto módulo $n$', min: 0, max: 6, valor: 3, maxDe: (e) => e.n - 1 },
-    ],
-    pasos: [
-      { dur: 3200, texto: 'Dos relojes, uno de $m$ horas y otro de $n$. Cada número $x$ pone el primero en $x \\bmod m$ y el segundo en $x \\bmod n$. A la derecha, una rejilla con <em>todas</em> las parejas de horas posibles: $m \\cdot n$ casillas.' },
-      { dur: (e) => 900 * e.m * e.n + 600, texto: 'Ahora $x$ cuenta $0, 1, 2, \\ldots$ y los dos relojes avanzan a la vez. Cada número enciende la casilla de su pareja de horas. El recorrido avanza en diagonal y, al salir por un borde, entra por el opuesto. Mira: <span class="o">pisa todas las casillas, y cada una una sola vez</span>.' },
-      { dur: 3400, texto: 'Así que cada pareja de restos tiene <b>exactamente un</b> número entre $0$ y $mn - 1$. Elige los restos con los deslizadores: la casilla de oro te dice cuál.' },
-      { dur: 7200, texto: '¿Hace falta que $m$ y $n$ sean primos entre sí? Con $4$ y $6$, el recorrido vuelve al principio en $12$, antes de llenar las $24$ casillas: hay parejas que <span class="rj">nunca se pisan</span>, como (1, 0). Sin coprimos no hay teorema.' },
-      { dur: 7000, texto: 'La construcción de la conferencia, con $3, 5, 7$: para cada reloj, una <b>llave</b> que lo pone en 1 y deja los otros en 0. Son $70$, $21$ y $15$. Cada llave <em>mueve un solo reloj</em>.' },
-      { dur: 7600, texto: 'Para conseguir los restos $2, 3, 2$: dos veces la llave del primer reloj, tres la del segundo, dos la del tercero. Cada suma solo mueve su reloj: $2 \\cdot 70 + 3 \\cdot 21 + 2 \\cdot 15 = 233$. Y $233 \\equiv$ <span class="o">$23$</span> $\\pmod{105}$.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const P = [];
-      if (paso <= 3) {
-        const [m, n] = paso === 3 ? [4, 6] : [e.m, e.n], coprimos = mcd(m, n) === 1;
-        const N = (m * n) / mcd(m, n), T = paso === 0 ? 0 : paso === 1 || paso === 3 ? q(paso) * (N - 0.001) : N - 1; // se para donde el recorrido se repetiría
-        relojes(P, m, n, paso === 2 ? (restoChino([e.ra, e.rb], [m, n])?.x ?? 0) : T, ev(q(0), 0, 0.4));
-        const elegida = paso === 2 ? [e.ra, e.rb] : null;
-        const G = dibujarRejilla(P, m, n, paso === 0 ? -1 : T, { alfa: ev(q(0), 0.2, 0.6), elegida, mostrarVacias: (paso === 3 || (paso >= 1 && !coprimos)) && q(paso) > 0.97 });
-        if (paso === 0) P.push(texto(760, 590, `${m} · ${n} = ${m * n} casillas`, { tam: 16, color: GRIS, alfa: ev(q(0), 0.5, 0.9) }));
-        if ((paso === 1 || paso === 3) && q(paso) > 0.97) P.push(texto(760, 590, coprimos ? `${m * n} números, ${m * n} casillas: cada una, una vez` : `${m} y ${n} no son coprimos: el recorrido se repite a los ${m * n / mcd(m, n)} pasos`, { tam: 16, color: coprimos ? ORO : ROJO, brillo: 6 }));
-        if (paso === 2) {
-          const r = restoChino([e.ra, e.rb], [m, n]);
-          P.push(tex(760, 590, r ? R`x \equiv ${e.ra} \pmod{${m}},\ x \equiv ${e.rb} \pmod{${n}} \;\Rightarrow\; x = ${r.x}` : R`\text{${m} y ${n} no son coprimos}`, { clave: `sel${e.ra}${e.rb}${m}${n}`, tam: 20, color: r ? ORO : ROJO, brillo: 6 }));
-        }
-        return P;
-      }
-      // tres relojes: 3, 5, 7
-      const L = llavesChinas(EJ.modulos), ys = [120, 310, 500];
-      let valor, activa = -1;
-      if (paso === 4) {
-        const u = q(4) * 3, j = Math.min(2, Math.floor(u)), f = ev(u - j, 0.1, 0.6);
-        activa = j; valor = L[j];
-        EJ.modulos.forEach((n, i) => reloj(P, 150, ys[i], 74, n, { aguja: mix(0, mod(L[j], n), f), nombre: `reloj de ${n}`, marcar: { [mod(L[j], n)]: f > 0.9 ? (i === j ? ORO : GRIS) : GRIS } }));
-        L.forEach((k, i) => {
-          const a = i <= j ? 1 : 0.25, y = 160 + i * 130;
-          P.push(caja(360, y - 44, 660, 88, { color: i === j ? ORO : GRIS, radio: 14, alfa: a, alfaRelleno: i === j ? 0.08 : 0.02, brillo: i === j ? 12 : 0 }));
-          P.push(texto(400, y, `llave ${i + 1}: ${k}`, { tam: 22, color: ORO, alfa: a, ancla: 'l', brillo: 6 }));
-          P.push(texto(570, y, EJ.modulos.map((n) => `${k} ≡ ${mod(k, n)} (mod ${n})`).join('   '), { tam: 14, mono: true, color: TEXTO, alfa: a, ancla: 'l' }));
-        });
-        P.push(texto(690, 580, 'cada llave: 1 en su reloj, 0 en los demás', { tam: 16, color: ORO, alfa: ev(q(4), 0.85, 1) }));
-        return P;
-      }
-      // paso 5: sumar llaves, cada una mueve solo su reloj
-      const tramos = [], acum = [0, 0, 0];
-      EJ.restos.forEach((a, i) => { for (let k = 0; k < a; k++) tramos.push(i); });
-      const u = ev(q(5), 0, 0.75) * tramos.length, hechos = Math.min(tramos.length, Math.floor(u)), f = u - hechos;
-      tramos.slice(0, hechos).forEach((i) => { acum[i]++; });
-      const enCurso = hechos < tramos.length ? tramos[hechos] : -1;
-      EJ.modulos.forEach((n, i) => reloj(P, 150, ys[i], 74, n, { aguja: acum[i] + (enCurso === i ? ev(f, 0.2, 0.8) : 0), nombre: `reloj de ${n}`, marcar: { [acum[i] % n]: acum[i] === EJ.restos[i] ? ORO : GRIS } }));
-      const suma = acum.reduce((s, c, i) => s + c * L[i], 0);
-      P.push(texto(400, 130, 'llaves usadas:', { tam: 16, color: GRIS, ancla: 'l' }));
-      acum.forEach((c, i) => P.push(texto(400, 175 + i * 40, `${c} × ${L[i]}`, { tam: 20, mono: true, color: c === EJ.restos[i] ? ORO : TEXTO, ancla: 'l' })));
-      P.push(texto(620, 215, `= ${suma}`, { tam: 30, color: ORO, ancla: 'l', brillo: 8 }));
-      const fin = ev(q(5), 0.8, 1);
-      P.push(tex(700, 420, R`2\cdot 70 + 3 \cdot 21 + 2 \cdot 15 = 233 \equiv 23 \pmod{105}`, { clave: 'res', tam: 24, color: ORO, brillo: 8, alfa: Math.max(0.001, fin) }));
-      P.push(texto(700, 480, '23 = 3·7 + 2 = 5·4 + 3 = 7·3 + 2', { tam: 18, color: TEXTO, alfa: fin }));
-      P.push(texto(700, 530, 'y es el único entre 0 y 104: la rejilla de 3 · 5 · 7 = 105 casillas', { tam: 15, color: GRIS, alfa: fin }));
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Cambia $m$ y $n$ y repite el paso 2: si son primos entre sí, la rejilla se llena entera sin repetir; si no, quedan casillas en rojo.</li><li>En el paso 3, mueve los restos: la casilla de oro siempre existe y es única.</li><li>En el paso 6, fíjate en que cada llave que se suma solo mueve la aguja de su reloj.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Un número da a la vez una hora en el reloj de $m$ y otra en el de $n$. Si $m$ y $n$ son primos entre sí, los $mn$ números de $0$ a $mn - 1$ dan las $mn$ parejas de horas posibles, cada una una vez. Así que cualquier pareja de restos tiene exactamente un número que la produce (salvo múltiplos de $mn$).' },
     { tipo: 'ejemplo', texto: 'El ejemplo de la conferencia: restos 2, 3, 2 al dividir entre 3, 5, 7.', tabla: [['Llave del 3', '35 · 2 = 70 (≡ 1 mod 3, ≡ 0 mod 5 y 7)'], ['Llave del 5', '21 · 1 = 21'], ['Llave del 7', '15 · 1 = 15'], ['Combinación', '2·70 + 3·21 + 2·15 = 233'], ['Reducido', '233 ≡ 23 (mod 105)']], cierre: 'Y efectivamente 23 = 7·3 + 2 = 5·4 + 3 = 3·7 + 2.' },
