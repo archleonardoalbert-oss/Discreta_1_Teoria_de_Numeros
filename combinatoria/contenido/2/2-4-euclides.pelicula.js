@@ -127,7 +127,7 @@ const def = {
       const ponerTexto = () => { div.querySelector('[data-v=a]').textContent = a; div.querySelector('[data-v=b]').textContent = b; };
       P.ponerSuelo = (na, nb) => {
         a = na; b = nb; ponerTexto(); G = geometria(a, b); paso = 0;
-        window.gsap.killTweensOf(st);
+        st.parar();
         Object.assign(st, { suelo: 1, cut: 0, filas: 0, baldosa: 0, flood: 0, cadena: 0, cota: 1, lr: Math.log(4), ...encuadre({ x: 0, y: 0, w: a, h: b }) });
         const n = G.pasos.length;
         P.decir(`<b>Reto:</b> con los dos lados menores que 100, encuentra el suelo que necesita más divisiones. Este necesita <b>${n}</b>${a < 100 && b < 100 ? '' : ' (lados ≥ 100, no cuenta)'}; el récord es ${RECORD}.${a < 100 && b < 100 && n === RECORD ? ' <b class="o">¡Récord! Son números de Fibonacci consecutivos: casi todos los cocientes valen 1, el mínimo posible, y por eso los restos bajan lo más despacio que pueden.</b>' : ''}`);
@@ -135,18 +135,18 @@ const def = {
       const cortar = () => {
         if (paso >= G.pasos.length) return;
         const p = G.pasos[paso++];
-        window.gsap.to(st, { cut: p.hasta, filas: paso, duration: Math.min(1.6, .3 + .2 * p.q), ease: 'power1.inOut' });
-        if (paso < G.pasos.length) window.gsap.to(st, { ...encuadre(G.pasos[paso].rect), duration: 1, delay: .4, ease: 'power3.inOut' });
-        else window.gsap.to(st, { baldosa: 1, cota: 0, duration: .8, delay: .3, ease: 'back.out(2)' });
+        st.anima({ cut: p.hasta, filas: paso, duration: Math.min(1.6, .3 + .2 * p.q), ease: 'power1.inOut' });
+        if (paso < G.pasos.length) st.anima({ ...encuadre(G.pasos[paso].rect), duration: 1, delay: .4, ease: 'power3.inOut' });
+        else st.anima({ baldosa: 1, cota: 0, duration: .8, delay: .3, ease: 'back.out(2)' });
       };
       div.querySelector('.cortar').onclick = cortar;
-      div.querySelector('.todo').onclick = () => { window.gsap.killTweensOf(st); paso = G.pasos.length; Object.assign(st, { cut: G.cuadrados.length, filas: G.pasos.length, baldosa: 1, cota: 0, ...encuadre({ x: 0, y: 0, w: a, h: b }) }); };
+      div.querySelector('.todo').onclick = () => { st.parar(); paso = G.pasos.length; Object.assign(st, { cut: G.cuadrados.length, filas: G.pasos.length, baldosa: 1, cota: 0, ...encuadre({ x: 0, y: 0, w: a, h: b }) }); };
       div.querySelector('.inundar').onclick = () => {
         paso = G.pasos.length; Object.assign(st, { cut: G.cuadrados.length, filas: G.pasos.length, baldosa: 1, cota: 0 });
         const ult = G.cuadrados[G.cuadrados.length - 1];
         Object.assign(st, encuadre({ x: ult.x - ult.s, y: ult.y - ult.s, w: ult.s * 3, h: ult.s * 3 }), { flood: 1, lr: Math.log(G.g / 2) });
-        window.gsap.to(st, { ...encuadre({ x: 0, y: 0, w: a, h: b }), lr: Math.log(Math.hypot(a, b) * 1.05), duration: 3.4, ease: 'power2.in' });
-        window.gsap.to(st, { cadena: 1, duration: 1, delay: 3.4 });
+        st.anima({ ...encuadre({ x: 0, y: 0, w: a, h: b }), lr: Math.log(Math.hypot(a, b) * 1.05), duration: 3.4, ease: 'power2.in' });
+        st.anima({ cadena: 1, duration: 1, delay: 3.4 });
       };
       div.querySelector('.fibo').onclick = () => P.ponerSuelo(89, 55);
       div.querySelectorAll('.arrastra').forEach((el) => {

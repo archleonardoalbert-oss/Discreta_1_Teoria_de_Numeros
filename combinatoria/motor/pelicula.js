@@ -91,10 +91,25 @@ export function montarPelicula(def, { alCambiar: avisar = null } = {}) {
   const VELS = [1, 0.5, 0.25, 1.5];
   vel.addEventListener('click', () => { const v = VELS[(VELS.indexOf(tl.timeScale()) + 1) % VELS.length]; tl.timeScale(v); vel.textContent = `${String(v).replace('.', ',')}×`; });
 
+  // --- animaciones del lector en «Tócalo». Nunca con gsap.to(st, …) a secas ni con «overwrite»: GSAP también cortaría
+  // los tramos de la película que mueven lo mismo, y al volver a «Míralo» estaría rota.
+  const soltar = (props) => window.gsap.getTweensOf(st).forEach((a) => { if (a.parent !== tl) { if (props.length) a.kill(st, props.join(',')); else a.kill(); } });
+  const DE_GSAP = new Set(['duration', 'ease', 'delay', 'onComplete', 'onUpdate', 'repeat', 'yoyo']);
+  Object.defineProperties(st, {
+    /** Para las animaciones del lector: todas, o solo las de las propiedades dadas. */
+    parar: { value: (...props) => soltar(props) },
+    /** Como gsap.to(st, vars), pero releva a la anterior del lector sin tocar la película. */
+    anima: { value: (vars) => { soltar(Object.keys(vars).filter((k) => !DE_GSAP.has(k))); return window.gsap.to(st, vars); } },
+  });
+
   // --- modos
   function ponerModo(m) {
     if (st.modo === m) return;
-    if (st.modo === 'tocar') { def.tocar?.salir?.(st, P); P.decir(''); }
+    if (st.modo === 'tocar') {
+      // se paran las animaciones que haya lanzado el lector, sin tocar las de la película
+      st.parar();
+      def.tocar?.salir?.(st, P); P.decir('');
+    }
     st.modo = m;
     nodo.dataset.modo = m; cv.classList.toggle('tocable', m === 'tocar');
     if (m === 'tocar') { tl.pause(); tl.progress(1); botonPlay(); leyenda.innerHTML = def.leyendaTocar ?? ''; tex(leyenda); def.tocar?.entrar?.(st, P); hacerPanel(); }

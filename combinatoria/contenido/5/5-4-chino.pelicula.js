@@ -156,7 +156,7 @@ export default {
       if (st.tres) {
         st.meta = hit.x; P.decir(hit.x === 23 ? '<b class="o">¡Eso es!</b> La casilla (2, 3, 2) es el 23: $23 = 3 \\cdot 7 + 2 = 5 \\cdot 4 + 3 = 7 \\cdot 3 + 2$.' : `La casilla (${hit.x % 3}, ${hit.x % 5}, ${hit.x % 7}) es el ${hit.x}.`);
       } else if (hit.x < 0) P.decir(`La pareja (${hit.i}, ${hit.j}) es imposible: $(${st.m}, ${st.n}) = ${mcd(st.m, st.n)}$ y ningún $x$ deja esos restos.`);
-      else { st.meta = hit.x; st.hiloT = 0; window.gsap.to(st, { hiloT: hit.x, duration: Math.min(3, 0.4 + hit.x * 0.12), ease: 'none' }); P.decir(`La pareja (${hit.i}, ${hit.j}) es $x = ${hit.x}$.`); }
+      else { st.meta = hit.x; st.hiloT = 0; st.anima({ hiloT: hit.x, duration: Math.min(3, 0.4 + hit.x * 0.12), ease: 'none' }); P.decir(`La pareja (${hit.i}, ${hit.j}) es $x = ${hit.x}$.`); }
     },
     panel(div, st) {
       div.innerHTML = '<div class="fila"><span class="etq">m</span><button type="button" data-v="m-">−</button><span class="valor vm"></span><button type="button" data-v="m+">+</button><span class="etq">n</span><button type="button" data-v="n-">−</button><span class="valor vn"></span><button type="button" data-v="n+">+</button></div><div class="fila"><button type="button" class="tres">tercer reloj (3, 5, 7): no</button></div>';

@@ -132,13 +132,13 @@ export default {
     abajo(x, y, st, P) {
       if (st.hover < 0) return;
       const n = Math.round(st.n), r = mod(st.hover, n);
-      st.clase = r; window.gsap.to(st, { claseA: 1, duration: 0.5, ease: 'power2.out' });
+      st.clase = r; st.anima({ claseA: 1, duration: 0.5, ease: 'power2.out' });
       if (n === 7) P.decir(r === 1000 % 7 ? `<b class="o">¡Eso es!</b> $1000 = 142 \\cdot 7 + 6$: resto 6, <b>domingo</b>. Sin contar los mil días.` : `El ${st.hover} cae en ${DIAS[r]}. Pista: ¿qué resto deja 1000 al dividir entre 7?`);
     },
     panel(div, st) {
       div.innerHTML = '<span class="etq">vueltas de</span><button type="button" class="menos" aria-label="Restar 1 a n">−</button><span class="valor">7</span><button type="button" class="mas" aria-label="Sumar 1 a n">+</button><span class="etq">números</span>';
       const v = div.querySelector('.valor');
-      const cambiar = (d) => { const o = clamp(Math.round(st.n) + d, 3, 16); v.textContent = o; window.gsap.to(st, { n: o, duration: 1.6, ease: 'power3.inOut', overwrite: 'auto' }); };
+      const cambiar = (d) => { const o = clamp(Math.round(st.n) + d, 3, 16); v.textContent = o; st.anima({ n: o, duration: 1.6, ease: 'power3.inOut' }); };
       div.querySelector('.menos').addEventListener('click', () => cambiar(-1));
       div.querySelector('.mas').addEventListener('click', () => cambiar(1));
     },

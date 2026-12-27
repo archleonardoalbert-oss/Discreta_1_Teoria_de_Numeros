@@ -138,7 +138,7 @@ export default {
     }
   },
   tocar: {
-    entrar(st, P) { st.pasos = 0; window.gsap.to(st, { pasos: st.n + 2, duration: 4, ease: 'none' }); P.decir('<b>Reto:</b> encuentra un $a$ para el que, módulo 13, el bucle pasa por <b>todas</b> las horas del 1 al 12.'); },
+    entrar(st, P) { st.pasos = 0; st.anima({ pasos: st.n + 2, duration: 4, ease: 'none' }); P.decir('<b>Reto:</b> encuentra un $a$ para el que, módulo 13, el bucle pasa por <b>todas</b> las horas del 1 al 12.'); },
     salir(st) { Object.assign(st, { a: 2, n: 13, e: 100, pasos: 0 }); },
     panel(div, st, P) {
       const fila = (k, nom) => `<div class="fila"><span class="etq">${nom}</span><button type="button" data-v="${k}-">−</button><span class="valor v${k}"></span><button type="button" data-v="${k}+">+</button></div>`;
@@ -147,7 +147,7 @@ export default {
       const LIM = { a: [2, 30], n: [2, 24], e: [0, 999] };
       div.querySelectorAll('[data-v]').forEach((bt) => bt.addEventListener('click', () => {
         const k = bt.dataset.v[0], s = bt.dataset.v[1] === '+' ? 1 : -1; st[k] = clamp(st[k] + s * (k === 'e' ? 10 : 1), ...LIM[k]); pintar();
-        if (k !== 'e') { st.pasos = 0; window.gsap.to(st, { pasos: st.n + 2, duration: 3, ease: 'none' }); }
+        if (k !== 'e') { st.pasos = 0; st.anima({ pasos: st.n + 2, duration: 3, ease: 'none' }); }
         const { lambda, s: sec, mu } = rho(st.a, st.n);
         if (st.n === 13 && lambda === 12 && mu === 0) P.decir(`<b class="o">¡Eso es!</b> Las potencias de ${st.a} recorren las 12 horas del reloj de 13: ${st.a} es una <b>raíz primitiva</b> módulo 13.`);
         else P.decir(`Potencias de ${st.a} mod ${st.n}: cola de ${mu}, bucle de ${lambda} (${sec.slice(mu, mu + lambda).join(', ')}).`);

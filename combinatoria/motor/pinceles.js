@@ -51,14 +51,17 @@ export function rotulo(ctx, txt, x, y, c = COL.gris, tam = 13, al = 'center', pe
   ctx.textAlign = al; ctx.textBaseline = 'alphabetic'; ctx.fillText(String(txt), x, y); ctx.globalAlpha = 1;
 }
 
-/** Texto hecho de trozos de colores, en una línea: [[texto, color], …]. Devuelve el ancho. */
+/** Texto hecho de trozos de colores, en una línea: [[texto, color, nivel?], …], con nivel 1 para un exponente y −1 para
+ *  un subíndice. Devuelve el ancho. */
 export function rotuloColores(ctx, trozos, x, y, tam = 15, peso = 600, a = 1, al = 'left') {
   if (a <= 0.002) return 0;
-  ctx.font = `${peso} ${tam}px ${MONO}`; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-  const ancho = trozos.reduce((s, [t]) => s + ctx.measureText(String(t)).width, 0);
+  const fuente = (n) => { ctx.font = `${peso} ${n ? Math.round(tam * 0.7) : tam}px ${MONO}`; };
+  const mide = ([t, , n]) => { fuente(n); return ctx.measureText(String(t)).width; };
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  const ancho = trozos.reduce((s, q) => s + mide(q), 0);
   let cx = al === 'center' ? x - ancho / 2 : al === 'right' ? x - ancho : x;
   ctx.globalAlpha = clamp(a);
-  for (const [t, c] of trozos) { ctx.fillStyle = rgba(c); ctx.fillText(String(t), cx, y); cx += ctx.measureText(String(t)).width; }
+  for (const q of trozos) { const w = mide(q); ctx.fillStyle = rgba(q[1]); ctx.fillText(String(q[0]), cx, y - (q[2] ?? 0) * tam * (q[2] > 0 ? 0.42 : 0.2)); cx += w; }
   ctx.globalAlpha = 1;
   return ancho;
 }
@@ -90,3 +93,13 @@ export function distanciaSegmento(px, py, x1, y1, x2, y2) {
 export const relevo = (p) => [clamp(1 - 2 * p), clamp(2 * p - 1)];
 /** Valor continuo que se detiene un instante en cada entero. */
 export const aPasos = (v) => { const n = Math.floor(v), f = clamp((v - n - 0.25) / 0.5); return n + f * f * (3 - 2 * f); };
+
+/** Un número combinatorio escrito como en el papel: n sobre k entre paréntesis. (x, y) es el centro. Devuelve el ancho. */
+export function binomio(ctx, n, k, x, y, tam = 22, c = COL.oro, a = 1) {
+  if (a <= 0.002) return 0;
+  const w = Math.max(String(n).length, String(k).length) * tam * 0.6, h = tam * 1.25, xi = x - w / 2 - tam * 0.12, xd = x + w / 2 + tam * 0.12;
+  rotulo(ctx, n, x, y - tam * 0.18, c, tam, 'center', 600, a); rotulo(ctx, k, x, y + tam * 0.92, c, tam, 'center', 600, a);
+  ctx.strokeStyle = rgba(c, a); ctx.lineWidth = Math.max(1.4, tam * 0.08);
+  for (const [px, s] of [[xi, -1], [xd, 1]]) { ctx.beginPath(); ctx.moveTo(px, y - h); ctx.quadraticCurveTo(px + s * tam * 0.42, y, px, y + h); ctx.stroke(); }
+  return w + tam * 1.1;
+}

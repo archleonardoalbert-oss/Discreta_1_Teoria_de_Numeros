@@ -112,7 +112,7 @@ export default {
         if (d[0] === 'n') st.n = clamp(st.n + (d[1] === '+' ? 1 : -1), 2, 36);
         const wObj = clamp(Math.round(st.w) + (d === 'w+' ? 1 : d === 'w-' ? -1 : 0), 1, Math.min(12, st.n));
         if (Math.ceil(st.n / wObj) > 12) { P.decir('Con ese ancho la bandeja no cabe: prueba uno mayor.'); return; }
-        window.gsap.to(st, { w: wObj, duration: 0.8, ease: 'power3.inOut', overwrite: true });
+        st.anima({ w: wObj, duration: 0.8, ease: 'power3.inOut' });
         vn.textContent = st.n; vw.textContent = wObj;
         const a = anchos(st.n);
         if (a.length === 7) P.decir('<b class="o">¡El máximo!</b> 36 forma rectángulo con 7 anchos: 2, 3, 4, 6, 9, 12 y 18.');

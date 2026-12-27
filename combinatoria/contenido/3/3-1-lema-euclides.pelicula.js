@@ -140,7 +140,7 @@ export default {
       const pintar = () => ['a', 'b', 'd'].forEach((k) => { div.querySelector(`.v${k}`).textContent = st[k]; });
       div.querySelectorAll('[data-v]').forEach((bt) => bt.addEventListener('click', () => {
         const k = bt.dataset.v[0]; st[k] = clamp(st[k] + (bt.dataset.v[1] === '+' ? 1 : -1), +bt.dataset.min, +bt.dataset.max); pintar();
-        st.vuela = 0; window.gsap.to(st, { vuela: 1, duration: 1.4, ease: 'power2.inOut' });
+        st.vuela = 0; st.anima({ vuela: 1, duration: 1.4, ease: 'power2.inOut' });
         const { a, b, d } = st;
         if (d === 4 && (a * b) % 4 === 0 && a % 4 && b % 4) P.decir(`<b class="o">¡Eso es!</b> $4 \\mid ${a * b}$ pero $4 \\nmid ${a}$ y $4 \\nmid ${b}$: el 4 = 2 · 2 toma un 2 de cada montón. Un primo es un solo átomo y no puede hacer eso.`);
       }));

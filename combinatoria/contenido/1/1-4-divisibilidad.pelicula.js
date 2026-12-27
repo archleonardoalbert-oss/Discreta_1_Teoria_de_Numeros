@@ -122,13 +122,13 @@ export default {
     mover(x, y, st, P, agarrando) {
       if (!agarrando || !st.arrastra) return;
       const b = clamp(Math.round((x - X0) / SC), 1, AMAX);
-      if (b !== Math.round(st.b)) { window.gsap.to(st, { b, duration: 0.25, ease: 'power2.out', overwrite: true }); const d = divisores(b).length; P.decir(d === 8 ? `<b class="o">¡El máximo!</b> El 24 enciende 8 filas: 1, 2, 3, 4, 6, 8, 12, 24.` : d === 6 ? `<b class="o">Exactamente 6:</b> ${divisores(b).join(', ')}. (12, 18 y 20 lo cumplen.)` : `El ${b} enciende ${d} fila${d > 1 ? 's' : ''}: ${divisores(b).join(', ')}.`); }
+      if (b !== Math.round(st.b)) { st.anima({ b, duration: 0.25, ease: 'power2.out' }); const d = divisores(b).length; P.decir(d === 8 ? `<b class="o">¡El máximo!</b> El 24 enciende 8 filas: 1, 2, 3, 4, 6, 8, 12, 24.` : d === 6 ? `<b class="o">Exactamente 6:</b> ${divisores(b).join(', ')}. (12, 18 y 20 lo cumplen.)` : `El ${b} enciende ${d} fila${d > 1 ? 's' : ''}: ${divisores(b).join(', ')}.`); }
     },
     arriba(st) { st.arrastra = false; },
     panel(div, st, P) {
       div.innerHTML = '<span class="etq">b</span><button type="button" class="menos" aria-label="Restar 1 a b">−</button><span class="valor">24</span><button type="button" class="mas" aria-label="Sumar 1 a b">+</button>';
       const v = div.querySelector('.valor');
-      const poner = (b) => { b = clamp(b, 1, AMAX); v.textContent = b; window.gsap.to(st, { b, duration: 0.3, ease: 'power2.out', overwrite: true }); const d = divisores(b); P.decir(d.length === 8 ? '<b class="o">¡El máximo!</b> El 24 enciende 8 filas: 1, 2, 3, 4, 6, 8, 12, 24.' : d.length === 6 ? `<b class="o">Exactamente 6:</b> ${d.join(', ')}. (12, 18 y 20 lo cumplen.)` : `El ${b} enciende ${d.length} fila${d.length > 1 ? 's' : ''}: ${d.join(', ')}.`); };
+      const poner = (b) => { b = clamp(b, 1, AMAX); v.textContent = b; st.anima({ b, duration: 0.3, ease: 'power2.out' }); const d = divisores(b); P.decir(d.length === 8 ? '<b class="o">¡El máximo!</b> El 24 enciende 8 filas: 1, 2, 3, 4, 6, 8, 12, 24.' : d.length === 6 ? `<b class="o">Exactamente 6:</b> ${d.join(', ')}. (12, 18 y 20 lo cumplen.)` : `El ${b} enciende ${d.length} fila${d.length > 1 ? 's' : ''}: ${d.join(', ')}.`); };
       div.querySelector('.menos').addEventListener('click', () => poner(Math.round(st.b) - 1));
       div.querySelector('.mas').addEventListener('click', () => poner(Math.round(st.b) + 1));
       P.ponerB = (b) => { v.textContent = b; };

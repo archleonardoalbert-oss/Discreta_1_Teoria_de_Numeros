@@ -114,7 +114,7 @@ export default {
     panel(div, st, P) {
       div.innerHTML = '<div class="fila"><span class="etq">n</span><button type="button" data-v="-1">−</button><span class="valor vn"></span><button type="button" data-v="1">+</button></div><div class="fila"><button type="button" class="ord">invertir el orden de los barridos</button></div>';
       const vn = div.querySelector('.vn'); vn.textContent = st.n;
-      const barrer = () => { st.barreT = 0; window.gsap.to(st, { barreT: primos(st.n).length, duration: 1.6 * primos(st.n).length, ease: 'none' }); };
+      const barrer = () => { st.barreT = 0; st.anima({ barreT: primos(st.n).length, duration: 1.6 * primos(st.n).length, ease: 'none' }); };
       div.querySelectorAll('[data-v]').forEach((bt) => bt.addEventListener('click', () => {
         st.n = clamp(st.n + +bt.dataset.v, 2, 60); vn.textContent = st.n; barrer();
         if (phi(st.n) === 12 && st.n < 50) {

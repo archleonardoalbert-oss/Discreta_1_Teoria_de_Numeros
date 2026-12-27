@@ -116,13 +116,13 @@ export default {
       const v = Math.round((x - XC) / SC); if (Math.abs(v) > LIM) return;
       const { receta } = rondas(st.a, st.b);
       if (!receta.has(v)) { P.decir(`La rana no llega al ${v}: no es múltiplo de $(${st.a}, ${st.b}) = ${mcd(st.a, st.b)}$.`); return; }
-      st.destino = v; st.camino = 0; window.gsap.to(st, { camino: 1, duration: 1.6, ease: 'power1.inOut' });
+      st.destino = v; st.camino = 0; st.anima({ camino: 1, duration: 1.6, ease: 'power1.inOut' });
     },
     panel(div, st, P) {
       div.innerHTML = '<div class="fila"><span class="etq">salto a</span><button type="button" data-v="a-">−</button><span class="valor va">6</span><button type="button" data-v="a+">+</button></div><div class="fila"><span class="etq">salto b</span><button type="button" data-v="b-">−</button><span class="valor vb">10</span><button type="button" data-v="b+">+</button></div>';
       div.querySelectorAll('[data-v]').forEach((bt) => bt.addEventListener('click', () => {
         const k = bt.dataset.v[0]; st[k] = clamp(st[k] + (bt.dataset.v[1] === '+' ? 1 : -1), 2, 15); div.querySelector(`.v${k}`).textContent = st[k];
-        st.camino = 0; st.tinta = 0; window.gsap.to(st, { tinta: RONDAS, duration: 1.6, ease: 'none' });
+        st.camino = 0; st.tinta = 0; st.anima({ tinta: RONDAS, duration: 1.6, ease: 'none' });
         const g = mcd(st.a, st.b);
         P.decir(g === 1 && st.a >= 10 && st.b >= 10 ? `<b class="o">¡Eso es!</b> Con ${st.a} y ${st.b}, $(${st.a}, ${st.b}) = 1$: la rana llega a todas las casillas, también al 1. Haz clic en él.` : `$(${st.a}, ${st.b}) = ${g}$: la rana llega a los múltiplos de ${g}.`);
       }));

@@ -89,24 +89,24 @@ export default {
     }
   },
   tocar: {
-    entrar(st, P) { Object.assign(st, { vuela: 0, tira: 0 }); window.gsap.to(st, { vuela: 1, duration: 1.8 }); st.halladas = new Set(); P.decir('<b>Reto:</b> para $n = 12$, encuentra <b>todos</b> los $c$ que dan una baraja perfecta.'); },
+    entrar(st, P) { Object.assign(st, { vuela: 0, tira: 0 }); st.anima({ vuela: 1, duration: 1.8 }); st.halladas = new Set(); P.decir('<b>Reto:</b> para $n = 12$, encuentra <b>todos</b> los $c$ que dan una baraja perfecta.'); },
     salir(st) { Object.assign(st, { c: 2, n: 12 }); },
     panel(div, st, P) {
       div.innerHTML = '<div class="fila"><span class="etq">c</span><button type="button" data-v="c-">−</button><span class="valor vc"></span><button type="button" data-v="c+">+</button></div><div class="fila"><span class="etq">n</span><button type="button" data-v="n-">−</button><span class="valor vn"></span><button type="button" data-v="n+">+</button></div><div class="fila"><button type="button" class="reb">rebobinar</button><button type="button" class="bar">barajar</button></div>';
       const pintar = () => { div.querySelector('.vc').textContent = st.c; div.querySelector('.vn').textContent = st.n; };
       div.querySelectorAll('[data-v]').forEach((bt) => bt.addEventListener('click', () => {
         const k = bt.dataset.v[0]; st[k] = clamp(st[k] + (bt.dataset.v[1] === '+' ? 1 : -1), k === 'c' ? 1 : 2, k === 'c' ? 24 : 12); pintar();
-        st.vuela = 0; st.tira = 0; window.gsap.to(st, { vuela: 1, duration: 1.6 });
+        st.vuela = 0; st.tira = 0; st.anima({ vuela: 1, duration: 1.6 });
         if (st.n === 12 && mcd(st.c, 12) === 1) {
           st.halladas = st.halladas ?? new Set(); st.halladas.add(st.c % 12);
           P.decir(st.halladas.size >= 4 ? '<b class="o">¡Eso es!</b> Con $n = 12$ las barajas perfectas son $c = 1, 5, 7, 11$: justo los $c$ con $(c, 12) = 1$. Hay $\\varphi(12) = 4$.' : `$c = ${st.c}$ da una baraja perfecta. Llevas ${st.halladas.size} de las que hay.`);
         }
       }));
       div.querySelector('.reb').addEventListener('click', () => {
-        if (mcd(st.c, st.n) === 1) window.gsap.to(st, { vuela: 0, duration: 1.6 });
-        else { st.tira = 0; window.gsap.to(st, { tira: 1, duration: 1.8, ease: 'none' }); }
+        if (mcd(st.c, st.n) === 1) st.anima({ vuela: 0, duration: 1.6 });
+        else { st.tira = 0; st.anima({ tira: 1, duration: 1.8, ease: 'none' }); }
       });
-      div.querySelector('.bar').addEventListener('click', () => { st.tira = 0; window.gsap.to(st, { vuela: 1, duration: 1.6 }); });
+      div.querySelector('.bar').addEventListener('click', () => { st.tira = 0; st.anima({ vuela: 1, duration: 1.6 }); });
       pintar();
     },
   },

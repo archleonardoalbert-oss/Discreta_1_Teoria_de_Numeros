@@ -3,6 +3,7 @@ import { circulo, linea, luz, tex, texto, caja } from '../../motor/primitivas.js
 import { ev } from '../../motor/tiempo.js';
 import { anillo } from '../../nucleo/cuentas.js';
 import RETOS from './retos.js';
+import pelicula from './7-2-suma.pelicula.js';
 
 const R = String.raw;
 const O = [330, 320], U = 52;
@@ -24,55 +25,7 @@ export default {
   origen: 'Ejemplo de la Conferencia 7: los pares de enteros con $x^2 + y^2 \\le 5$.',
   pregunta: '¿Cuántos pares ordenados de enteros $(x, y)$ cumplen $x^2 + y^2 \\le 5$?',
   puente: 'Sumar sirve cuando los casos son <em>uno u otro</em>. Cuando son <em>uno y después otro</em>, se multiplica: el principio del producto.',
-  escena: {
-    id: 'suma', W: 1100, H: 620,
-    entradas: [{ id: 'lim', etiqueta: 'cota de $x^2 + y^2$', min: 0, max: 13, valor: 5 }],
-    pasos: [
-      { dur: 2200, texto: 'Cada punto es un par de enteros $(x, y)$. Contarlos «a ojo» es fácil equivocarse; mejor partir el problema en trozos.' },
-      { dur: 3000, texto: 'Se agrupan por el valor exacto de $x^2 + y^2$. $S_0$: solo el origen. $S_1$: los 4 puntos a distancia 1. Cada grupo es un anillo.' },
-      { dur: 3200, texto: '$S_2$: las 4 diagonales. $S_3$ está <span class="r">vacío</span>: ningún par de cuadrados suma 3. Un trozo vacío no estorba: suma 0.' },
-      { dur: 3000, texto: '$S_4$: 4 puntos, y $S_5$: 8 puntos. Los anillos no se cortan: <em>cada punto está en un solo anillo</em>.' },
-      { dur: 3000, texto: 'Como los trozos son disjuntos, el total es la suma: <span class="o">1 + 4 + 4 + 0 + 4 + 8 = 21</span>.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const lim = paso >= 4 ? e.lim : 5, P = [], rango = 4;
-      const ap = ev(q(0), 0, 0.6);
-      P.push(linea(aP([-rango - 0.4, 0]), aP([rango + 0.4, 0]), { color: GRIS, ancho: 1, alfa: 0.6 * ap }));
-      P.push(linea(aP([0, -rango - 0.4]), aP([0, rango + 0.4]), { color: GRIS, ancho: 1, alfa: 0.6 * ap }));
-      P.push(texto(...aP([rango + 0.65, 0]), 'x', { tam: 16, color: GRIS, alfa: ap, cursiva: true }));
-      P.push(texto(...aP([0, rango + 0.65]), 'y', { tam: 16, color: GRIS, alfa: ap, cursiva: true }));
-      for (let x = -rango; x <= rango; x++) for (let y = -rango; y <= rango; y++) P.push(luz(...aP([x, y]), { r: 1.6, color: TENUE.map((v) => v * 2), alfa: 0.7 * ap, brillo: 0 }));
-      const filas = [];
-      const maxI = Math.max(5, lim);
-      for (let i = 0; i <= maxI; i++) {
-        const f = encendido(q, paso, i, lim), pts = anillo(i);
-        if (f <= 0) continue;
-        const c = TONO[i % TONO.length];
-        if (i > 0) P.push(circulo(O[0], O[1], Math.sqrt(i) * U, { color: pts.length ? c : ROSA, ancho: 1, alfa: 0.35 * f, discontinua: pts.length ? false : [3, 6], desde: -Math.PI / 2, barrido: 6.2832 * f }));
-        pts.forEach((pt, k) => P.push(luz(...aP(pt), { r: 5, color: c, alfa: ev(f, 0.3 + (k / pts.length) * 0.5, 0.5 + (k / pts.length) * 0.5), brillo: 10 })));
-        if (!pts.length && f > 0.5) P.push(texto(O[0] + Math.sqrt(i) * U * 0.72 + 10, O[1] - Math.sqrt(i) * U * 0.72 - 10, 'vacío', { tam: 14, color: ROSA, alfa: ev(f, 0.5, 1), ancla: 'l' }));
-        filas.push({ i, n: pts.length, c, f });
-      }
-      // la tabla: un trozo por fila, y la suma al final
-      const visibles = filas.filter((r) => r.n > 0 || r.i <= 5);
-      const x0 = 700, dy = Math.min(40, 400 / Math.max(6, visibles.length));
-      visibles.forEach((r, k) => {
-        const y = 90 + k * dy;
-        P.push(tex(x0, y, R`S_{${r.i}}`, { clave: `s${r.i}`, tam: 20, color: r.c, alfa: Math.max(0.001, r.f), ancla: 'l' }));
-        P.push(texto(x0 + 60, y, `${r.n}`, { tam: 20, color: r.n ? r.c : ROSA, alfa: r.f, ancla: 'r' }));
-        for (let j = 0; j < r.n; j++) P.push(luz(x0 + 80 + j * 13, y, { r: 3.5, color: r.c, alfa: r.f, brillo: 6 }));
-      });
-      const total = filas.reduce((s, r) => s + (r.f > 0.5 ? r.n : 0), 0);
-      const ft = paso >= 4 ? ev(q(4), 0, 0.5) : 0;
-      if (ft > 0) {
-        const y = 90 + visibles.length * dy + 14;
-        P.push(linea([x0, y - dy / 2], [x0 + 300, y - dy / 2], { color: GRIS, ancho: 1, alfa: ft }));
-        P.push(tex(x0 + 150, y + 20, R`${visibles.map((r) => r.n).join(' + ')} = ${total}`, { clave: 'total', tam: visibles.length > 9 ? 17 : 23, color: ORO, brillo: 10, alfa: Math.max(0.001, ft) }));
-      }
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Sube la cota: aparecen anillos nuevos y la suma se actualiza.</li><li>Fíjate en los anillos vacíos (3, 6, 7, 11, 12): hay números que no son suma de dos cuadrados.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Si un conjunto se parte en <b>trozos que no se solapan</b>, su tamaño es la suma de los tamaños de los trozos. El truco está en elegir bien cómo partir: aquí, por el valor exacto de $x^2 + y^2$.' },
     { tipo: 'ejemplo', texto: 'Los trozos del ejemplo:', tabla: [['$i$', '0', '1', '2', '3', '4', '5', 'Total'], ['$|S_i|$', '1', '4', '4', '0', '4', '8', '21']], cierre: 'Cada par tiene un único valor de $x^2 + y^2$, así que está en un único $S_i$: los trozos son disjuntos dos a dos.' },

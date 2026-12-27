@@ -111,8 +111,8 @@ export default {
     panel(div, st, P) {
       div.innerHTML = '<div class="fila"><span class="etq">peldaño</span><button type="button" class="baja">↓</button><button type="button" class="sube">↑</button></div><div class="fila"><span class="etq">t</span><button type="button" class="tm">−</button><span class="valor vt">0</span><button type="button" class="tp">+</button></div>';
       const n = E.peldanos.length - 1, vt = div.querySelector('.vt');
-      div.querySelector('.sube').addEventListener('click', () => window.gsap.to(st, { peldano: Math.min(n, Math.round(st.peldano) + 1), duration: 0.8 }));
-      div.querySelector('.baja').addEventListener('click', () => { st.t = 0; vt.textContent = 0; window.gsap.to(st, { peldano: Math.max(0, Math.round(st.peldano) - 1), duration: 0.8 }); });
+      div.querySelector('.sube').addEventListener('click', () => st.anima({ peldano: Math.min(n, Math.round(st.peldano) + 1), duration: 0.8 }));
+      div.querySelector('.baja').addEventListener('click', () => { st.t = 0; vt.textContent = 0; st.anima({ peldano: Math.max(0, Math.round(st.peldano) - 1), duration: 0.8 }); });
       const mover = (d) => {
         if (Math.round(st.peldano) !== n) { P.decir('Las soluciones generales se mueven arriba del todo: sube primero.'); return; }
         st.t = clamp(st.t + d, -3, 3); vt.textContent = st.t;

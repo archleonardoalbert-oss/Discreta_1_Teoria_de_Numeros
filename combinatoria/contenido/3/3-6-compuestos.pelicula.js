@@ -107,8 +107,8 @@ export default {
     panel(div, st) {
       div.innerHTML = '<div class="fila"><span class="etq">desierto n</span><button type="button" data-v="-1">−</button><span class="valor vn">6</span><button type="button" data-v="1">+</button></div><div class="fila"><button type="button" class="ir">ir a (n + 1)!</button><button type="button" class="ini">volver al 0</button></div>';
       div.querySelectorAll('[data-v]').forEach((bt) => bt.addEventListener('click', () => { st.n = clamp(st.n + +bt.dataset.v, 2, 10); div.querySelector('.vn').textContent = st.n; }));
-      div.querySelector('.ir').addEventListener('click', () => window.gsap.to(st, { C: fact(st.n + 1) + (st.n + 3) / 2, duration: 1.6, ease: 'power3.inOut' }));
-      div.querySelector('.ini').addEventListener('click', () => window.gsap.to(st, { C: 18, duration: 1.2, ease: 'power3.inOut' }));
+      div.querySelector('.ir').addEventListener('click', () => st.anima({ C: fact(st.n + 1) + (st.n + 3) / 2, duration: 1.6, ease: 'power3.inOut' }));
+      div.querySelector('.ini').addEventListener('click', () => st.anima({ C: 18, duration: 1.2, ease: 'power3.inOut' }));
     },
   },
 };

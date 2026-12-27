@@ -92,7 +92,7 @@ export default {
       div.querySelector('.echa').addEventListener('click', () => {
         const txt = div.querySelector('.ent').value.replace('−', '-').trim(), k = Number.parseInt(txt, 10);
         if (!Number.isSafeInteger(k)) { P.decir('Escribe un entero (sin decimales), por ejemplo $-1000000$.'); return; }
-        st.k = k; st.lanza = 0; window.gsap.to(st, { lanza: 1, duration: 1.8, ease: 'none' });
+        st.k = k; st.lanza = 0; st.anima({ lanza: 1, duration: 1.8, ease: 'none' });
         const r = mod(k, st.n);
         P.decir(`$${k} = ${st.n} \\cdot (${(k - r) / st.n}) + ${r}$ con $0 \\le ${r} < ${st.n}$: cae en el tubo $[${r}]$. Ese resto es <b>único</b> (algoritmo de la división), así que ningún entero puede caer en dos tubos.`);
       });

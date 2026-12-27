@@ -102,7 +102,7 @@ export default {
     abajo(x, y, st) { st.agarra = y > YA - 50 && y < YB + 50; },
     mover(x, y, st, P, agarrando) {
       if (!agarrando || !st.agarra) return;
-      const k = Math.round((x - X0) / SC); if (k >= 1 && k <= Math.max(st.a, st.b)) window.gsap.to(st, { dp: k, duration: 0.25, overwrite: true });
+      const k = Math.round((x - X0) / SC); if (k >= 1 && k <= Math.max(st.a, st.b)) st.anima({ dp: k, duration: 0.25 });
     },
     arriba(st) { st.agarra = false; },
     panel(div, st, P) {

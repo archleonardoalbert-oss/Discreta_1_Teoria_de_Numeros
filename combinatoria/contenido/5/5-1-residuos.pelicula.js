@@ -100,10 +100,10 @@ export default {
         if (primos && st.n === 5) P.decir(completo ? '¿Seguro? Revisa las sillas.' : 'Imposible: un primo mayor que 5 nunca es múltiplo de 5, así que nadie se sienta en la silla 0. Un sistema completo módulo 5 necesita un múltiplo de 5.');
         else P.decir(completo ? `<b class="o">Sistema completo</b> módulo ${st.n}${st.k !== 1 ? ` (multiplicado por ${st.k})` : ''}.` : `No es completo: ${estado(A.pila, v.length, st.n)}.`);
       };
-      lis.addEventListener('input', () => { st.lista = lis.value.replace(/−/g, '-'); st.tk = 0; window.gsap.to(st, { tk: 1, duration: 1.2 }); comprobar(); });
+      lis.addEventListener('input', () => { st.lista = lis.value.replace(/−/g, '-'); st.tk = 0; st.anima({ tk: 1, duration: 1.2 }); comprobar(); });
       div.querySelectorAll('[data-v]').forEach((bt) => bt.addEventListener('click', () => {
         const k = bt.dataset.v[0]; st[k] = clamp(st[k] + (bt.dataset.v[1] === '+' ? 1 : -1), k === 'n' ? 2 : 1, k === 'n' ? 9 : 12); pintar();
-        st.tk = 0; window.gsap.to(st, { tk: 1, duration: 1.2 }); comprobar();
+        st.tk = 0; st.anima({ tk: 1, duration: 1.2 }); comprobar();
       }));
       pintar();
     },
