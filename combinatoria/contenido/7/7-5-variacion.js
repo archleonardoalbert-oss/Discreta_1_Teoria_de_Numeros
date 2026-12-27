@@ -3,6 +3,7 @@ import { caja, linea, orbe, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { variaciones } from '../../nucleo/cuentas.js';
 import RETOS from './retos.js';
+import pelicula from './7-5-variacion.pelicula.js';
 
 const R = String.raw;
 const L = 'abcdefghij';
@@ -28,76 +29,7 @@ export default {
   origen: 'Ejemplo de la Conferencia 7: el mismo comité, ahora con 10 candidatos.',
   pregunta: 'Siguen siendo tres cargos, pero ahora hay <span class="v">10 candidatos</span>. ¿De cuántas formas puede quedar el comité?',
   puente: 'Ya sabes contar cuando los puestos son distintos. ¿Y si los puestos se borran y solo importa <em>quién</em> entra?',
-  escena: {
-    id: 'variacion', W: 1100, H: 620,
-    entradas: [
-      { id: 'n', etiqueta: 'candidatos $n$', min: 3, max: 10, valor: 10 },
-      { id: 'k', etiqueta: 'puestos $k$', min: 1, max: 5, valor: 3, maxDe: (e) => Math.min(5, e.n) },
-    ],
-    pasos: [
-      { dur: 2200, texto: '<span class="v">10 candidatos</span> y <span class="c">3 cargos</span>. Ya no se sienta todo el mundo.' },
-      { dur: 2600, texto: 'Para presidente puede salir cualquiera: <span class="o">10</span> opciones. Las líneas doradas son esas opciones.' },
-      { dur: 2600, texto: 'El que ya es presidente no puede ser tesorero: quedan <span class="o">9</span>.' },
-      { dur: 3000, texto: 'Para secretario quedan <span class="o">8</span>. Por el principio del producto: <span class="o">10 · 9 · 8 = 720</span>. Eso es una <b>variación</b>: elegir 3 de 10 <em>y darles un puesto</em>.' },
-      { dur: 3600, texto: '¿Por qué se escribe $\\frac{10!}{7!}$? Si además pusiéramos en fila a los 7 de fuera, tendríamos una fila de los 10: $10!$. Pero esos <span class="r">7! órdenes</span> de los de fuera no nos importan.' },
-    ],
-    primitivas({ q, paso, p, e }) {
-      const n = e.n, k = Math.min(e.k, n), P = [], ele = elegidos(n, k);
-      const aparece = ev(q(0), 0, 0.5);
-      // sillas
-      for (let i = 0; i < k; i++) {
-        const s = silla(k, i), v = ventana(k, i), t = local(paso, p, v);
-        P.push(caja(s.x - s.w / 2, s.y - 30, s.w, 60, { color: CIAN, alfa: ev(q(0), 0.3, 0.7) }));
-        P.push(texto(s.x, s.y - 46, nombre(k, i).toUpperCase(), { tam: k > 3 ? 11 : 12, color: CIAN, espaciado: 1.2, alfa: ev(q(0), 0.3, 0.7), brillo: 6 }));
-        P.push(texto(s.x, s.y + 48, `${n - i} opciones`, { tam: 14, color: t > 0 && t < 1 ? ORO : GRIS, alfa: ev(t, 0.05, 0.25) }));
-        // las opciones: una línea desde cada candidato libre
-        if (t > 0 && t < 1) {
-          const libres = Array.from({ length: n }, (_, j) => j).filter((j) => !ele.slice(0, i).includes(j));
-          libres.forEach((j, m) => {
-            const [cx, cy] = candidato(n, j), a = ev(t, 0, 0.15) * (1 - ev(t, 0.45, 0.8));
-            P.push(linea([cx, cy], [s.x, s.y + 30], { color: ORO, ancho: 1.1, alfa: 0.55 * a, hasta: ev(t, 0.02 * m, 0.22 + 0.02 * m), brillo: 4 }));
-          });
-        }
-      }
-      // los de fuera, en el último paso, se ponen en una fila gris: sus órdenes no cuentan
-      const fuera = Array.from({ length: n }, (_, j) => j).filter((j) => !ele.includes(j));
-      const cola = paso === 4 ? ev(q(4), 0.1, 0.5) : 0;
-      // candidatos
-      for (let j = 0; j < n; j++) {
-        const i = ele.indexOf(j);
-        let [x, y] = candidato(n, j), color = VIOLETA, alfa = aparece;
-        if (i >= 0) {
-          const s = silla(k, i), t = ev(local(paso, p, ventana(k, i)), 0.45, 0.85);
-          x = mix(x, s.x, t); y = mix(y, s.y, t) - Math.sin(t * Math.PI) * 40;
-        } else if (cola > 0) {
-          const m = fuera.indexOf(j), w = Math.min(64, 480 / Math.max(1, fuera.length));
-          const dx = 520 + (m + 0.5) * w;
-          x = mix(x, dx, cola); y = mix(y, 330, cola);
-          color = [mix(VIOLETA[0], GRIS[0], cola), mix(VIOLETA[1], GRIS[1], cola), mix(VIOLETA[2], GRIS[2], cola)];
-        }
-        P.push(orbe(x, y, L[j], { alfa, color, r: cola > 0 && i < 0 ? mix(17, 15, cola) : 17 }));
-      }
-      if (cola > 0) {
-        // las 7 sillas de espera se barajan: una ola que dice «estos órdenes no importan»
-        const ola = ev(q(4), 0.5, 1);
-        P.push(texto(760, 378, `los ${n - k} de fuera: ${n - k}! = ${variaciones(n - k, n - k)} órdenes que no importan`, { tam: 15, color: [255, 126, 182], alfa: ola }));
-      }
-      P.push(texto(250, 540, `${n} candidatos`, { tam: 14, color: GRIS, alfa: aparece * (1 - cola) }));
-      // la cuenta
-      const llenas = ele.filter((_, i) => local(paso, p, ventana(k, i)) > 0.05).length;
-      if (llenas > 0) {
-        const fac = Array.from({ length: llenas }, (_, i) => n - i).join(R` \cdot `);
-        const todo = llenas === k && (paso > 3 || (paso === 3 && p > 0.9));
-        const t = paso === 4 && q(4) > 0.55
-          ? R`V^{${n}}_{${k}} = \frac{${n}!}{${n - k}!} = ${variaciones(n, k)}`
-          : R`${fac}${todo ? R` = ${variaciones(n, k)}` : ''}`;
-        P.push(tex(760, 222, t, { clave: 'cuenta', tam: 26, color: ORO, brillo: 10 }));
-      }
-      if (paso === 4) P.push(texto(760, 470, `${n}! filas completas  ÷  ${n - k}! órdenes de los de fuera  =  ${variaciones(n, k)} comités con cargos`, { tam: 15, color: BLANCO, alfa: ev(q(4), 0.65, 1) }));
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Cambia el número de candidatos $n$ y de puestos $k$.</li><li>Mira la cuenta: siempre hay $k$ factores, empezando en $n$ y bajando de uno en uno.</li><li>Con $k = n$ no queda nadie fuera: vuelves a la permutación.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Una variación es <b>elegir k de n y darles un puesto a cada uno</b>. Es como la permutación, pero te paras cuando se acaban los puestos: no se sienta todo el mundo.' },
     { tipo: 'ejemplo', texto: 'El comité de la conferencia con 10 candidatos y 3 cargos:', tabla: [['Cargo', 'Presidente', 'Tesorero', 'Secretario'], ['Opciones', '10', '9', '8']], cierre: '$10 \\cdot 9 \\cdot 8 = 720$. Fíjate: tres puestos, tres factores, y se para en $8 = 10 - 3 + 1$.' },

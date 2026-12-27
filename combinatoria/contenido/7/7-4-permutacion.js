@@ -3,6 +3,7 @@ import { linea, orbe, tex, texto, trazo } from '../../motor/primitivas.js';
 import { ev } from '../../motor/tiempo.js';
 import { factorial } from '../../nucleo/cuentas.js';
 import RETOS from './retos.js';
+import pelicula from './7-4-permutacion.pelicula.js';
 
 const R = String.raw;
 const CARGOS = ['Presidente', 'Tesorero', 'Secretario'];
@@ -51,65 +52,7 @@ export default {
   origen: 'Ejemplo de la Conferencia 7: el comité de presidente, tesorero y secretario con tres candidatos.',
   pregunta: 'Tres candidatos, <span class="v">a, b y c</span>, y tres cargos. Si se reparten los cargos por sorteo, uno detrás de otro, ¿de cuántas formas puede quedar el comité?',
   puente: 'Has puesto a <em>todos</em> en fila. La siguiente pregunta es natural: ¿y si hay más candidatos que sillas?',
-  escena: {
-    id: 'permutacion', W: 1100, H: 620,
-    entradas: [{ id: 'n', etiqueta: 'candidatos $n$', min: 1, max: 4, valor: 3 }],
-    estadoInicial: () => ({ marcada: null }),
-    alClic(e, [x, y]) {
-      const h = hojaBajoRaton(arbol(e.n), [x, y]);
-      if (!h) return false;
-      e.estado.marcada = h.camino.join('');
-      return true;
-    },
-    pasos: [
-      { dur: 2200, texto: 'Los tres candidatos, en <span class="v">violeta</span>, y los tres cargos, en <span class="c">cian</span>, en el orden en que se sortean.' },
-      { dur: 2600, texto: 'Para <span class="c">presidente</span> puede salir cualquiera: <span class="o">3 ramas</span>.' },
-      { dur: 2800, texto: 'De cada rama salen las personas que <em>aún no tienen cargo</em>. Para tesorero quedan 2, en cada una de las 3 ramas: <span class="o">3 · 2 = 6</span>.' },
-      { dur: 3400, texto: 'Para secretario solo queda una persona. Al final, cada hoja es una forma de quedar el comité: <span class="o">3 · 2 · 1 = 6</span>.' },
-      { dur: 3200, texto: 'Una permutación es <em>un camino de la raíz a una hoja</em>: aquí, <span class="v">b</span> presidente, <span class="v">c</span> tesorero, <span class="v">a</span> secretario. Hay tantas como hojas: <span class="o">3! = 6</span>.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const n = e.n, A = arbol(n), P = [], hover = hojaBajoRaton(A, e.raton);
-      const marcada = e.estado.marcada?.length === n ? e.estado.marcada : null;
-      const destacado = hover ? hover.camino.join('') : marcada ?? (paso === 4 ? A.hojas[Math.min(A.hojas.length - 1, 3)].camino.join('') : null);
-      // cabeceras: puestos y opciones
-      for (let i = 0; i < n; i++) {
-        const x = 100 + ((i + 1) * 700) / n, a = ev(q(0), 0.2 + i * 0.15, 0.6 + i * 0.15);
-        P.push(texto(x, 30, nombrePuesto(n, i).toUpperCase(), { tam: 12, color: CIAN, alfa: a, espaciado: 1.5, brillo: 6 }));
-        P.push(texto(x, 52, `${n - i} ${n - i === 1 ? 'opción' : 'opciones'}`, { tam: 15, color: ORO, alfa: crecido(q, n, i + 1) }));
-      }
-      P.push(orbe(A.raiz.x, A.raiz.y, '', { r: 6, color: BLANCO, alfa: ev(q(0), 0, 0.3), brillo: 14 }));
-      // ramas y nodos
-      for (const x of A.nodos) {
-        if (!x.padre) continue;
-        const c = crecido(q, n, x.nivel), enCamino = destacado && destacado.startsWith(x.camino.join(''));
-        P.push(linea([x.padre.x, x.padre.y], [x.x, x.y], { color: enCamino ? ORO : CIAN, ancho: enCamino ? 2.4 : 1.3, alfa: enCamino ? 1 : 0.6, hasta: c, brillo: enCamino ? 10 : 4 }));
-        if (c > 0.85) P.push(orbe(x.x, x.y, x.l, { r: radio(n, x.nivel), alfa: ev(c, 0.85, 1), color: enCamino ? ORO : VIOLETA }));
-      }
-      // hojas: la palabra que forma cada camino
-      const fh = n >= 3 ? ev(q(3), 0.65, 0.95) : q(n);
-      A.hojas.forEach((h, i) => {
-        const w = h.camino.join(''), es = destacado === w;
-        P.push(texto(880, h.y, n === 0 ? '' : w, { tam: n === 4 ? 15 : 22, ancla: 'l', color: es ? ORO : [244, 211, 69], alfa: fh * (destacado && !es ? 0.45 : 1) * ev(fh, i / A.hojas.length * 0.5, i / A.hojas.length * 0.5 + 0.5), brillo: es ? 14 : 6, mono: true }));
-      });
-      // el camino que recorre la luz en el último paso
-      if (paso === 4 && !hover && !marcada) {
-        const h = A.hojas[Math.min(A.hojas.length - 1, 3)], pts = [];
-        for (let x = h; x; x = x.padre) pts.unshift([x.x, x.y]);
-        P.push(trazo(pts, { color: ORO, ancho: 4, alfa: 0.9, hasta: ev(q(4), 0, 0.7), brillo: 18 }));
-      }
-      // la cuenta que se va escribiendo
-      const factores = Array.from({ length: n }, (_, i) => n - i);
-      const visibles = paso === 0 ? 0 : paso === 1 ? 1 : paso === 2 ? Math.min(n, 2) : n;
-      if (visibles > 0) {
-        const prod = factores.slice(0, visibles).join(R` \cdot `);
-        const total = visibles === n ? R` = ${n}! = ${factorial(n)}` : '';
-        P.push(tex(490, 596, R`${prod}${total}`, { clave: 'cuenta', tam: 26, color: ORO, brillo: 10, alfa: paso <= 3 ? Math.max(0.001, q(paso)) : 1 }));
-      }
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Cambia el número de candidatos con el deslizador, de 1 a 4. Mira cómo cada nivel tiene una rama menos que el anterior.</li><li>Pasa el ratón por las palabras de la derecha: se ilumina su camino.</li><li>Haz clic en una palabra para dejarla marcada.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Permutar es <b>poner en fila a todos</b>. Dos filas son distintas si alguien está en otro sitio. Como cada sitio se decide después del anterior, las opciones van bajando: n, luego n − 1, luego n − 2…' },
     { tipo: 'ejemplo', texto: 'El comité de la conferencia, con a, b y c, sorteando presidente, tesorero y secretario:', tabla: [['Presidente', 'a', 'a', 'b', 'b', 'c', 'c'], ['Tesorero', 'b', 'c', 'a', 'c', 'a', 'b'], ['Secretario', 'c', 'b', 'c', 'a', 'b', 'a']], cierre: 'Seis columnas, seis comités: abc, acb, bac, bca, cab, cba. Es justo 3 · 2 · 1.' },
