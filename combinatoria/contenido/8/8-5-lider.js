@@ -4,6 +4,7 @@ import { ev, mix } from '../../motor/tiempo.js';
 import { combinaciones, subconjuntos } from '../../nucleo/cuentas.js';
 import { enRejilla } from './8-4-pascal.js';
 import RETOS from './retos.js';
+import pelicula from './8-5-lider.pelicula.js';
 
 const R = String.raw;
 const L = 'abcdef';
@@ -55,46 +56,7 @@ export default {
   origen: 'Tercera propiedad de los coeficientes en la Conferencia 8: tres formas de contar los comités con líder.',
   pregunta: 'De 5 personas se forma un comité de 3 y uno de ellos es el líder. Se puede contar eligiendo primero el comité, o primero el líder… ¿Da lo mismo? ¿Qué igualdad sale de ahí?',
   puente: 'La última propiedad es una suma de muchos términos. Se demuestra igual: un conjunto, contado de dos formas. Pero ahora se clasifica según el elemento más grande.',
-  escena: {
-    id: 'lider', W: 1100, H: 620,
-    entradas: [
-      { id: 'n', etiqueta: 'personas $n$', min: 3, max: 6, valor: 5 },
-      { id: 'k', etiqueta: 'comité $k$', min: 1, max: 6, valor: 3, maxDe: (e) => e.n },
-    ],
-    pasos: [
-      { dur: 2600, texto: 'Lo que se cuenta: <b>un comité de $k$ personas con un líder</b> <span class="o">★</span> dentro. Las tres columnas muestran el mismo comité con el mismo líder.' },
-      { dur: 4200, texto: '<b>Forma 1.</b> Primero el comité: $\\binom{n}{k}$. Luego, de los $k$ elegidos, el líder: $k$ opciones. Total: <span class="o">$k\\binom{n}{k}$</span>.' },
-      { dur: 4600, texto: '<b>Forma 2.</b> Primero los $k - 1$ que no son líder: $\\binom{n}{k-1}$. Luego el líder, entre los $n - k + 1$ que quedan <span class="c">fuera</span>. Total: <span class="o">$(n - k + 1)\\binom{n}{k-1}$</span>.' },
-      { dur: 4600, texto: '<b>Forma 3.</b> Primero el líder, entre <span class="c">todos</span>: $n$ opciones. Luego los otros $k - 1$ entre los $n - 1$ restantes. Total: <span class="o">$n\\binom{n-1}{k-1}$</span>.' },
-      { dur: 4000, texto: 'Abajo están <em>todos</em> los comités con líder, cada uno una vez. Las tres formas los cuentan sin repetir ni olvidar ninguno, así que dan el mismo número.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const n = e.n, k = Math.min(e.k, n), P = [];
-      for (let m = 0; m < 3; m++) {
-        const alfa = ev(q(0), m * 0.15, m * 0.15 + 0.5);
-        const t = paso === 0 ? 1 : paso - 1 === m ? q(m + 1) : paso - 1 > m ? 1 : 0;
-        panel(P, m, n, k, t, alfa);
-      }
-      if (paso === 4) {
-        const pares = subconjuntos(n, k).flatMap((s) => s.map((l) => ({ s, l }))), fw = n * 10 + 20;
-        const pos = enRejilla(pares.length, 60, 1040, 440, 560, fw, 30);
-        const sc = Math.min(1.4, (pos.length > 1 ? Math.min(...pos.slice(1).map((p, i) => (p[1] === pos[i][1] ? p[0] - pos[i][0] : Infinity))) : fw) / fw);
-        const { miembros, lider } = ejemplo(n, k);
-        pares.forEach(({ s, l }, i) => {
-          const [x, y] = pos[i], ap = ev(q(4), (i / pares.length) * 0.5, (i / pares.length) * 0.5 + 0.3), d = 10 * sc, x0 = x - ((n - 1) * d) / 2;
-          const esEj = s.join() === miembros.join() && l === lider;
-          for (let j = 0; j < n; j++) {
-            const on = s.includes(j);
-            P.push(luz(x0 + j * d, y, { r: j === l ? 4 * sc : on ? 2.8 * sc : 1.4 * sc, color: j === l ? ORO : on ? VIOLETA : GRIS, alfa: ap * (on ? 1 : 0.45), brillo: j === l ? 10 : 0 }));
-          }
-          if (esEj) P.push(caja(x0 - 6, y - 9, (n - 1) * d + 12, 18, { color: ORO, radio: 6, alfa: ap, ancho: 1.2, alfaRelleno: 0 }));
-        });
-        P.push(tex(550, 595, R`${k}\binom{${n}}{${k}} = ${n - k + 1}\binom{${n}}{${k - 1}} = ${n}\binom{${n - 1}}{${k - 1}} = ${pares.length}`, { clave: 'tres', tam: 23, color: ORO, brillo: 8, alfa: Math.max(0.001, ev(q(4), 0.5, 0.9)) }));
-      }
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Cambia $n$ y $k$: los tres números de oro coinciden siempre.</li><li>En la forma 2 fíjate en los <span class="c">anillos cian</span>: son los candidatos a líder, los que <em>no</em> se eligieron antes. Son $n - k + 1$.</li><li>En el paso 5, cada ficha es un comité (violeta) con su líder (oro). La que tiene marco es la de las columnas.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Inventa un objeto, aquí «un comité con un líder», y cuéntalo construyéndolo en distinto orden. Cada orden de construcción da una fórmula. Como todas cuentan lo mismo, son iguales.' },
     { tipo: 'ejemplo', texto: 'De 5 personas, comités de 3 con líder:', tabla: [['Comité y luego líder', '10 · 3 = 30'], ['2 miembros y luego líder de fuera', '10 · 3 = 30'], ['Líder y luego 2 miembros', '5 · 6 = 30']], cierre: 'Tres caminos distintos, un único número: 30 comités con líder.' },
