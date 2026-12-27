@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, mezcla } from '../../motor/colores.js';
 import { caja, linea, luz, orbe, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import RETOS from './retos.js';
+import pelicula from './8-1-palabras.pelicula.js';
 
 const R = String.raw;
 const L = 'abcd';
@@ -23,79 +24,7 @@ export default {
   origen: 'Los dos primeros teoremas de la Conferencia 8: palabras de tamaño k y repartos de objetos en categorías.',
   pregunta: 'Con las letras <span class="v">a, b, c</span>, ¿cuántas «palabras» de 3 letras hay, aunque no signifiquen nada (aab, cba, ccc…)? ¿Y de cuántas formas se meten 3 objetos distintos en 3 cajas?',
   puente: 'Una palabra de a y b es justo lo que sale al multiplicar $(a + b)$ por sí mismo. La próxima parada abre el binomio de Newton con esta idea.',
-  escena: {
-    id: 'palabras', W: 1100, H: 620,
-    entradas: [
-      { id: 'n', etiqueta: 'letras (categorías) $n$', min: 2, max: 4, valor: 3 },
-      { id: 'k', etiqueta: 'posiciones (objetos) $k$', min: 1, max: 4, valor: 3 },
-    ],
-    pasos: [
-      { dur: 2400, texto: 'Un alfabeto de <span class="v">$n$ letras</span> y una palabra de <span class="c">$k$ posiciones</span>. Las letras se pueden repetir y el orden importa: <span class="v">aab</span> y <span class="v">aba</span> son palabras distintas.' },
-      { dur: 4200, texto: 'Se llena posición a posición. En cada una caben <em>todas</em> las letras, sin importar lo que se puso antes: $n$ opciones, otra vez $n$, otra vez $n$…' },
-      { dur: 3600, texto: 'Por el principio de la multiplicación: <span class="o">$n \\cdot n \\cdots n = n^k$</span> palabras. Aquí están todas.' },
-      { dur: 4600, texto: 'Ahora la misma palabra se lee de otra forma. Las posiciones son <span class="v">objetos distintos</span> (1, 2, 3…) y las letras son <span class="c">categorías</span>. La palabra dice a qué caja va cada objeto.' },
-      { dur: 3000, texto: 'Repartir objetos en categorías <em>es</em> escribir una palabra: cada objeto elige su caja. Con los nombres de la conferencia, $n$ objetos y $k$ categorías dan <span class="o">$k^n$</span>.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const n = e.n, k = e.k, P = [], w = ejemplo(n, k);
-      const apA = ev(q(0), 0, 0.5);
-      // el alfabeto
-      for (let j = 0; j < n; j++) P.push(orbe(80 + j * 52, 70, L[j], { color: VIOLETA, alfa: apA * (1 - ev(q(3), 0, 0.3)) }));
-      P.push(texto(80 + ((n - 1) * 52) / 2, 30, 'ALFABETO', { tam: 12, color: GRIS, espaciado: 1.2, alfa: apA * (1 - ev(q(3), 0, 0.3)) }));
-      // las posiciones, que se llenan una a una
-      const lleno = (i) => ev(q(1), i / k, (i + 0.8) / k);
-      for (let i = 0; i < k; i++) {
-        const s = casilla(k, i), salir = ev(q(3), 0, 0.5);
-        const y = mix(s.y, 110, salir);
-        P.push(caja(s.x - 34, y - 34, 68, 68, { color: CIAN, radio: 10, alfa: apA * (1 - salir * 0.6) }));
-        P.push(texto(s.x, y + 52, `posición ${i + 1}`, { tam: 12, color: CIAN, alfa: apA * (1 - salir) }));
-        // abanico de opciones mientras se llena
-        const f = lleno(i), abanico = Math.sin(Math.min(1, f * 1.4) * Math.PI);
-        if (paso === 1 && abanico > 0.02) for (let j = 0; j < n; j++) {
-          const ang = -Math.PI / 2 + (j - (n - 1) / 2) * 0.55;
-          const [x, yy] = [s.x + Math.cos(ang) * 70, s.y + Math.sin(ang) * 70 - 10];
-          P.push(texto(x, yy, L[j], { tam: 18, color: L[j] === w[i] ? ORO : VIOLETA, alfa: abanico * 0.9, brillo: 6 }));
-          P.push(linea([s.x, s.y - 30], [x, yy + 10], { color: GRIS, ancho: 1, alfa: abanico * 0.4 }));
-        }
-        if (f > 0.55 || paso > 1) P.push(orbe(s.x, y, w[i], { color: VIOLETA, alfa: paso > 1 ? 1 : ev(f, 0.55, 0.8) }));
-        if (paso === 1 && f > 0.6) P.push(texto(s.x, s.y + 76, `${n}`, { tam: 22, color: ORO, alfa: ev(f, 0.6, 0.9), brillo: 8 }));
-        if (paso === 1 && i < k - 1 && lleno(i + 1) > 0.6) P.push(texto(s.x + 55, s.y + 76, '·', { tam: 22, color: ORO }));
-      }
-      if (paso === 1) {
-        const hechas = Array.from({ length: k }, (_, i) => lleno(i)).filter((f) => f > 0.6).length;
-        if (hechas) P.push(tex(550, 380, R`${Array(hechas).fill(n).join(R` \cdot `)} = ${n ** hechas}\ \text{palabras de ${hechas} letra${hechas > 1 ? 's' : ''}}`, { clave: `prog${hechas}`, tam: 26, color: ORO, brillo: 8 }));
-      }
-      // todas las palabras
-      if (paso === 2) {
-        const todas = palabras(n, k), N = todas.length, cols = Math.ceil(Math.sqrt(N * 2.2)), filas = Math.ceil(N / cols);
-        const dx = Math.min(78, 900 / cols), dy = Math.min(34, 300 / filas), tam = Math.min(18, dx / (k * 0.7), dy * 0.75);
-        todas.forEach((t, i) => {
-          const c = i % cols, f = Math.floor(i / cols), ap = ev(q(2), (i / N) * 0.6, (i / N) * 0.6 + 0.2);
-          P.push(texto(550 + (c - (cols - 1) / 2) * dx, 390 + (f - (filas - 1) / 2) * dy, t, { tam, mono: true, color: t === w ? ORO : VIOLETA, alfa: ap, brillo: t === w ? 8 : 0 }));
-        });
-        P.push(tex(550, 580, R`\underbrace{${Array(k).fill(n).join(R` \cdot `)}}_{${k}} = ${n}^{${k}} = ${n ** k}`, { clave: 'cuenta', tam: 24, color: ORO, brillo: 10, alfa: Math.max(0.001, ev(q(2), 0.5, 0.9)) }));
-      }
-      // repartos: los objetos vuelan a su caja
-      if (paso >= 3) {
-        const cajaX = (j) => 550 + (j - (n - 1) / 2) * 230, vuela = ev(q(3), 0.4, 1);
-        for (let j = 0; j < n; j++) {
-          P.push(caja(cajaX(j) - 95, 320, 190, 150, { color: CIAN, radio: 16, alfa: ev(q(3), 0.2, 0.5), alfaRelleno: 0.04 }));
-          P.push(texto(cajaX(j), 300, `CATEGORÍA ${CAT[j]}  ·  letra ${L[j]}`, { tam: 13, color: CIAN, espaciado: 1, alfa: ev(q(3), 0.2, 0.5) }));
-        }
-        const dentro = Array(n).fill(0);
-        for (let i = 0; i < k; i++) {
-          const j = L.indexOf(w[i]), s = casilla(k, i), slot = dentro[j]++;
-          const [tx, ty] = [cajaX(j) - 40 + (slot % 3) * 40, 375 + Math.floor(slot / 3) * 45];
-          P.push(orbe(mix(s.x, tx, vuela), mix(110, ty, vuela) - Math.sin(vuela * Math.PI) * 60, String(i + 1), { color: VIOLETA, alfa: vuela }));
-        }
-        P.push(texto(550, 250, `la palabra «${w}» dice: ${[...w].map((c, i) => `${i + 1}→${CAT[L.indexOf(c)]}`).join('  ')}`, { tam: 15, color: ORO, alfa: ev(q(3), 0.6, 1), brillo: 4 }));
-      }
-      if (paso === 4) P.push(tex(550, 560, R`${k}\ \text{objetos},\ ${n}\ \text{categorías}:\quad \underbrace{${Array(k).fill(n).join(R` \cdot `)}}_{\text{cada objeto elige}} = ${n}^{${k}} = ${n ** k}`, { clave: 'rep', tam: 22, color: ORO, brillo: 8, alfa: Math.max(0.001, ev(q(4), 0, 0.5)) }));
-      if (paso === 3 && q(3) > 0.9) P.push(texto(550, 560, 'Misma palabra, otra lectura', { tam: 15, color: GRIS }));
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Cambia $n$ y $k$ y mira el paso 3: el número de palabras es siempre $n^k$. Con 4 letras y 4 posiciones ya son 256.</li><li>En el paso 4, la palabra de ejemplo decide la caja de cada objeto. Dos objetos pueden ir a la misma caja, igual que una letra se puede repetir.</li><li>Fíjate en quién va en el exponente: <em>lo que elige</em> (las posiciones, o los objetos) va arriba; <em>entre qué elige</em> (las letras, o las cajas) va abajo.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Una <b>palabra</b> es una fila de posiciones donde en cada una puede ir cualquier letra, repetida o no. Es lo contrario de una variación: allí, una persona sentada ya no se podía volver a sentar; aquí, una letra usada se puede volver a usar.' },
     { tipo: 'ejemplo', texto: 'Con las letras a, b, c y palabras de 3 letras:', tabla: [['Primera posición', '3 opciones'], ['Segunda posición', '3 opciones (aunque repita)'], ['Tercera posición', '3 opciones'], ['Total', '3 · 3 · 3 = 27']], cierre: 'Y meter 3 objetos distintos en 3 cajas también da 27: el objeto 1 elige caja, el 2 elige caja, el 3 elige caja.' },

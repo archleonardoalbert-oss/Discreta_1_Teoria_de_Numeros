@@ -3,6 +3,7 @@ import { caja, circulo, linea, luz, tex, texto } from '../../motor/primitivas.js
 import { ev, mix } from '../../motor/tiempo.js';
 import { combinaciones } from '../../nucleo/cuentas.js';
 import RETOS from './retos.js';
+import pelicula from './8-2-binomio.pelicula.js';
 
 const R = String.raw;
 
@@ -61,72 +62,7 @@ export default {
   origen: 'El binomio de Newton de la Conferencia 8, con su demostración combinatoria: cada sumando es una palabra de a y b.',
   pregunta: '¿Por qué $(a + b)^4 = a^4 + 4a^3b + 6a^2b^2 + 4ab^3 + b^4$? ¿De dónde salen el 4, el 6 y el 4?',
   puente: 'Los coeficientes binomiales tienen propiedades que se demuestran sin hacer ni una cuenta: solo contando lo mismo de dos formas. La primera, en la próxima parada.',
-  escena: {
-    id: 'binomio', W: 1100, H: 620,
-    entradas: [{ id: 'n', etiqueta: 'exponente $n$', min: 1, max: 6, valor: 4 }],
-    pasos: [
-      { dur: 2400, texto: '$(a + b)^n$ es multiplicar $n$ paréntesis iguales: <span class="c">$(a + b)(a + b)\\cdots(a + b)$</span>.' },
-      { dur: 5200, texto: 'Al desarrollar, cada sumando sale de escoger <em>una letra de cada paréntesis</em>: la $a$ o la $b$. Escribe lo escogido en orden y tienes una <b>palabra</b> de tamaño $n$ con solo $a$ y $b$.' },
-      { dur: 3400, texto: 'Salen <em>todas</em> las palabras posibles, una vez cada una: $2^n$ sumandos.' },
-      { dur: 4200, texto: 'Ahora se agrupan las que tienen el mismo número de <span class="o">b</span>. Todas las de la columna valen lo mismo: $a^{n-k}b^k$, porque multiplicar no depende del orden.' },
-      { dur: 3400, texto: '¿Cuántas palabras tienen $k$ letras $b$? Las que se obtienen eligiendo <em>qué $k$ posiciones</em> llevan $b$: <span class="o">$\\binom{n}{k}$</span>. Ese es el coeficiente.' },
-      { dur: 6000, texto: 'Con $n = 3$ se ve en un cubo: sus 8 vértices son las 8 palabras, y cada arista cambia una letra. Puesto con <span class="v">aaa</span> abajo y <span class="o">bbb</span> arriba, las capas tienen $1, 3, 3, 1$ vértices.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const n = e.n, P = [], todas = palabrasAB(n), N = todas.length;
-      const sinCubo = 1 - ev(q(5), 0, 0.25);
-      // los paréntesis
-      const ej = EJEMPLOS(n), t1 = q(1) * 3, iej = paso === 1 ? Math.min(2, Math.floor(t1)) : 2, fase = paso === 1 ? Math.min(1, t1 - iej) : 1;
-      const actual = paso === 1 ? ej[iej] : null;
-      for (let i = 0; i < n; i++) {
-        const x = factorX(n, i), ap = ev(q(0), i / n * 0.6, i / n * 0.6 + 0.3) * sinCubo;
-        P.push(caja(x - 52, 50, 104, 54, { color: CIAN, radio: 27, alfa: ap, alfaRelleno: 0.04 }));
-        const elegida = actual && (paso > 1 || fase > (i + 0.5) / (n + 1)) ? actual[i] : null;
-        P.push(texto(x - 22, 77, 'a', { tam: 24, color: elegida === 'a' ? ORO : VIOLETA, alfa: ap * (elegida === 'b' ? 0.35 : 1), brillo: elegida === 'a' ? 12 : 0 }));
-        P.push(texto(x, 77, '+', { tam: 20, color: GRIS, alfa: ap }));
-        P.push(texto(x + 22, 77, 'b', { tam: 24, color: elegida === 'b' ? ORO : VIOLETA, alfa: ap * (elegida === 'a' ? 0.35 : 1), brillo: elegida === 'b' ? 12 : 0 }));
-        if (elegida && paso === 1) P.push(linea([x + (elegida === 'a' ? -22 : 22), 98], [550 + (i - (n - 1) / 2) * 30, 150], { color: ORO, ancho: 1.2, alfa: 0.6 }));
-      }
-      if (paso === 1 && actual) {
-        const vis = [...actual].map((c, i) => (fase > (i + 0.5) / (n + 1) ? c : '·')).join('');
-        letras(P, 550, 170, vis, { tam: 30 });
-        const j = bes(actual);
-        P.push(tex(550, 230, R`${[...actual].join(R`\cdot `)} = ${termino(n, j, false)}`, { clave: `ej${iej}`, tam: 22, color: ORO, alfa: Math.max(0.001, ev(fase, 0.8, 1)) }));
-      }
-      // todas las palabras: primero en rejilla, luego en columnas por número de b
-      if (paso >= 2) {
-        const cols = Math.min(N, 2 ** Math.ceil(n / 2) * (n > 3 ? 1 : 2)), filas = Math.ceil(N / cols);
-        const gx = Math.min(110, 900 / cols), gy = Math.min(38, 300 / filas);
-        const colW = Math.min(150, 1000 / (n + 1)), maxC = combinaciones(n, Math.floor(n / 2)), dy = Math.min(30, 300 / maxC);
-        const vista = Array(n + 1).fill(0), agrupa = paso >= 3 ? ev(q(3), 0, 0.8) : 0;
-        const tam = Math.min(18, colW / (n * 0.75), gx / (n * 0.7));
-        todas.forEach((w, i) => {
-          const j = bes(w), r = vista[j]++;
-          const [ax, ay] = [550 + ((i % cols) - (cols - 1) / 2) * gx, 360 + (Math.floor(i / cols) - (filas - 1) / 2) * gy];
-          const [bx, by] = [550 + (j - n / 2) * colW, 250 + r * dy];
-          const ap = paso === 2 ? ev(q(2), (i / N) * 0.6, (i / N) * 0.6 + 0.25) : 1;
-          letras(P, mix(ax, bx, agrupa), mix(ay, by, agrupa), w, { tam, alfa: ap * sinCubo, resaltaB: agrupa });
-        });
-        if (paso >= 3) for (let j = 0; j <= n; j++) {
-          const x = 550 + (j - n / 2) * colW, a = ev(q(3), 0.5, 0.9) * sinCubo;
-          P.push(tex(x, 214, termino(n, j, false), { clave: `cab${j}`, tam: 20, color: mezcla(VIOLETA, ORO, j / n), alfa: Math.max(0.001, a) }));
-          P.push(texto(x, 262 + (combinaciones(n, j) - 1) * dy + 22, `× ${combinaciones(n, j)}`, { tam: 16, color: ORO, alfa: (paso >= 4 ? ev(q(4), 0, 0.4) : 0) * sinCubo, brillo: 8 }));
-        }
-        if (paso === 2) P.push(texto(550, 585, `${N} palabras = ${N} sumandos`, { tam: 16, color: ORO, alfa: ev(q(2), 0.6, 1), brillo: 6 }));
-        if (paso === 4) {
-          const suma = Array.from({ length: n + 1 }, (_, j) => termino(n, j)).join(' + ');
-          P.push(tex(550, 588, R`(a+b)^{${n}} = ${suma}`, { clave: 'suma', tam: n > 4 ? 19 : 22, color: ORO, brillo: 8, alfa: Math.max(0.001, ev(q(4), 0.3, 0.8)) }));
-        }
-      }
-      if (paso === 5) {
-        const a = ev(q(5), 0.15, 0.45);
-        cubo(P, mix(0.35 - Math.PI, 0.35, ev(q(5), 0.1, 1)), a);
-        P.push(tex(550, 590, R`(a+b)^3 = a^3 + 3a^2b + 3ab^2 + b^3`, { clave: 'cubo', tam: 22, color: ORO, brillo: 8, alfa: Math.max(0.001, ev(q(5), 0.6, 1)) }));
-      }
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Mueve $n$ y mira el paso 4: las columnas tienen las alturas de una fila del triángulo de Pascal.</li><li>En el paso 2, cada palabra corresponde a un camino: de cada paréntesis se escoge una letra.</li><li>El paso 6 es siempre el cubo de $n = 3$: si recorres una arista, cambias una sola letra.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Desarrollar $(a + b)^n$ es escoger, en cada uno de los $n$ paréntesis, la $a$ o la $b$, y multiplicar lo escogido. Cada forma de escoger es una palabra de $a$ y $b$. El coeficiente de $a^{n-k}b^k$ cuenta cuántas palabras tienen exactamente $k$ letras $b$.' },
     { tipo: 'ejemplo', texto: 'Con $n = 4$, las palabras con dos $b$ son:', tabla: [['aabb', 'abab'], ['abba', 'baab'], ['baba', 'bbaa']], cierre: 'Son 6, una por cada par de posiciones donde poner las $b$: $\\binom{4}{2} = 6$. Por eso aparece $6a^2b^2$.' },
