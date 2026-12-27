@@ -43,7 +43,7 @@ export default {
       .addLabel('El 6').to(st, { seis: 1, duration: 1, ease: 'power2.out' }).to({}, { duration: 0.8 }).to(st, { vuela: 1, duration: 2.4, ease: 'power2.inOut' }).to({}, { duration: 2.2 })
       .addLabel('El giro').to(st, { limpia: 1, duration: 0.8 }).to(st, { tres: 1, duration: 1, ease: 'power2.out' }).to(st, { parte: 1, duration: 2.6, ease: 'none' }).to(st, { cae: 1, duration: 1.4, ease: 'power2.in' }).to({}, { duration: 2 })
       .addLabel('La prueba de verdad').to(st, { prueba: 1, duration: 4.5, ease: 'power1.inOut' }).to({}, { duration: 2.4 })
-      .addLabel('Póster').to(st, { prueba: 0, poster: 1, duration: 1.6, ease: 'power2.inOut' }).to({}, { duration: 2.2 });
+      .addLabel('Póster').to(st, { prueba: 0, duration: 1, ease: 'power2.inOut' }).to(st, { poster: 1, duration: 1.2, ease: 'power2.out' }).to({}, { duration: 2.2 });
   },
   pintar(ctx, st, t) {
     const tocar = st.modo === 'tocar';

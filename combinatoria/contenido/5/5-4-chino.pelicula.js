@@ -1,6 +1,6 @@
 // Película 5-4 · Teorema Chino del Resto: dos relojes, de m y de n horas, son las dos vueltas de un donut. x avanza
 // como un hilo que se enrolla en él; si (m, n) = 1 el hilo pasa por las mn casillas antes de cerrarse.
-import { COL, rgba, mezcla, clamp, lerp, suave, brillo, rotulo, rotuloColores } from '../../motor/pinceles.js';
+import { COL, rgba, mezcla, clamp, lerp, suave, brillo, rotulo, rotuloColores, relevo } from '../../motor/pinceles.js';
 
 const TAU = Math.PI * 2;
 const mcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
@@ -55,6 +55,7 @@ function dibujarToro(ctx, m, n, hilo, alfa, vista, t) {
   for (const p of puntos) {
     const f = 0.35 + 0.65 * clamp((p.z + zmax) / (2 * zmax)), c = p.ok ? (cerrado && mcd(m, n) === 1 ? COL.oro : COL.texto) : COL.gris;
     ctx.fillStyle = rgba(c, (p.ok ? 0.95 : 0.25) * f * alfa); ctx.beginPath(); ctx.arc(p.X, p.Y, p.ok ? 4.5 : 3, 0, TAU); ctx.fill();
+    if (!p.ok && cerrado) { ctx.strokeStyle = rgba(COL.rosa, 0.9 * f * alfa); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.X, p.Y, 6, 0, TAU); ctx.stroke(); }
   }
   // el hilo de luz
   const S = Math.min(hilo, L), pasos = Math.max(2, Math.floor(S * 24));
@@ -84,16 +85,16 @@ export default {
     'Gancho': 'Un número deja resto 2 al dividir entre 3, resto 3 entre 5 y resto 2 entre 7. ¿Qué número es?',
     'Dos relojes': 'Empecemos con dos: un reloj de 3 y uno de 5 avanzan a la vez con $x$. Cada $x$ da una pareja de horas.',
     'El giro': 'Los dos relojes se funden en un donut: la vuelta grande es el reloj de 3, la del tubo el de 5. $x$ deja un hilo de luz que se enrolla… y pasa por las <span class="o">15 casillas</span> una sola vez antes de cerrarse.',
-    'Con 4 y 6': 'Con 4 y 6, que comparten el 2, el hilo se cierra tras $[4, 6] = 12$ pasos y deja casillas oscuras: restos imposibles, como «impar entre 4 y par entre 6».',
+    'Con 4 y 6': 'Con 4 y 6, que comparten el 2, el hilo se cierra tras $[4, 6] = 12$ pasos y deja casillas <span class="r">vacías</span>: restos imposibles, como «impar entre 4 y par entre 6».',
     'Póster': 'Si $(m, n) = 1$, para cada pareja de restos hay un único $x$ módulo $mn$. El de la pregunta es 23.',
   },
   leyendaTocar: 'Haz clic en una casilla (una pareja de restos) y el hilo te lleva a su $x$. Arrastra para girar el donut.',
   linea(tl, st) {
     tl.addLabel('Gancho').to(st, { gancho: 1, duration: 1.4, ease: 'power2.out' }).to({}, { duration: 2.6 })
-      .addLabel('Dos relojes').to(st, { gancho: 0, relojes: 1, duration: 1.2 }).to(st, { x: 7, duration: 5, ease: 'none' }).to({}, { duration: 0.6 })
+      .addLabel('Dos relojes').to(st, { gancho: 0, duration: 0.6 }).to(st, { relojes: 1, duration: 1.2 }).to(st, { x: 7, duration: 5, ease: 'none' }).to({}, { duration: 0.6 })
       .addLabel('El giro').to(st, { funde: 1, duration: 2, ease: 'power2.inOut' }).to(st, { hilo: 15, duration: 8, ease: 'none' }).to({}, { duration: 1.8 })
       .addLabel('Con 4 y 6').to(st, { otro: 1, duration: 1.4, ease: 'power2.inOut' }).to(st, { hilo2: 12, duration: 6, ease: 'none' }).to({}, { duration: 2 })
-      .addLabel('Póster').to(st, { otro: 0, poster: 1, duration: 1.6, ease: 'power2.inOut' }).to({}, { duration: 2.6 });
+      .addLabel('Póster').to(st, { otro: 0, duration: 1, ease: 'none' }).to(st, { poster: 1, duration: 1.4, ease: 'power2.inOut' }).to({}, { duration: 2.6 });
   },
   pintar(ctx, st, t) {
     if (st.modo === 'tocar') return pintarTocar(ctx, st, t);
@@ -101,24 +102,24 @@ export default {
       ['x ≡ 2  (mod 3)', 'x ≡ 3  (mod 5)', 'x ≡ 2  (mod 7)'].forEach((s, i) => rotulo(ctx, s, 500, 230 + i * 50, [COL.violeta, COL.cian, COL.rosa][i], 28, 'center', 600, st.gancho));
       rotulo(ctx, 'x = ?', 500, 410, COL.oro, 28, 'center', 600, st.gancho);
     }
-    const f = suave(st.funde), p = suave(st.poster);
+    const f = suave(st.funde), p = suave(st.poster), [sale, entra] = relevo(st.otro);
     if (st.relojes > 0 && f < 1) {
-      const a = st.relojes * (1 - f);
+      const a = st.relojes * clamp(1 - 2 * f);
       reloj(ctx, 320, 300, 140, 3, st.x, COL.violeta, a, 'reloj de 3'); reloj(ctx, 680, 300, 140, 5, st.x, COL.cian, a, 'reloj de 5');
       rotuloColores(ctx, [['x = ', COL.gris], [`${Math.round(st.x)}`, COL.oro], [`   →   (${mod(Math.round(st.x), 3)}, ${mod(Math.round(st.x), 5)})`, COL.texto]], 500, 60, 24, 600, a, 'center');
     }
     const giro = t * 0.25;
     if (f > 0) {
-      const o = suave(st.otro), aT = f * (1 - o);
-      const vista = { cx: lerp(500, 330, p), cy: 320, Rg: lerp(120, 165, f) * (1 - 0.2 * p), rt: lerp(40, 62, f) * (1 - 0.2 * p), giro, incl: 1.05 };
+      const o = entra, aT = f * sale;
+      const vista = { cx: lerp(500, 330, p), cy: 330, Rg: lerp(140, 205, f) * (1 - 0.3 * p), rt: lerp(50, 84, f) * (1 - 0.3 * p), giro, incl: 1.05 };
       dibujarToro(ctx, 3, 5, st.hilo, aT, vista, t);
       if (aT > 0.01) {
         const k = Math.min(Math.floor(st.hilo + 1e-6), 14);
-        rotuloColores(ctx, [['x = ', COL.gris], [`${k}`, COL.oro], [`  →  (${k % 3}, ${k % 5})`, COL.texto], [st.hilo >= 15 ? '   15 casillas, todas visitadas' : `   ${Math.min(k + 1, 15)} de 15`, st.hilo >= 15 ? COL.oro : COL.gris]], 500, 60, 20, 600, aT, 'center');
+        rotuloColores(ctx, [['x = ', COL.gris], [`${k}`, COL.oro], [`  →  (${k % 3}, ${k % 5})`, COL.texto], [st.hilo >= 15 ? '   15 casillas, todas visitadas' : `   ${Math.min(k + 1, 15)} de 15`, st.hilo >= 15 ? COL.oro : COL.gris]], 500, 60, 20, 600, aT * clamp(2 * f - 1), 'center');
       }
       if (o > 0) {
-        dibujarToro(ctx, 4, 6, st.hilo2, o, { cx: 500, cy: 320, Rg: 165, rt: 62, giro, incl: 1.05 }, t);
-        rotuloColores(ctx, [['(4, 6) = 2:  ', COL.rosa], [`el hilo se cierra en ${Math.min(Math.floor(st.hilo2 + 1e-6), 12)}`, COL.texto], [st.hilo2 >= 12 ? '   12 casillas oscuras' : '', COL.rosa]], 500, 60, 20, 600, o, 'center');
+        dibujarToro(ctx, 4, 6, st.hilo2, o, { cx: 500, cy: 330, Rg: 205, rt: 84, giro, incl: 1.05 }, t);
+        rotuloColores(ctx, st.hilo2 >= 12 ? [['(4, 6) = 2:  ', COL.rosa], ['el hilo se cierra tras 12 pasos', COL.texto], ['  y deja 12 casillas vacías', COL.rosa]] : [['x = ', COL.gris], [`${Math.floor(st.hilo2 + 1e-6)}`, COL.oro], [`  →  (${Math.floor(st.hilo2 + 1e-6) % 4}, ${Math.floor(st.hilo2 + 1e-6) % 6})`, COL.texto], [`   ${Math.floor(st.hilo2 + 1e-6) + 1} de 24`, COL.gris]], 500, 60, 20, 600, o, 'center');
       }
     }
     // el póster: la rejilla aplanada con el camino en diagonal
@@ -186,7 +187,7 @@ function pintarTocar(ctx, st, t) {
     rotulo(ctx, '105 casillas: (resto entre 3, entre 5, entre 7)', 500, 50, COL.gris, 16, 'center', 600, 1);
     return;
   }
-  const m = st.m, n = st.n, vista = { cx: 500, cy: 320, Rg: 165, rt: 62, giro: st.giroU + (st.arr ? 0 : t * 0.08), incl: 1.05 };
+  const m = st.m, n = st.n, vista = { cx: 500, cy: 330, Rg: 205, rt: 84, giro: st.giroU + (st.arr ? 0 : t * 0.08), incl: 1.05 };
   dibujarToro(ctx, m, n, st.meta >= 0 ? st.hiloT : (m * n) / mcd(m, n), 1, vista, t);
   // casillas clicables
   const pts = [];
@@ -197,6 +198,6 @@ function pintarTocar(ctx, st, t) {
   }
   st._puntos = pts;
   const g = mcd(m, n);
-  rotuloColores(ctx, [[`(${m}, ${n}) = ${g}`, g === 1 ? COL.oro : COL.rosa], [g === 1 ? `: el hilo pasa por las ${m * n} casillas` : `: el hilo se cierra en ${(m * n) / g} y deja ${m * n - (m * n) / g} casillas oscuras`, COL.texto]], 500, 50, 18, 600, 1, 'center');
+  rotuloColores(ctx, [[`(${m}, ${n}) = ${g}`, g === 1 ? COL.oro : COL.rosa], [g === 1 ? `: el hilo pasa por las ${m * n} casillas` : `: el hilo se cierra en ${(m * n) / g} y deja ${m * n - (m * n) / g} casillas vacías`, COL.texto]], 500, 50, 18, 600, 1, 'center');
   if (st.meta >= 0) rotuloColores(ctx, [['x = ', COL.gris], [`${st.meta}`, COL.oro], [`  →  (${st.meta % m}, ${st.meta % n})`, COL.texto]], 500, 590, 20, 600, 1, 'center');
 }

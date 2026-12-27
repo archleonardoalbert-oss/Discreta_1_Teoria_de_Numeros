@@ -61,9 +61,9 @@ function arbol(ctx, t, nudos, cx, cc, st, tSeg, extra, pinta = true) {
     const u = clamp(st.caida * (1 + s * (N - 1)) - s * i), [sx, sy] = H[slot[i]], e = suave(u);
     const x = lerp(h.x, sx, e) + Math.sin(u * Math.PI * 3 + i) * 26 * (1 - u) * (u > 0 ? 1 : 0), y = lerp(h.y - 6, sy, u * u * (3 - 2 * u));
     const ang = u > 0 ? Math.sin(u * 11 + i) * 1.1 * (1 - u) : -0.5 + (i % 2) * 1;
-    const k = slot[i], hecho = st.empareja > k + 1, luz = u >= 1 ? st.iguales * (hecho ? 0 : 1) : 0;
-    hoja(ctx, x, y, ang, hecho ? COL.rosa : luz > 0.5 ? COL.oro : COL.cian, a * (hecho ? 0.45 : 1), h.n, luz);
-    if (hecho) { ctx.strokeStyle = rgba(COL.rosa, 0.8); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(sx - 16, sy + 8); ctx.lineTo(sx + 16, sy - 8); ctx.stroke(); }
+    const k = slot[i], hecho = clamp((st.empareja - k - 1) * 4) * (1 - st.poster), luz = u >= 1 ? st.iguales * (1 - hecho) : 0;
+    hoja(ctx, x, y, ang, mezcla(mezcla(COL.cian, COL.oro, luz), COL.rosa, hecho), a * (1 - 0.55 * hecho), h.n, luz);
+    if (hecho > 0) { ctx.strokeStyle = rgba(COL.rosa, 0.8 * hecho); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(sx - 16, sy + 8); ctx.lineTo(sx + 16, sy - 8); ctx.stroke(); }
   });
   void tSeg; return { H, slot };
 }
@@ -88,7 +88,7 @@ export default {
       .addLabel('Crecer').to(st, { crece: 3, duration: 5.4, ease: 'power1.inOut' }).to({}, { duration: 1.6 })
       .addLabel('El giro').to(st, { caida: 1, duration: 4.8, ease: 'none' }).to(st, { iguales: 1, duration: 1, ease: 'power2.out' }).to({}, { duration: 1.8 })
       .addLabel('Por qué').to(st, { empareja: 5, duration: 8, ease: 'none' }).to({}, { duration: 1.2 })
-      .addLabel('Póster').to(st, { empareja: 0, poster: 1, duration: 1.8, ease: 'power2.inOut' }).to({}, { duration: 2.2 });
+      .addLabel('Póster').to(st, { poster: 1, duration: 1.8, ease: 'power2.inOut' }).to({}, { duration: 2.2 });
   },
   pintar(ctx, st, tSeg) {
     const tocar = st.modo === 'tocar';
@@ -114,7 +114,7 @@ export default {
     }
     // por qué: se emparejan de uno en uno
     const hs = hojasDe(A).map((h) => h.n).sort((p, q) => p - q);
-    if (st.empareja > 0 && !tocar) {
+    if (st.empareja > 0 && st.poster < 1 && !tocar) {
       const k = Math.min(hs.length - 1, Math.floor(st.empareja - 1e-6)), f = clamp(st.empareja - k), p = hs[k];
       const resto = hs.slice(k).reduce((x, y) => x * y, 1);
       if (st.empareja < hs.length + 0.5) {

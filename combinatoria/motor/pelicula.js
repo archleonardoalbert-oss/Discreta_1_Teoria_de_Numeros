@@ -97,11 +97,12 @@ export function montarPelicula(def, { alCambiar: avisar = null } = {}) {
     if (st.modo === 'tocar') { def.tocar?.salir?.(st, P); P.decir(''); }
     st.modo = m;
     nodo.dataset.modo = m; cv.classList.toggle('tocable', m === 'tocar');
-    if (m === 'tocar') { tl.pause(); tl.progress(1); botonPlay(); leyenda.innerHTML = def.leyendaTocar ?? ''; tex(leyenda); def.tocar?.entrar?.(st, P); }
+    if (m === 'tocar') { tl.pause(); tl.progress(1); botonPlay(); leyenda.innerHTML = def.leyendaTocar ?? ''; tex(leyenda); def.tocar?.entrar?.(st, P); hacerPanel(); }
     else { previo = -1; ponerLeyenda(); }
   }
-  def.tocar?.panel?.(panel, st, P);
-  tex(panel);
+  // El panel se rehace cada vez que se entra: así sus números coinciden siempre con la escena.
+  function hacerPanel() { panel.replaceChildren(); def.tocar?.panel?.(panel, st, P); tex(panel); }
+  hacerPanel();
 
   // --- ratón
   let agarrando = false;

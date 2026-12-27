@@ -79,7 +79,7 @@ export default {
     carretera(ctx, C, S, alfa, culpables, t);
     const X = (v) => 500 + (v - C) * S;
     // el velocímetro
-    rotulo(ctx, Math.round(C).toLocaleString('es-ES'), 500, 70, COL.texto, 34, 'center', 600, alfa * (tocar ? 0.6 : 1));
+    rotulo(ctx, !tocar && st.viaje >= 1 && st.atras === 0 ? '7! = 5040' : Math.round(C).toLocaleString('es-ES'), 500, 70, COL.texto, 34, 'center', 600, alfa * (tocar ? 0.6 : 1));
     if (!tocar && st.viaje > 0 && st.viaje < 1) rotulo(ctx, 'rumbo a 7! = 5040', 500, 100, COL.gris, 14, 'center', 600, 1);
     // los desiertos marcados
     const llave = (a, b, txt, c, aa) => {

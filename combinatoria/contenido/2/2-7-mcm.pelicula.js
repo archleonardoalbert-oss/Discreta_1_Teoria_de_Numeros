@@ -14,8 +14,9 @@ const destello = (p, t) => { const m = Math.floor(t / p + 1e-9) * p; return m >=
 const horizonte = (L, ps) => Math.min(420, Math.max(36, L + Math.max(...ps)));
 const pasoEje = (U) => [1, 2, 4, 5, 10, 20, 25, 50, 100].find((s) => s * U >= 38) ?? 100;
 
-function faro(ctx, x, y, c, f, oro, alfa) {
+function faro(ctx, x, y, c, f, oro, alfa, esc = 1) {
   if (alfa <= 0.01) return;
+  if (esc !== 1) { ctx.save(); ctx.translate(x, y); ctx.scale(esc, esc); faro(ctx, 0, 0, c, f, oro, alfa); ctx.restore(); return; }
   const luz = oro > 0 ? COL.oro : c;
   // haces de luz
   if (f > 0.02) {
@@ -31,6 +32,15 @@ function faro(ctx, x, y, c, f, oro, alfa) {
   ctx.beginPath(); ctx.moveTo(x - 9, y + 12); ctx.lineTo(x - 17, y + 84); ctx.lineTo(x + 17, y + 84); ctx.lineTo(x + 9, y + 12); ctx.closePath(); ctx.stroke();
   for (const k of [0.35, 0.7]) { const yy = y + 12 + 72 * k, w = 9 + 8 * k; ctx.beginPath(); ctx.moveTo(x - w, yy); ctx.lineTo(x + w, yy); ctx.stroke(); }
   ctx.fillStyle = rgba(luz, (0.25 + 0.75 * f) * alfa); ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fill();
+}
+
+/** El mar de noche, con el reflejo de cada faro cuando destella. */
+function mar(ctx, y, luces, alfa, t) {
+  ctx.strokeStyle = rgba(COL.gris, 0.35 * alfa); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(960, y); ctx.stroke();
+  for (let k = 0; k < 7; k++) {
+    const yy = y + 48 + k * 17, d = Math.sin(t * 0.8 + k) * 6;
+    for (const [x, c, f] of luces) { const w = 26 + k * 13; ctx.strokeStyle = rgba(c, (0.1 + 0.75 * f) * (1 - k / 8) * alfa); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - w + d, yy); ctx.lineTo(x + w + d, yy); ctx.stroke(); }
+  }
 }
 
 export default {
@@ -65,9 +75,12 @@ export default {
     const coinciden = T >= L && destello(L, T) > 0.02 ? destello(L, T) : 0;
     // --- los faros
     const xs = ps.length === 3 ? [150, 850, 500] : [150, 850];
+    const cerca = tocar ? 0 : 1 - suave(st.partitura), yF = lerp(90, 210, cerca), eF = lerp(1, 2.3, cerca), sep = lerp(0, 110, cerca);
+    if (cerca > 0) mar(ctx, yF + 84 * eF, ps.map((p, i) => [xs[i] + (i ? -sep : sep), coinciden > 0 ? COL.oro : COLORES[i], destello(p, T)]), st.faros * cerca, _t);
     ps.forEach((p, i) => {
-      faro(ctx, xs[i], 90, COLORES[i], destello(p, T), coinciden, st.faros || (tocar ? 1 : 0));
-      rotulo(ctx, `cada ${p}`, xs[i], 200, COLORES[i], 15, 'center', 600, st.faros || (tocar ? 1 : 0));
+      const xF = xs[i] + (i ? -sep : sep);
+      faro(ctx, xF, yF, COLORES[i], destello(p, T), coinciden, st.faros || (tocar ? 1 : 0), eF);
+      rotulo(ctx, `cada ${p}`, xF, yF + 84 * eF + 26, COLORES[i], lerp(15, 20, cerca), 'center', 600, st.faros || (tocar ? 1 : 0));
     });
     if (st.faros > 0 || tocar) {
       rotulo(ctx, `t = ${Math.floor(T + 1e-6)}`, 500, ps.length === 3 ? 240 : 120, COL.gris, 16, 'center', 600, tocar ? 1 : st.faros * (1 - st.porque));

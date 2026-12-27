@@ -1,6 +1,6 @@
 // Película 2-5 · Euclides al revés: una balanza con dos platos, x copias de un número contra y copias del otro, siempre
 // descompensada exactamente en 8. Subir por la tabla cambia las pesas, pero la aguja no se mueve de 8.
-import { COL, rgba, mezcla, clamp, lerp, suave, cubica, brillo, rotulo, rotuloColores } from '../../motor/pinceles.js';
+import { COL, rgba, clamp, brillo, rotulo, rotuloColores } from '../../motor/pinceles.js';
 
 /** Filas de Euclides y la escalera de sustituciones: en cada peldaño, mcd = x·A + y·B. */
 export function escalera(a, b) {
@@ -25,6 +25,18 @@ const E = escalera(3088, 456);
 const num = (v) => String(v).replace('-', '−');
 const TX = 640, TY = 120, TF = 34;
 
+/** Una pila de c losetas de valor v sobre el plato: el área de cada loseta es proporcional a v, así que las dos pilas
+ *  pesan lo mismo a la vista. `u` (0…1) las hace caer de una en una. */
+function pila(ctx, x, y, c, v, escala, col, u, alfa) {
+  const lado = Math.sqrt(v * escala), cols = Math.max(1, Math.min(c, Math.floor(132 / lado))), hueco = lado > 6 ? 1.5 : 0.6;
+  for (let i = 0; i < c; i++) {
+    const cae = clamp(u * (1 + 0.6) - 0.6 * (i / c)); if (cae <= 0) continue;
+    const fila = Math.floor(i / cols), enFila = Math.min(cols, c - fila * cols), px = x + ((i % cols) - enFila / 2) * lado, py = y - (fila + 1) * lado - (1 - cae * cae) * 60;
+    ctx.fillStyle = rgba(col, 0.28 * cae * alfa); ctx.fillRect(px + hueco / 2, py + hueco / 2, lado - hueco, lado - hueco);
+    ctx.strokeStyle = rgba(col, 0.85 * cae * alfa); ctx.lineWidth = lado > 10 ? 1.3 : 0.7; ctx.strokeRect(px + hueco / 2, py + hueco / 2, lado - hueco, lado - hueco);
+  }
+}
+
 export default {
   W: 1000, H: 620,
   descripcion: 'La tabla de Euclides de 3088 y 456 y una balanza que se recompone peldaño a peldaño sin dejar de descompensarse en 8.',
@@ -32,11 +44,11 @@ export default {
   leyendas: {
     'La tabla': 'La tabla de Euclides de 3088 y 456. La fila dorada es la última con resto distinto de cero: su resto, <span class="o">8</span>, es el mcd.',
     'Despejar': 'De esa fila se despeja el mcd: $8 = 24 - 1 \\cdot 16$. En una balanza: 24 en un plato, 16 en el otro. La aguja marca la diferencia: <span class="o">8</span>.',
-    'Subir': 'Ahora se sube: el número más pequeño se sustituye por lo que vale según la fila de arriba. Las pesas cambian, crecen… y la aguja <b>no se mueve</b> de 8.',
+    'Subir': 'Ahora se sube: el número más pequeño se sustituye por lo que vale según la fila de arriba. Las pesas cambian de tamaño y de número, los totales crecen… y la aguja <b>no se mueve</b> de 8.',
     'Arriba': 'Al llegar arriba quedan los números del principio: $8 = 149 \\cdot 456 - 22 \\cdot 3088$. Comprobación: $67944 - 67936 = 8$.',
     'Póster': 'Euclides al revés da $x$ e $y$ con $ax + by = (a, b)$. Y no son únicas: $x = -22 + 57t$, $y = 149 - 386t$ también sirven.',
   },
-  leyendaTocar: 'Sube y baja por la escalera, o arrastra $t$ para moverte por todas las soluciones: la aguja sigue en 8.',
+  leyendaTocar: 'Sube y baja por la escalera, o cambia $t$ para moverte por todas las soluciones: la aguja sigue en 8.',
   linea(tl, st) {
     const n = E.peldanos.length - 1;
     tl.addLabel('La tabla').to(st, { tabla: 1, duration: 2.6, ease: 'power2.out' }).to({}, { duration: 1.4 })
@@ -47,7 +59,9 @@ export default {
   },
   pintar(ctx, st) {
     const n = E.peldanos.length - 1, pk = clamp(st.peldano, 0, n);
-    const P = E.peldanos[Math.min(n, Math.round(pk))], filaActual = P.fila;
+    const kP = Math.min(n, Math.round(pk)), P = E.peldanos[kP], filaActual = P.fila;
+    // cuánto lleva puesta la pila de este peldaño: cambia justo a mitad de camino entre dos
+    const puesta = clamp(kP === 0 ? st.balanza + 0.0001 + pk * 2 : (pk - (kP - 0.5)) * 2.4);
     // --- la tabla de Euclides
     rotulo(ctx, 'EUCLIDES', TX, TY - 30, COL.gris, 11, 'left', 600, st.tabla);
     E.filas.forEach((f, i) => {
@@ -69,14 +83,16 @@ export default {
       // el brazo
       const L = 210, dx = Math.cos(inclin) * L, dy = Math.sin(inclin) * L;
       ctx.strokeStyle = rgba(COL.gris, 0.8 * ab); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx - dx, cy - dy); ctx.lineTo(cx + dx, cy + dy); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - 18, cy + 120); ctx.lineTo(cx + 18, cy + 120); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - 20, cy + 200); ctx.lineTo(cx + 20, cy + 200); ctx.closePath(); ctx.stroke();
       // los platos
       [[-1, izq], [1, der]].forEach(([lado, [c, v, total, col]]) => {
         const px = cx + lado * dx, py = cy + lado * dy;
-        ctx.strokeStyle = rgba(col, 0.7 * ab); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py + 60); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(px - 70, py + 60); ctx.quadraticCurveTo(px, py + 84, px + 70, py + 60); ctx.stroke();
-        rotulo(ctx, `${num(c)} × ${v}`, px, py + 108, col, 17, 'center', 600, ab);
-        rotulo(ctx, `= ${total}`, px, py + 130, col, 14, 'center', 600, ab);
+        ctx.strokeStyle = rgba(col, 0.7 * ab); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - 78, py + 120); ctx.moveTo(px, py); ctx.lineTo(px + 78, py + 120); ctx.stroke();
+        ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(px - 86, py + 120); ctx.lineTo(px + 86, py + 120); ctx.stroke();
+        pila(ctx, px, py + 119, Math.abs(c), v, 9200 / Math.max(izq[2], der[2]), col, puesta, ab);
+        rotulo(ctx, `${num(c)} × ${v}`, px, py + 146, col, 17, 'center', 600, ab);
+        rotulo(ctx, `= ${total}`, px, py + 168, col, 14, 'center', 600, ab);
       });
       // la aguja de la diferencia
       ctx.strokeStyle = rgba(COL.oro, ab); ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.sin(-inclin) * 90, cy - Math.cos(inclin) * 90); ctx.stroke();

@@ -87,7 +87,7 @@ export default {
       // los cuatro saltos posibles
       [[a, COL.violeta], [-a, COL.violeta], [b, COL.cian], [-b, COL.cian]].forEach(([d, c], i) => {
         const u = suave(clamp(st.rana * 2 - i * 0.25)); if (u <= 0) return;
-        ctx.strokeStyle = rgba(c, 0.8 * u); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X(0), yR); ctx.quadraticCurveTo(X(d / 2), yR - Math.abs(d) * 2.2, X(d * u), yR); ctx.stroke();
+        ctx.strokeStyle = rgba(c, 0.8 * u); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X(0), yR); ctx.quadraticCurveTo(X(d * u / 2), yR - Math.abs(d) * 2.2 * u, X(d * u), yR); ctx.stroke();
         rotulo(ctx, (d > 0 ? '+' : '−') + Math.abs(d), X(d), yR - Math.abs(d) * 1.2 - 6 - (i >= 2 ? 14 : 0), c, 12, 'center', 600, u);
       });
     }
@@ -96,10 +96,10 @@ export default {
       const [x, y] = rec, saltos = [...Array(Math.abs(x)).fill(Math.sign(x) * a), ...Array(Math.abs(y)).fill(Math.sign(y) * b)];
       const k = st.camino * saltos.length; let pos = 0;
       saltos.forEach((d, i) => {
-        const u = clamp(k - i); if (u <= 0) return;
+        const u = cubica(clamp(k - i)); if (u <= 0) return;
         const c = Math.abs(d) === a ? COL.violeta : COL.cian;
         ctx.strokeStyle = rgba(c, 0.9); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(X(pos), yR);
-        ctx.quadraticCurveTo(X(pos + d / 2), yR - 24 - i * 6, X(pos + d * u), yR); ctx.stroke(); pos += d * (u >= 1 ? 1 : 0);
+        ctx.quadraticCurveTo(X(pos + d * u / 2), yR - (24 + i * 6) * u, X(pos + d * u), yR); ctx.stroke(); pos += d;
       });
       rotuloColores(ctx, [[`${destino} = `, COL.oro], [`${a}·(${x})`, COL.violeta], [' + ', COL.gris], [`${b}·(${y})`, COL.cian]], 960, 40, 15, 600, st.camino, 'right');
     }

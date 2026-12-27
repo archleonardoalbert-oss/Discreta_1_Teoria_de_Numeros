@@ -1,6 +1,6 @@
 // Película 4-3 · Operar en el reloj: las potencias de a saltan por el reloj de n y dejan una estela que acaba en un
 // bucle con forma de ρ. El exponente gigante se reduce a la longitud del bucle.
-import { COL, rgba, mezcla, clamp, lerp, suave, cubica, brillo, cuenta, rotulo, rotuloColores } from '../../motor/pinceles.js';
+import { COL, rgba, clamp, lerp, suave, cubica, brillo, cuenta, rotulo, rotuloColores, aPasos } from '../../motor/pinceles.js';
 
 const TAU = Math.PI * 2;
 const hx = (h, n, cx, R) => cx + Math.cos(-Math.PI / 2 + (h / n) * TAU) * R;
@@ -53,24 +53,42 @@ function estela(ctx, a, n, cx, cy, R, pasos, alfa, t) {
   void t; return { s, mu, lambda, cerrado };
 }
 
+/** La estela desenredada: las horas visitadas vuelan del reloj a la forma de una ρ, con su cola y su bucle. */
+function letraRho(ctx, s, mu, n, u, alfa, t) {
+  const L = s.length - mu, X0 = 700, Y0 = 250, r = 105;
+  const sitio = (k) => (k < mu ? [X0 - r, Y0 + (mu - k) * 105] : [X0 + Math.cos(Math.PI + ((k - mu) / L) * TAU) * r, Y0 + Math.sin(Math.PI + ((k - mu) / L) * TAU) * r]);
+  const P = s.map((h, k) => { const f = cubica(clamp(u * 1.5 - k * 0.08)), [x1, y1] = sitio(k); return [lerp(hx(h, n, 285, 210), x1, f), lerp(hy(h, n, 325, 210), y1, f) - Math.sin(Math.PI * f) * 40]; });
+  const ya = clamp(u * 3 - 2);
+  if (ya > 0) {
+    ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.strokeStyle = rgba(COL.violeta, 0.55 * ya * alfa); ctx.beginPath(); ctx.moveTo(...sitio(0)); ctx.lineTo(X0 - r, Y0); ctx.stroke();
+    ctx.strokeStyle = rgba(COL.oro, 0.6 * ya * alfa); ctx.beginPath(); ctx.arc(X0, Y0, r, Math.PI, Math.PI + TAU * ya); ctx.stroke(); ctx.lineCap = 'butt';
+    // una luz que entra por la cola y se queda dando vueltas
+    const v = (t * 0.9) % (mu + L * 4), [lx, ly] = v < mu ? [X0 - r, Y0 + (mu - v) * 105] : [X0 + Math.cos(Math.PI + ((v - mu) / L) * TAU) * r, Y0 + Math.sin(Math.PI + ((v - mu) / L) * TAU) * r];
+    brillo(ctx, lx, ly, 26, COL.oro, 0.8 * ya * alfa);
+    rotulo(ctx, 'cola', X0 - r - 34, Y0 + 100, COL.violeta, 16, 'right', 600, ya * alfa); rotulo(ctx, 'bucle', X0, Y0 + 6, COL.oro, 17, 'center', 600, ya * alfa);
+  }
+  P.forEach(([x, y], k) => cuenta(ctx, x, y, 19, k < mu ? COL.violeta : COL.oro, clamp(u * 6) * alfa, s[k], 0));
+}
+
 export default {
   W: 1000, H: 620,
   descripcion: 'Las potencias de 2 en el reloj de 20 dejan una estela con forma de ρ: una cola 1, 2 y un bucle 4, 8, 16, 12. Con 7 en el reloj de 6 la luz no se mueve del 1.',
-  estado: () => ({ a: 2, n: 13, e: 100, gancho: 0, op: 0, suma: 0, mult: 0, rho: 0, pasos: 0, imposible: 0, p6: 0, p7: 0, poster: 0 }),
+  estado: () => ({ a: 2, n: 13, e: 100, gancho: 0, op: 0, suma: 0, mult: 0, rho: 0, pasos: 0, letra: 0, imposible: 0, p6: 0, p7: 0, poster: 0 }),
   leyendas: {
     'Gancho': '¿Qué resto deja $7^{100}$ al dividir entre 6? Calcular $7^{100}$ (85 cifras) no hace falta.',
     'Sumar y multiplicar': '8 y 2 están en la misma hora del reloj de 6. Si los dos avanzan 5, siguen juntos: $13 \\equiv 7$. Si se multiplican por 4, también: $52 \\equiv 28$. Solo importa la hora.',
-    'El giro': 'Una luz salta por $2^0, 2^1, 2^2, \\ldots$ en el reloj de 20 y deja una estela: $1, 2, 4, 8, 16, 12$… y vuelve al 4. Entra en un bucle y ya no sale: dibuja una <span class="o">ρ</span>.',
+    'El giro': 'Una luz salta por $2^0, 2^1, 2^2, \\ldots$ en el reloj de 20 y deja una estela: $1, 2, 4, 8, 16, 12$… y vuelve al 4. Entra en un bucle y ya no sale. Desenredada, la estela es una <span class="o">ρ</span>: una cola y un bucle.',
     'Lo imposible': 'Con 7 en el reloj de 6 la luz se queda quieta en el 1: $7 \\equiv 1$, así que $7^{100} \\equiv 1$. Con 2 en el reloj de 7, el bucle $2, 4, 1$ mide 3, y $100 = 3 \\cdot 33 + 1$: $2^{100} \\equiv 2$.',
     'Póster': 'Si $a \\equiv a\'$, entonces $a + c \\equiv a\' + c$, $ac \\equiv a\'c$ y $a^k \\equiv a\'^k$. Las potencias acaban en un bucle: el exponente se reduce a su longitud.',
   },
   leyendaTocar: 'Elige $a$, $n$ y el exponente. La luz recorre la ρ y el contador reduce el exponente al bucle.',
   linea(tl, st) {
     tl.addLabel('Gancho').to(st, { gancho: 1, duration: 1.4, ease: 'power2.out' }).to({}, { duration: 2.4 })
-      .addLabel('Sumar y multiplicar').to(st, { gancho: 0, op: 1, duration: 1.2 }).to(st, { suma: 1, duration: 2.2, ease: 'power2.inOut' }).to({}, { duration: 1 }).to(st, { mult: 1, duration: 1.8, ease: 'power2.inOut' }).to({}, { duration: 1.6 })
-      .addLabel('El giro').to(st, { op: 0, rho: 1, duration: 1.2 }).to(st, { pasos: 6, duration: 7, ease: 'none' }).to({}, { duration: 1.6 })
-      .addLabel('Lo imposible').to(st, { rho: 0, imposible: 1, duration: 1.2 }).to(st, { p6: 1, duration: 1.6 }).to({}, { duration: 1.4 }).to(st, { p7: 3, duration: 3.6, ease: 'none' }).to({}, { duration: 2 })
-      .addLabel('Póster').to(st, { imposible: 0, rho: 1, poster: 1, duration: 1.6, ease: 'power2.inOut' }).to({}, { duration: 2.4 });
+      .addLabel('Sumar y multiplicar').to(st, { gancho: 0, duration: 0.6 }).to(st, { op: 1, duration: 1.2 }).to(st, { suma: 1, duration: 2.2, ease: 'power2.inOut' }).to({}, { duration: 1 }).to(st, { mult: 1, duration: 1.8, ease: 'power2.inOut' }).to({}, { duration: 1.6 })
+      .addLabel('El giro').to(st, { op: 0, duration: 0.6 }).to(st, { rho: 1, duration: 0.9 }).to(st, { pasos: 6, duration: 7, ease: 'none' }).to({}, { duration: 0.8 }).to(st, { letra: 1, duration: 2.4, ease: 'power2.inOut' }).to({}, { duration: 2 })
+      .addLabel('Lo imposible').to(st, { rho: 0, duration: 0.6 }).to(st, { imposible: 1, duration: 0.9 }).to(st, { p6: 1, duration: 1.6 }).to({}, { duration: 1.4 }).to(st, { p7: 3, duration: 3.6, ease: 'none' }).to({}, { duration: 2 })
+      .addLabel('Póster').to(st, { imposible: 0, duration: 0.6 }).to(st, { rho: 1, poster: 1, duration: 1.2 }).to({}, { duration: 2.4 });
   },
   pintar(ctx, st, t) {
     if (st.modo === 'tocar') return pintarTocar(ctx, st, t);
@@ -82,13 +100,12 @@ export default {
     if (st.op > 0) {
       const n = 6, cx = 500, cy = 330, R = 180, a = st.op;
       esfera(ctx, n, cx, cy, R, a);
-      const s = suave(st.suma), m = cubica(st.mult);
-      const hora = lerp(2, 7, s), h2 = 4;
-      const fichas = [[COL.violeta, 1.22, [8, 13, 52]], [COL.cian, 0.68, [2, 7, 28]]];
-      fichas.forEach(([c, k, vals]) => {
+      const pasos = aPasos(5 * st.suma), m = cubica(st.mult), dados = Math.round(pasos), hora = 2 + pasos, h2 = 4;
+      const fichas = [[COL.violeta, 1.22, 8], [COL.cian, 0.68, 2]];
+      fichas.forEach(([c, k, v0]) => {
         const x0 = hx(hora, n, cx, R * k), y0 = hy(hora, n, cy, R * k), x1 = hx(h2, n, cx, R * k), y1 = hy(h2, n, cy, R * k);
         const x = lerp(x0, x1, m), y = lerp(y0, y1, m) - Math.sin(Math.PI * m) * 40;
-        const v = st.mult > 0.5 ? vals[2] : st.suma > 0.5 ? vals[1] : vals[0];
+        const v = st.mult > 0.5 ? 4 * (v0 + 5) : v0 + dados;
         cuenta(ctx, x, y, 20, c, a, v, 0.3);
       });
       rotuloColores(ctx, [['8 ≡ 2', COL.texto]], 500, 70, 20, 600, a, 'center');
@@ -97,7 +114,8 @@ export default {
     }
     // la ρ de 2 en el reloj de 20
     if (st.rho > 0) {
-      const { s, mu, lambda, cerrado } = estela(ctx, 2, 20, 500, 330, 210, st.poster > 0 ? 6 : st.pasos, st.rho, t);
+      const { s, mu, lambda, cerrado } = estela(ctx, 2, 20, lerp(500, 285, suave(st.letra)), lerp(330, 325, suave(st.letra)), 210, st.poster > 0 ? 6 : st.pasos, st.rho, t);
+      if (st.letra > 0) letraRho(ctx, s, mu, 20, st.letra, st.rho, t);
       const k = Math.min(Math.floor(st.pasos + 1e-6), s.length);
       const lista = s.slice(0, Math.min(k + 1, s.length)).join(', ') + (cerrado ? ', 4, …' : '');
       rotuloColores(ctx, [['potencias de 2 mod 20:  ', COL.gris], [lista, COL.texto]], 500, 54, 17, 600, st.rho * (1 - st.poster), 'center');
@@ -139,10 +157,11 @@ export default {
   },
 };
 
+const cuantas = (n, cosa) => `${n} ${cosa}${n === 1 ? '' : 's'}`;
 function pintarTocar(ctx, st, t) {
   const { s, mu, lambda } = estela(ctx, st.a, st.n, 500, 335, 205, st.pasos, 1, t);
   const e = st.e, h = potencia(st.a, st.n, e);
   rotuloColores(ctx, [[`${st.a}`, COL.texto], [[...String(e)].map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join(''), COL.oro], [` ≡ ${h} (mod ${st.n})`, COL.texto]], 500, 50, 22, 600, 1, 'center');
-  if (e >= mu) rotulo(ctx, `${e} = ${mu} + ${lambda} · ${Math.floor((e - mu) / lambda)} + ${(e - mu) % lambda}:  cola de ${mu}, vueltas al bucle de ${lambda}, y ${(e - mu) % lambda} pasos más`, 500, 80, COL.gris, 13, 'center', 600, 1);
+  if (e >= mu) rotulo(ctx, `${e} = ${mu} + ${lambda} · ${Math.floor((e - mu) / lambda)} + ${(e - mu) % lambda}:  cola de ${mu}, ${cuantas(Math.floor((e - mu) / lambda), 'vuelta')} al bucle de ${lambda} y ${cuantas((e - mu) % lambda, 'paso')} más`, 500, 80, COL.gris, 13, 'center', 600, 1);
   void s;
 }

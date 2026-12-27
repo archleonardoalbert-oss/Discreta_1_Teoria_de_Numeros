@@ -9,15 +9,17 @@ const P = (h, n, r = R) => [CX + Math.cos(-Math.PI / 2 + (h / n) * TAU) * r, CY 
 export const soluciones = (a, b, n) => Array.from({ length: n }, (_, x) => x).filter((x) => mod(a * x - b, n) === 0);
 const CASOS = [{ a: 4, b: 2, n: 6 }, { a: 3, b: 9, n: 7 }, { a: 18, b: 30, n: 42 }];
 
-function flecha(ctx, x1, y1, x2, y2, c, alfa, w) {
-  const mx = lerp((x1 + x2) / 2, CX, 0.45), my = lerp((y1 + y2) / 2, CY, 0.45);
+/** Flecha curva de (x1, y1) a (xf, yf), dibujada hasta la fracción u: el tramo es siempre parte de la misma curva. */
+function flecha(ctx, x1, y1, xf, yf, u, c, alfa, w) {
+  const cx = lerp((x1 + xf) / 2, CX, 0.45), cy = lerp((y1 + yf) / 2, CY, 0.45), mx = lerp(x1, cx, u), my = lerp(y1, cy, u);
+  const x2 = lerp(mx, lerp(cx, xf, u), u), y2 = lerp(my, lerp(cy, yf, u), u);
   ctx.strokeStyle = rgba(c, alfa); ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(mx, my, x2, y2); ctx.stroke();
   const ang = Math.atan2(y2 - my, x2 - mx), L = 7 + w * 2;
   ctx.fillStyle = rgba(c, alfa); ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - L * Math.cos(ang - 0.4), y2 - L * Math.sin(ang - 0.4)); ctx.lineTo(x2 - L * Math.cos(ang + 0.4), y2 - L * Math.sin(ang + 0.4)); ctx.closePath(); ctx.fill();
 }
 
 /** El reloj de n con las flechas x → ax, la hora b y el polígono de soluciones. */
-function escena(ctx, { a, b, n }, { flechas, elige, poligono, falla = 0, alfa }) {
+function escena(ctx, { a, b, n }, { flechas, elige, poligono, alfa }) {
   if (alfa <= 0.01) return;
   const d = mcd(a, n), bb = mod(b, n), sol = soluciones(a, b, n), grande = n > 20, rr = grande ? 7 : 17;
   const alcanzadas = new Set(Array.from({ length: n }, (_, x) => mod(a * x, n)));
@@ -28,8 +30,7 @@ function escena(ctx, { a, b, n }, { flechas, elige, poligono, falla = 0, alfa })
     const y = mod(a * x, n), [x1, y1] = P(x, n, R - rr - 4), [x2, y2] = P(y, n, R - rr - 4), aB = y === bb && elige > 0;
     if (x === y) { ctx.strokeStyle = rgba(COL.violeta, 0.6 * u * alfa); ctx.lineWidth = 1.4; const [lx, ly] = P(x, n, R - rr - 18); ctx.beginPath(); ctx.arc(lx, ly, 10, 0, TAU); ctx.stroke(); continue; }
     const c = aB ? COL.oro : COL.violeta, w = aB ? 2.2 : grande ? 0.9 : 1.5;
-    const ex = lerp(x1, x2, u), ey = lerp(y1, y2, u);
-    flecha(ctx, x1, y1, ex, ey, c, (aB ? 0.95 * (1 - 0.55 * poligono) : grande ? 0.28 : 0.55) * alfa * (elige > 0 && !aB ? 1 - 0.5 * elige : 1), w);
+    flecha(ctx, x1, y1, x2, y2, u, c, (aB ? 0.95 * (1 - 0.55 * poligono) : grande ? 0.28 : 0.55) * alfa * (elige > 0 && !aB ? 1 - 0.5 * elige : 1), w);
   }
   // el polígono de soluciones
   if (poligono > 0 && sol.length > 1) {
@@ -44,7 +45,7 @@ function escena(ctx, { a, b, n }, { flechas, elige, poligono, falla = 0, alfa })
   // las horas
   for (let h = 0; h < n; h++) {
     const [x, y] = P(h, n), esSol = sol.includes(h) && elige > 0, esB = h === bb && elige > 0, llega = alcanzadas.has(h) && flechas > 0.6;
-    const c = esSol ? COL.oro : esB ? (falla > 0 ? COL.rosa : COL.cian) : llega ? COL.cian : COL.gris;
+    const c = esSol ? COL.oro : esB ? (sol.length ? COL.cian : COL.rosa) : llega ? COL.cian : COL.gris;
     if (esSol) brillo(ctx, x, y, grande ? 18 : 30, COL.oro, 0.6 * elige * alfa);
     ctx.fillStyle = rgba(COL.tinta, 0.95 * alfa); ctx.strokeStyle = rgba(c, (llega || esSol || esB ? 0.95 : 0.35) * alfa); ctx.lineWidth = esB ? 2.4 : 1.3;
     ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.fill(); ctx.stroke();
@@ -67,7 +68,7 @@ export default {
   leyendaTocar: 'Elige $a$, $b$ y $n$. Las soluciones forman siempre un polígono regular.',
   linea(tl, st) {
     tl.addLabel('Gancho').to(st, { gancho: 1, duration: 1.4, ease: 'power2.out' }).to({}, { duration: 2.4 })
-      .addLabel('Flechas').to(st, { gancho: 0, vis: 1, duration: 1 }).to(st, { flechas: 1, duration: 3.2, ease: 'none' }).to({}, { duration: 1.6 })
+      .addLabel('Flechas').to(st, { gancho: 0, duration: 0.6 }).to(st, { vis: 1, duration: 1 }).to(st, { flechas: 1, duration: 3.2, ease: 'none' }).to({}, { duration: 1.6 })
       .addLabel('El giro').to(st, { elige: 1, duration: 1.2 }).to(st, { poligono: 1, duration: 1.4 }).to({}, { duration: 1.6 }).to(st, { falla: 1, duration: 1 }).to({}, { duration: 1.8 })
       .addLabel('Ejemplos').to(st, { vis: 0, duration: 0.6 }).to(st, { caso: 1, falla: 0, flechas: 0, elige: 0, poligono: 0, duration: 0.01 })
       .to(st, { vis: 1, duration: 0.6 }).to(st, { flechas: 1, duration: 2.2, ease: 'none' }).to(st, { elige: 1, duration: 1 }).to({}, { duration: 1.6 })
@@ -83,18 +84,18 @@ export default {
     }
     const caso = tocar ? { a: st.a, b: st.b, n: st.n } : { ...CASOS[Math.round(st.caso)] };
     if (!tocar && Math.round(st.caso) === 0 && st.falla > 0) caso.b = 3;
-    const r = escena(ctx, caso, tocar ? { flechas: 1, elige: 1, poligono: 1, alfa: 1 } : { flechas: st.flechas, elige: st.elige, poligono: st.poligono, falla: st.falla, alfa: st.vis });
+    const r = escena(ctx, caso, tocar ? { flechas: 1, elige: 1, poligono: 1, alfa: 1 } : { flechas: st.flechas, elige: st.elige, poligono: st.poligono, alfa: st.vis });
     if (!r) return;
     const { d, sol } = r, { a, b, n } = caso, aT = tocar ? 1 : st.vis * Math.max(st.flechas > 0 ? 1 : 0, 0);
     rotuloColores(ctx, [[`${a}x ≡ ${b}`, COL.texto], [`  (mod ${n})`, COL.gris]], 500, 46, 22, 600, aT, 'center');
     if (tocar || st.elige > 0) {
       const txt = mod(b, d) === 0
-        ? [[`d = (${a}, ${n}) = ${d}`, COL.texto], [` divide a ${b}: `, COL.gris], [`${sol.length} solución${sol.length === 1 ? '' : 'es'}`, COL.oro], [sol.length > 1 ? `, separadas ${n / d}` : '', COL.gris]]
+        ? [[`d = (${a}, ${n}) = ${d}`, COL.texto], [` divide a ${b}: `, COL.gris], [sol.length === 1 ? 'una solución' : `${sol.length} soluciones`, COL.oro], [sol.length > 1 ? `, separadas ${n / d}` : '', COL.gris]]
         : [[`d = (${a}, ${n}) = ${d}`, COL.texto], [` no divide a ${b}: `, COL.gris], ['ninguna solución', COL.rosa]];
       rotuloColores(ctx, txt, 500, 76, 16, 600, tocar ? 1 : st.elige * st.vis, 'center');
-      if (sol.length) rotuloColores(ctx, [['x ≡ ', COL.gris], [sol.join(', '), COL.oro]], 500, 600, 17, 600, tocar ? 1 : st.elige * st.vis * (1 - st.poster), 'center');
+      if (sol.length) rotuloColores(ctx, [['x ≡ ', COL.gris], [sol.join(', '), COL.oro]], 500, 600, 17, 600, tocar ? 1 : st.elige * st.vis * clamp(1 - 2 * st.poster), 'center');
     }
-    if (!tocar && st.poster > 0) rotuloColores(ctx, [['solución ⟺ d | b', COL.texto], ['   y entonces hay d, separadas n/d', COL.oro]], 500, 600, 18, 600, st.poster, 'center');
+    if (!tocar && st.poster > 0) rotuloColores(ctx, [['solución ⟺ d | b', COL.texto], ['   y entonces hay d, separadas n/d', COL.oro]], 500, 600, 18, 600, clamp(2 * st.poster - 1), 'center');
   },
   tocar: {
     entrar(st, P) { P.decir('<b>Reto:</b> con $n = 60$, encuentra $a$ y $b$ con <b>exactamente 12</b> soluciones.'); },

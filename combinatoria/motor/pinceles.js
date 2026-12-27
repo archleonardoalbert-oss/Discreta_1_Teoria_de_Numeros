@@ -85,3 +85,8 @@ export function distanciaSegmento(px, py, x1, y1, x2, y2) {
   const dx = x2 - x1, dy = y2 - y1, u = clamp(((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy || 1));
   return Math.hypot(px - (x1 + u * dx), py - (y1 + u * dy));
 }
+
+/** Relevo entre dos escenas: la primera se va del todo antes de que entre la segunda. Devuelve [alfa que sale, alfa que entra]. */
+export const relevo = (p) => [clamp(1 - 2 * p), clamp(2 * p - 1)];
+/** Valor continuo que se detiene un instante en cada entero. */
+export const aPasos = (v) => { const n = Math.floor(v), f = clamp((v - n - 0.25) / 0.5); return n + f * f * (3 - 2 * f); };

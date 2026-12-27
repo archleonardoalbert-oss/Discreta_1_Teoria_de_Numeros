@@ -46,10 +46,10 @@ export default {
   leyendaTocar: 'Elige el salto $a$ y el reloj $n$; frena o acelera el láser.',
   linea(tl, st) {
     tl.addLabel('Gancho').to(st, { gancho: 1, duration: 1.4, ease: 'power2.out' }).to({}, { duration: 2.4 })
-      .addLabel('El láser').to(st, { gancho: 0, laser: 1, duration: 1 }).to(st, { pasos: 8, duration: 7, ease: 'none' })
+      .addLabel('El láser').to(st, { gancho: 0, duration: 0.6 }).to(st, { laser: 1, duration: 1 }).to(st, { pasos: 8, duration: 7, ease: 'none' })
       .addLabel('El giro').to(st, { pasos: 9, duration: 1.2, ease: 'power1.in' }).to({}, { duration: 2.2 }).to(st, { pasos: 31, duration: 5, ease: 'power2.in' }).to({}, { duration: 1.4 })
-      .addLabel('Sin inverso').to(st, { laser: 0, sin: 1, duration: 1 }).to(st, { pasos2: 5, duration: 4, ease: 'none' }).to({}, { duration: 2 })
-      .addLabel('Póster').to(st, { sin: 0, laser: 1, poster: 1, duration: 1.4 }).to({}, { duration: 2.4 });
+      .addLabel('Sin inverso').to(st, { laser: 0, duration: 0.6 }).to(st, { sin: 1, duration: 0.8 }).to(st, { pasos2: 5, duration: 4, ease: 'none' }).to({}, { duration: 2 })
+      .addLabel('Póster').to(st, { sin: 0, duration: 0.6 }).to(st, { poster: 0.001, duration: 0.01 }).to(st, { laser: 1, poster: 1, duration: 1.2 }).to({}, { duration: 2.4 });
   },
   pintar(ctx, st, t, dt) {
     const tocar = st.modo === 'tocar';
@@ -66,7 +66,7 @@ export default {
     }
     if (st.laser > 0) {
       const r = estrella(ctx, 7, 31, st.poster > 0 ? 31 : st.pasos, st.laser, t), k = Math.min(r.k0, 31);
-      rotuloColores(ctx, [['saltos: ', COL.gris], [`${Math.min(k, 31)}`, COL.texto], ['   posición: ', COL.gris], [`7 · ${k} ≡ ${(7 * k) % 31}`, COL.texto]], 500, 40, 18, 600, st.laser * (1 - st.poster), 'center');
+      rotuloColores(ctx, [['saltos: ', COL.gris], [`${Math.min(k, 31)}`, COL.texto], ['   posición: ', COL.gris], [`7 · ${k} ≡ ${(7 * k) % 31}`, COL.texto]], 500, 40, 18, 600, st.laser * (st.poster > 0 ? 0 : 1), 'center');
       if (r.tocaUno) rotuloColores(ctx, [['7 · 9 = 63 ≡ 1', COL.oro], ['   el inverso de 7 es 9', COL.texto]], 500, 600, 19, 600, st.laser, 'center');
     }
     if (st.sin > 0) {

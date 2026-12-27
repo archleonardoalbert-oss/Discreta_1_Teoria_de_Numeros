@@ -1,6 +1,6 @@
 // Película 4-5 · Cancelar: baraja o choque. Multiplicar por c manda la carta x a la casilla c·x del reloj de n.
 // Si (c, n) = 1 es una baraja perfecta que se puede rebobinar; si no, dos cartas chocan en la misma casilla.
-import { COL, rgba, mezcla, clamp, lerp, suave, cubica, brillo, rotulo, rotuloColores } from '../../motor/pinceles.js';
+import { COL, rgba, mezcla, clamp, lerp, cubica, brillo, rotulo, rotuloColores, relevo } from '../../motor/pinceles.js';
 
 const ARRIBA = 190, ABAJO = 430;
 const mcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
@@ -56,12 +56,12 @@ export default {
   leyendaTocar: 'Elige $c$ y $n$, baraja y prueba a rebobinar.',
   linea(tl, st) {
     tl.addLabel('Gancho').to(st, { gancho: 1, duration: 1.4, ease: 'power2.out' }).to({}, { duration: 2.6 })
-      .addLabel('Baraja').to(st, { gancho: 0, mazo: 1, duration: 1.2 }).to(st, { vuela: 1, duration: 2.6, ease: 'power1.inOut' }).to({}, { duration: 1.6 })
+      .addLabel('Baraja').to(st, { gancho: 0, duration: 0.6 }).to(st, { mazo: 1, duration: 0.9 }).to(st, { vuela: 1, duration: 2.6, ease: 'power1.inOut' }).to({}, { duration: 1.6 })
       .addLabel('El giro').to(st, { vuela: 0, duration: 2.2, ease: 'power1.inOut' }).to({}, { duration: 1 })
       .to(st, { cual: 1, duration: 0.01 }).to(st, { vuela: 1, duration: 2.6, ease: 'power1.inOut' }).to({}, { duration: 1 })
       .to(st, { tira: 1, duration: 2.6, ease: 'none' }).to({}, { duration: 1 })
       .addLabel('Lo que sí se puede').to(st, { clases: 1, duration: 1.6, ease: 'power2.out' }).to({}, { duration: 3 })
-      .addLabel('Póster').to(st, { poster: 1, duration: 1.6, ease: 'power2.inOut' }).to({}, { duration: 2.4 });
+      .addLabel('Póster').to(st, { poster: 1, duration: 1.8, ease: 'none' }).to({}, { duration: 2.4 });
   },
   pintar(ctx, st, t) {
     if (st.modo === 'tocar') {
@@ -73,12 +73,12 @@ export default {
       rotuloColores(ctx, [['2 · 1 ≡ 2 · 4', COL.texto], ['  (mod 6)', COL.gris]], 500, 260, 32, 600, st.gancho, 'center');
       rotuloColores(ctx, [['1 ≢ 4', COL.rosa], ['  (mod 6)', COL.gris], ['   ¿se puede tachar el 2?', COL.texto]], 500, 320, 20, 600, st.gancho, 'center');
     }
-    const p = suave(st.poster), aM = st.mazo;
-    if (aM > 0.01 && p < 1) {
+    const [sale, p] = relevo(st.poster), aM = st.mazo;
+    if (aM > 0.01 && sale > 0) {
       const c = st.cual >= 0.5 ? 2 : 5;
-      baraja(ctx, 6, c, { u: st.vuela, tira: st.tira * (c === 2 ? 1 : 0), clases: c === 2 ? st.clases : 0, alfa: aM * (1 - p), t });
-      if (c === 2 && st.tira > 0.3) rotulo(ctx, 'dos cartas tiran de la misma casilla: ninguna sabe volver', 500, 70, COL.rojo, 16, 'center', 600, clamp(st.tira * 2 - 0.6) * (1 - st.clases) * (1 - p));
-      if (c === 2 && st.clases > 0) rotuloColores(ctx, [['chocan las congruentes módulo ', COL.texto], ['6 / (2, 6) = 3', COL.oro], [':  0 ≡ 3,  1 ≡ 4,  2 ≡ 5', COL.texto]], 500, 70, 17, 600, st.clases * (1 - p), 'center');
+      baraja(ctx, 6, c, { u: st.vuela, tira: st.tira * (c === 2 ? 1 : 0), clases: c === 2 ? st.clases : 0, alfa: aM * sale, t });
+      if (c === 2 && st.tira > 0.3) rotulo(ctx, 'dos cartas tiran de la misma casilla: ninguna sabe volver', 500, 70, COL.rojo, 16, 'center', 600, clamp(st.tira * 2 - 0.6) * clamp(1 - st.clases * 2.5) * sale);
+      if (c === 2 && st.clases > 0) rotuloColores(ctx, [['chocan las congruentes módulo ', COL.texto], ['6 / (2, 6) = 3', COL.oro], [':  0 ≡ 3,  1 ≡ 4,  2 ≡ 5', COL.texto]], 500, 70, 17, 600, clamp(st.clases * 2 - 1) * sale, 'center');
     }
     if (p > 0) {
       baraja(ctx, 6, 5, { u: 1, cx: 260, esc: 0.62, alfa: p, t });

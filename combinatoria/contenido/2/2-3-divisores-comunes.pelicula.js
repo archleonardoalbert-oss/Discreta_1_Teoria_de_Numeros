@@ -52,7 +52,7 @@ export default {
     dibujarRed(ctx, oxB, BASE, ib, jb, COL.cian, aRed * (e > 0.5 ? 0.85 : 1), comun, 0);
     dibujarRed(ctx, oxA, BASE, ia, ja, COL.violeta, aRed, comun, st.luz * (1 - st.salta));
     rotulo(ctx, `divisores de ${A}`, oxA, BASE + 46, COL.violeta, 15, 'left', 600, aRed * (1 - e * 0.4));
-    rotulo(ctx, `divisores de ${B}`, lerp(oxB, oxB + ib * PASO + 34, e), lerp(BASE + 46, BASE - jb * PASO + 5, e), COL.cian, 15, 'left', 600, aRed * (1 - e * 0.4));
+    rotulo(ctx, `divisores de ${B}`, lerp(oxB, oxB - 20, e), lerp(BASE + 46, BASE - Math.max(ja, jb) * PASO - 40, e), COL.cian, 15, 'left', 600, aRed * (1 - e * 0.4));
     // la zona común salta a su sitio: la red del mcd
     if (st.salta > 0 || st.poster > 0) {
       const s = cubica(st.salta), ox = lerp(300, 700, s);

@@ -63,8 +63,8 @@ export default {
   leyendaTocar: 'Elige $n$. Con un compuesto, algunas horas no tienen pareja (en rojo) y el tejido se deshace.',
   linea(tl, st) {
     tl.addLabel('Gancho').to(st, { gancho: 1, duration: 1.4, ease: 'power2.out' }).to({}, { duration: 2.6 })
-      .addLabel('El telar').to(st, { gancho: 0, siete: 1, duration: 1.2 }).to(st, { teje7: 1, duration: 2.4, ease: 'none' }).to({}, { duration: 2 })
-      .addLabel('El giro').to(st, { siete: 0, veinte: 1, duration: 1.4, ease: 'power2.inOut' }).to(st, { teje: 1, duration: 9, ease: 'none' }).to({}, { duration: 1.8 })
+      .addLabel('El telar').to(st, { gancho: 0, duration: 0.6 }).to(st, { siete: 1, duration: 0.9 }).to(st, { teje7: 1, duration: 2.4, ease: 'none' }).to({}, { duration: 2 })
+      .addLabel('El giro').to(st, { siete: 0, duration: 0.7, ease: 'power2.in' }).to(st, { veinte: 1, duration: 0.9, ease: 'power2.out' }).to(st, { teje: 1, duration: 9, ease: 'none' }).to({}, { duration: 1.8 })
       .addLabel('El producto').to(st, { prod: 1, duration: 5, ease: 'power1.inOut' }).to({}, { duration: 2 })
       .addLabel('Póster').to(st, { prod: 0, poster: 1, duration: 1.6, ease: 'power2.inOut' }).to({}, { duration: 2.2 });
   },

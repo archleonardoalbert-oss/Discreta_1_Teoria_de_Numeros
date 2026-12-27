@@ -1,11 +1,16 @@
 // Película 2-6 · Ecuaciones diofánticas: un rayo recto, ax + by = c, cruza un huerto de árboles plantados en los
 // puntos enteros. Al deslizarlo, solo destella cuando (a, b) divide a c, y los árboles que toca están equiespaciados.
-import { COL, rgba, mezcla, clamp, lerp, suave, brillo, rotulo, rotuloColores } from '../../motor/pinceles.js';
+import { COL, rgba, clamp, lerp, brillo, rotulo, rotuloColores, aPasos } from '../../motor/pinceles.js';
 
-const OX = 250, OY = 430, U = 30, XMIN = -6, XMAX = 14, YMIN = -5, YMAX = 8;
+const OX = 240, OY = 400, U = 35, XMIN = -6, XMAX = 14, YMIN = -5, YMAX = 8;
 const PX = (x) => OX + x * U, PY = (y) => OY - y * U;
 const mcd = (a, b) => { while (b) [a, b] = [b, a % b]; return Math.abs(a); };
 const franqueos = (a, b, c) => { const s = []; for (let x = 0; a * x <= c; x++) if ((c - a * x) % b === 0) s.push([x, (c - a * x) / b]); return s; };
+
+/** La solución con el menor x ≥ 0, o null si (a, b) no divide a c. */
+const particular = (a, b, c) => { for (let x = 0; x < b; x++) if (Number.isInteger((c - a * x) / b)) return [x, (c - a * x) / b]; return null; };
+const signo = (v) => (v < 0 ? '−' : '+');
+const recta = (v0, paso) => `${String(v0).replace('-', '−')} ${signo(paso)} ${Math.abs(paso) === 1 ? '' : Math.abs(paso)}t`;
 
 export default {
   W: 1000, H: 620,
@@ -27,7 +32,7 @@ export default {
       .addLabel('Póster').to(st, { poster: 1, duration: 1.4 }).to({}, { duration: 2 });
   },
   pintar(ctx, st) {
-    const { a, b, c } = st, d = mcd(a, b);
+    const { a, b } = st, c = aPasos(st.c), d = mcd(a, b);
     // la zona de franqueos (x, y ≥ 0)
     ctx.fillStyle = rgba(COL.cian, 0.06 * st.huerto); ctx.fillRect(PX(0) - U / 2, PY(YMAX) - U / 2, PX(XMAX) - PX(0) + U, PY(0) - PY(YMAX) + U);
     // ejes
@@ -43,15 +48,14 @@ export default {
       const g = ctx.createLinearGradient(PX(XMIN), 0, PX(XMAX), 0); g.addColorStop(0, rgba(COL.oro, 0.15 * aR)); g.addColorStop(0.5, rgba(COL.oro, 0.75 * aR)); g.addColorStop(1, rgba(COL.oro, 0.15 * aR));
       ctx.strokeStyle = g; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(PX(XMIN), PY(y1)); ctx.lineTo(PX(XMAX), PY(y2)); ctx.stroke();
       ctx.restore();
-      rotuloColores(ctx, [[`${a}x + ${b}y = `, COL.texto], [Number.isInteger(c) ? `${c}` : c.toFixed(1).replace('.', ','), COL.oro]], 960, 60, 20, 600, aR, 'right');
+      rotuloColores(ctx, [[`${a}x + ${b}y = `, COL.texto], [Math.abs(c - Math.round(c)) < 0.02 ? `${Math.round(c)}` : c.toFixed(1).replace('.', ','), COL.oro]], 960, 60, 20, 600, aR, 'right');
     }
     // los árboles
-    const enRayo = (x, y) => Math.abs(a * x + b * y - c) / Math.hypot(a, b) < 0.05;
-    let tocados = 0;
+    const enRayo = (x, y) => Math.abs(a * x + b * y - c) < 0.02;
     for (let x = XMIN; x <= XMAX; x++) for (let y = YMIN; y <= YMAX; y++) {
       const aH = st.huerto * clamp((st.huerto * 1.6 - (Math.abs(x) + Math.abs(y)) / 30) * 3);
       const toca = aR > 0 && enRayo(x, y), zona = x >= 0 && y >= 0;
-      if (toca) { tocados++; brillo(ctx, PX(x), PY(y), 22, COL.oro, 0.55 * aR); }
+      if (toca) { brillo(ctx, PX(x), PY(y), 22, COL.oro, 0.55 * aR); }
       ctx.fillStyle = rgba(toca ? COL.oro : zona ? COL.cian : COL.gris, (toca ? 1 : zona ? 0.75 : 0.45) * aH);
       ctx.beginPath(); ctx.arc(PX(x), PY(y), toca ? 5 : 2.6, 0, Math.PI * 2); ctx.fill();
     }
@@ -64,20 +68,20 @@ export default {
         fr.slice(0, 5).forEach(([x, y], i) => rotulo(ctx, `${a}·${x} + ${b}·${y}`, 960, 136 + i * 20, COL.cian, 13, 'right', 400, aR));
       }
     }
-    // el paso entre árboles
-    if (st.paso > 0) {
-      const [x0, y0] = [1, 1], dx = b / d, dy = -a / d;
-      for (let t = -2; t <= 1; t++) {
-        const xa = x0 + dx * t, ya = y0 + dy * t, xb = xa + dx, yb = ya + dy;
-        if (xb > XMAX || yb < YMIN) continue;
-        const u = clamp(st.paso * 4 - (t + 2)); if (u <= 0) continue;
-        ctx.strokeStyle = rgba(COL.violeta, 0.9 * u); ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
-        ctx.beginPath(); ctx.moveTo(PX(xa), PY(ya)); ctx.lineTo(PX(xa), PY(yb)); ctx.lineTo(PX(lerp(xa, xb, u)), PY(yb)); ctx.stroke(); ctx.setLineDash([]);
-      }
-      rotuloColores(ctx, [['paso: ', COL.gris], [`(+${b / d}, −${a / d})`, COL.violeta]], 960, 250, 16, 600, st.paso, 'right');
+    // el paso entre árboles, desde la solución particular de esta ecuación
+    const base = st.paso > 0 && Math.abs(c - Math.round(c)) < 0.02 ? particular(a, b, Math.round(c)) : null;
+    if (base) {
+      const [x0, y0] = base, dx = b / d, dy = -a / d, dentro = (x, y) => x >= XMIN && x <= XMAX && y >= YMIN && y <= YMAX;
+      const T = []; for (let t = -40; t <= 40; t++) if (dentro(x0 + dx * t, y0 + dy * t) && dentro(x0 + dx * (t + 1), y0 + dy * (t + 1))) T.push(t);
+      T.forEach((t, i) => {
+        const xa = x0 + dx * t, ya = y0 + dy * t, u = clamp(st.paso * T.length - i); if (u <= 0) return;
+        const baja = clamp(u * 2), corre = clamp(u * 2 - 1);
+        ctx.strokeStyle = rgba(COL.violeta, 0.9); ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(PX(xa), PY(ya)); ctx.lineTo(PX(xa), PY(lerp(ya, ya + dy, baja))); if (corre > 0) ctx.lineTo(PX(lerp(xa, xa + dx, corre)), PY(ya + dy)); ctx.stroke(); ctx.setLineDash([]);
+      });
+      rotuloColores(ctx, [['paso: ', COL.gris], [`(+${dx}, −${a / d})`, COL.violeta]], 960, 290, 17, 600, st.paso, 'right');
+      if (st.poster > 0) { rotulo(ctx, `x = ${recta(x0, dx)}`, 960, 326, COL.texto, 17, 'right', 600, st.poster); rotulo(ctx, `y = ${recta(y0, dy)}`, 960, 352, COL.texto, 17, 'right', 600, st.poster); }
     }
-    if (st.poster > 0) rotulo(ctx, 'x = 1 + 3t,   y = 1 − 2t', 960, 280, COL.texto, 16, 'right', 600, st.poster);
-    void tocados;
   },
   tocar: {
     entrar(st, P) { P.decir('<b>Reto:</b> elige $c$ para que haya <b>exactamente 3</b> franqueos con $x, y \\ge 0$.'); },

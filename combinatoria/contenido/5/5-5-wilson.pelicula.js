@@ -50,7 +50,7 @@ export default {
   leyendaTocar: 'Arrastra una hora sobre otra: si su producto es 1, se funden. Elige el reloj con los botones.',
   linea(tl, st) {
     tl.addLabel('Gancho').to(st, { gancho: 1, duration: 1.4, ease: 'power2.out' }).to({}, { duration: 2.4 })
-      .addLabel('Buscar pareja').to(st, { gancho: 0, reloj: 1, duration: 1 }).to(st, { lineas: 1, duration: 2.4 }).to(st, { busca: 1, duration: 2.6, ease: 'power1.inOut' }).to({}, { duration: 0.8 })
+      .addLabel('Buscar pareja').to(st, { gancho: 0, duration: 0.6 }).to(st, { reloj: 1, duration: 1 }).to(st, { lineas: 1, duration: 2.4 }).to(st, { busca: 1, duration: 2.6, ease: 'power1.inOut' }).to({}, { duration: 0.8 })
       .addLabel('El giro').to(st, { baila: 1, duration: 3.2, ease: 'power1.inOut' }).to(st, { funde: 1, duration: 5, ease: 'none' }).to({}, { duration: 1 })
       .addLabel('Las solitarias').to(st, { solas: 1, duration: 1.4 }).to({}, { duration: 3 })
       .addLabel('Póster').to(st, { poster: 1, duration: 1.4 }).to({}, { duration: 2.4 });
@@ -66,8 +66,8 @@ export default {
     if (st.busca < 1) pr.forEach(([p, q], i) => {
       const u = clamp(st.lineas * 2 - i * 0.2); if (u <= 0) return; const [xa, ya] = P(p, n), [xb, yb] = P(q, n);
       ctx.strokeStyle = rgba(COL.gris, 0.5 * u * a * (1 - st.busca)); ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(lerp(xa, xb, u), lerp(ya, yb, u)); ctx.stroke(); ctx.setLineDash([]);
-      rotulo(ctx, `${p}·${q} = ${p * q} ≡ 1`, (xa + xb) / 2 + 4, (ya + yb) / 2 - 6, COL.gris, 11, 'center', 600, u * a * (1 - st.busca) * 0.9);
-    });
+      });
+    pr.forEach(([p, q], i) => rotuloColores(ctx, [[`${p}`, COL.violeta], [' · ', COL.gris], [`${q}`, COL.cian], [` = ${p * q} ≡ `, COL.gris], ['1', COL.oro]], 965, 230 + i * 34, 16, 600, clamp(st.lineas * 2 - i * 0.2) * a * (1 - clamp(st.solas * 3)), 'right'));
     // las parejas: cascada, una tras otra
     pr.forEach(([p, q], i) => {
       const fu = clamp(st.funde * (1 + 0.5 * (pr.length - 1)) - 0.5 * i);
@@ -80,7 +80,7 @@ export default {
       cuenta(ctx, x, y, 19, luz > 0.5 ? COL.oro : COL.texto, a, h === 12 ? '12' : '1', luz * 0.6);
       if (luz > 0) rotulo(ctx, h === 12 ? '≡ −1' : '', x + 30, y + 5, COL.oro, 14, 'left', 600, luz * a);
     });
-    if (st.solas > 0) rotuloColores(ctx, [['12! ≡ ', COL.texto], ['1 · 1 · 1 · 1 · 1', COL.gris], [' · 1 · (−1) = ', COL.texto], ['−1', COL.oro], ['  (mod 13)', COL.gris]], 500, 46, 20, 600, st.solas, 'center');
+    if (st.solas > 0) rotuloColores(ctx, [['12! ≡ ', COL.texto], ['1 · 1 · 1 · 1 · 1', COL.gris], [' · 1 · (−1) ≡ ', COL.texto], ['−1', COL.oro], ['  (mod 13)', COL.gris]], 500, 46, 20, 600, st.solas, 'center');
     if (st.poster > 0) rotuloColores(ctx, [['(p − 1)! ≡ −1 (mod p)', COL.oro], ['    n > 4 compuesto: (n − 1)! ≡ 0', COL.texto]], 500, 600, 18, 600, st.poster, 'center');
   },
   tocar: {

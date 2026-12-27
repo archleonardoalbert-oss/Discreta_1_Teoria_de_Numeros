@@ -1,7 +1,7 @@
 // Película 5-1 · Sistemas residuales completos: sillas musicales en el reloj de 5. Cinco números se sientan en sus
 // horas; es un sistema completo si no queda ninguna silla vacía. Al multiplicar por k con (k, 5) = 1, se vuelven a
 // sentar todos sin pelearse; con k = 10, todos van a la misma silla.
-import { COL, rgba, mezcla, clamp, lerp, suave, cubica, brillo, cuenta, rotulo, rotuloColores } from '../../motor/pinceles.js';
+import { COL, rgba, clamp, lerp, cubica, cuenta, rotulo, rotuloColores, relevo } from '../../motor/pinceles.js';
 
 const TAU = Math.PI * 2;
 const mod = (a, n) => ((a % n) + n) % n;
@@ -24,8 +24,10 @@ function reloj(ctx, n, pila, cx, cy, R, alfa, esc = 1) {
     const c = vacia ? COL.rosa : pelea ? COL.rojo : COL.gris;
     ctx.strokeStyle = rgba(c, 0.8 * alfa); ctx.lineWidth = 1.5; ctx.setLineDash(vacia ? [4, 4] : []);
     ctx.beginPath(); ctx.arc(x, y, 18 * esc, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    // el respaldo de la silla, hacia fuera
+    const fuera = Math.atan2(y - cy, x - cx); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 25 * esc, fuera - 0.95, fuera + 0.95); ctx.stroke();
     rotulo(ctx, h, x, y + 5 * esc, c, Math.round(14 * esc), 'center', 600, alfa);
-    if (vacia) rotulo(ctx, 'vacía', x, y - 26 * esc, COL.rosa, Math.round(12 * esc), 'center', 600, alfa);
+    if (vacia) rotulo(ctx, 'vacía', x + Math.cos(fuera) * 56 * esc, y + Math.sin(fuera) * 40 * esc + 4, COL.rosa, Math.round(12 * esc), 'center', 600, alfa);
   }
 }
 
@@ -43,18 +45,18 @@ export default {
   leyendaTocar: 'Escribe tus números, separados por comas, y elige $k$ y $n$.',
   linea(tl, st) {
     tl.addLabel('Gancho').to(st, { gancho: 1, duration: 1.4, ease: 'power2.out' }).to({}, { duration: 2.4 })
-      .addLabel('Sentarse').to(st, { gancho: 0, sienta: 1, duration: 2.6, ease: 'power1.inOut' }).to({}, { duration: 1.8 }).to(st, { f: 1, duration: 1.4, ease: 'power2.inOut' }).to({}, { duration: 1.8 })
+      .addLabel('Sentarse').to(st, { gancho: 0, duration: 0.6 }).to(st, { sienta: 1, duration: 2.6, ease: 'power1.inOut' }).to({}, { duration: 1.8 }).to(st, { f: 1, duration: 1.4, ease: 'power2.inOut' }).to({}, { duration: 1.8 })
       .addLabel('El giro').to(st, { musica: 1, duration: 0.8 }).to(st, { f: 2, duration: 2.6, ease: 'power1.inOut' }).to({}, { duration: 1.8 }).to(st, { f: 3, duration: 2.6, ease: 'power1.inOut' }).to({}, { duration: 1.8 })
       .addLabel('Por qué').to(st, { musica: 0, f: 2, porque: 1, duration: 1.6, ease: 'power2.inOut' }).to({}, { duration: 3 })
-      .addLabel('Póster').to(st, { porque: 0, poster: 1, duration: 1.6, ease: 'power2.inOut' }).to({}, { duration: 2.4 });
+      .addLabel('Póster').to(st, { porque: 0, poster: 1, duration: 1.8, ease: 'none' }).to({}, { duration: 2.4 });
   },
   pintar(ctx, st, t) {
     if (st.modo === 'tocar') return pintarTocar(ctx, st, t);
     if (st.gancho > 0) {
-      rotuloColores(ctx, [['{0, 1, 2, 3, 4}', COL.texto], ['     ¿= ?     ', COL.gris], ['{10, −4, 7, 23, 1}', COL.violeta]], 500, 300, 26, 600, st.gancho, 'center');
+      rotuloColores(ctx, [['{0, 1, 2, 3, 4}', COL.texto], ['    ¿=?    ', COL.gris], ['{10, −4, 7, 23, 1}', COL.violeta]], 500, 300, 26, 600, st.gancho, 'center');
       rotulo(ctx, 'módulo 5', 500, 340, COL.gris, 16, 'center', 600, st.gancho);
     }
-    const p = suave(st.poster), a = Math.max(st.sienta, 0) * (1 - p); const n = 5, cx = 500, cy = 330, R = 200;
+    const [sale, p] = relevo(st.poster), a = clamp(st.sienta * 4) * sale; const n = 5, cx = 500, cy = 330, R = 200;
     if (a > 0.01) {
       const k0 = Math.floor(st.f + 1e-6), fr = cubica(clamp(st.f - k0)), A = asientos(FASES[Math.min(k0, 3)], n), B = asientos(FASES[Math.min(k0 + 1, 3)], n);
       const pilaVis = fr > 0.5 ? B.pila : A.pila;
@@ -66,7 +68,7 @@ export default {
         x = lerp(x0, x, s); y = lerp(y0, y, s) - Math.sin(Math.PI * s) * 40;
         const v = (fr > 0.5 ? FASES[Math.min(k0 + 1, 3)] : FASES[Math.min(k0, 3)])[i], h = mod(v, n), pila = pilaVis[h] > 1 && s > 0.98;
         const baila = st.musica * Math.sin(t * 6 + i) * 4 * (fr > 0 && fr < 1 ? 1 : 0.3);
-        cuenta(ctx, x + baila, y, 22, pila ? COL.rojo : COL.violeta, a, num(v), pila ? 0.5 : 0);
+        cuenta(ctx, x + baila, y, 22, pila ? COL.rojo : COL.violeta, a, num(v), 0);
       });
       // notas de la música
       if (st.musica > 0) for (let j = 0; j < 6; j++) { const u = (t * 0.35 + j / 6) % 1; rotulo(ctx, j % 2 ? '♪' : '♫', 140 + j * 150, 560 - u * 60, COL.gris, 22, 'center', 400, st.musica * Math.sin(Math.PI * u) * 0.7); }
@@ -96,7 +98,7 @@ export default {
         const v = leer(st.lista), A = asientos(v.map((x) => x * st.k), st.n), completo = v.length === st.n && A.pila.every((c) => c === 1);
         const primos = v.length > 0 && v.every((x) => x > 100 && esPrimo(x));
         if (primos && st.n === 5) P.decir(completo ? '¿Seguro? Revisa las sillas.' : 'Imposible: un primo mayor que 5 nunca es múltiplo de 5, así que nadie se sienta en la silla 0. Un sistema completo módulo 5 necesita un múltiplo de 5.');
-        else P.decir(completo ? `<b class="o">Sistema completo</b> módulo ${st.n}${st.k !== 1 ? ` (multiplicado por ${st.k})` : ''}.` : `No es completo: ${A.pila.filter((c) => c === 0).length} silla(s) vacía(s).`);
+        else P.decir(completo ? `<b class="o">Sistema completo</b> módulo ${st.n}${st.k !== 1 ? ` (multiplicado por ${st.k})` : ''}.` : `No es completo: ${estado(A.pila, v.length, st.n)}.`);
       };
       lis.addEventListener('input', () => { st.lista = lis.value.replace(/−/g, '-'); st.tk = 0; window.gsap.to(st, { tk: 1, duration: 1.2 }); comprobar(); });
       div.querySelectorAll('[data-v]').forEach((bt) => bt.addEventListener('click', () => {
@@ -108,6 +110,7 @@ export default {
   },
 };
 
+const estado = (pila, cuantos, n) => { const v = pila.filter((c) => c === 0).length; return v ? (v === 1 ? 'queda una silla vacía' : `quedan ${v} sillas vacías`) : `ninguna silla vacía, pero sobran números: hay ${cuantos} y hacen falta exactamente ${n}`; };
 const leer = (txt) => txt.split(/[,;\s]+/).map((s) => Number.parseInt(s, 10)).filter(Number.isSafeInteger).slice(0, 12);
 const esPrimo = (n) => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
 
@@ -120,6 +123,6 @@ function pintarTocar(ctx, st, t) {
     cuenta(ctx, lerp(x0, xs, s), lerp(y0, ys, s) - Math.sin(Math.PI * s) * 30, 20, A.pila[A.horas[i]] > 1 ? COL.rojo : COL.violeta, 1, num(x).length > 5 ? '' : num(x), 0);
   });
   const completo = v.length === n && A.pila.every((c) => c === 1);
-  rotulo(ctx, completo ? 'sistema completo' : `${A.pila.filter((c) => c === 0).length} silla(s) vacía(s)`, 500, 600, completo ? COL.oro : COL.rosa, 18, 'center', 600, 1);
+  rotulo(ctx, completo ? 'sistema completo' : estado(A.pila, v.length, n), 500, 600, completo ? COL.oro : COL.rosa, 18, 'center', 600, 1);
   void t;
 }

@@ -101,7 +101,7 @@ export default {
           if (c > 0) brillo(ctx, X(Nn), y, 16, COL.rojo, 0.4 * c);
         }
       });
-      rotulo(ctx, 'todos se quedan a 1 de N', 930, RY - 34 - lista.length * 34 - 8, COL.rojo, 13, 'right', 600, st.modo === 'tocar' ? 1 : st.choque);
+      rotulo(ctx, 'todos se quedan a 1 de N', st.modo === 'tocar' ? 120 : 930, RY - 34 - lista.length * 34 - 8, COL.rojo, 13, st.modo === 'tocar' ? 'left' : 'right', 600, st.modo === 'tocar' ? 1 : st.choque);
     }
     // --- el intruso: el divisor primo de N que no estaba en la caja
     const aI = st.modo === 'tocar' ? 1 : st.otra > 0 ? st.otra : st.intruso;

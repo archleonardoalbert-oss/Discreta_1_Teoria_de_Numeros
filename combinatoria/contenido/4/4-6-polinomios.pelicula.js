@@ -96,7 +96,7 @@ export default {
     }
     if (aR > 0) {
       const lista = [...rz].join(', ');
-      rotuloColores(ctx, [['raíces:  x ≡ ', COL.gris], [lista || 'ninguna', COL.oro], [rz.size ? `  (mod ${n})` : '', COL.gris]], 500, 84, 18, 600, aR, 'center');
+      rotuloColores(ctx, rz.size ? [['raíces:  x ≡ ', COL.gris], [lista, COL.oro], [`  (mod ${n})`, COL.gris]] : [['sin raíces: ningún punto toca el suelo', COL.rosa]], 500, 84, 18, 600, aR, 'center');
     }
     if (st.poster > 0 && !tocar) rotuloColores(ctx, [['a ≡ b  ⇒  f(a) ≡ f(b)', COL.texto], [':  basta probar n valores', COL.oro]], 500, 586, 19, 600, st.poster, 'center');
     void t;
@@ -114,7 +114,7 @@ export default {
         pintar();
         const r = raices(st.c, st.n), grado2 = st.c[0] % st.n !== 0;
         if (st.n === 8 && grado2 && r.length === 4) P.decir(`<b class="o">¡Eso es!</b> $${formula(st.c)}$ tiene 4 raíces módulo 8: ${r.join(', ')}. En un reloj que no es primo, un polinomio de grado 2 puede tener más de 2 raíces.`);
-        else P.decir(`${r.length} raíz${r.length === 1 ? '' : 'es'} módulo ${st.n}${r.length ? `: ${r.join(', ')}` : ''}.`);
+        else P.decir(`${r.length === 0 ? 'Sin raíces' : r.length === 1 ? 'Una raíz' : `${r.length} raíces`} módulo ${st.n}${r.length ? `: ${r.join(', ')}` : ''}.`);
       }));
       pintar();
     },

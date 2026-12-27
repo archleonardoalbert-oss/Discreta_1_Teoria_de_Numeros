@@ -2,12 +2,15 @@
 // mismo montón barajado. En una balanza pesan lo mismo; el 6! se disuelve en los dos platos y queda 3⁶ ≡ 1.
 import { COL, rgba, mezcla, clamp, lerp, suave, cubica, brillo, cuenta, rotulo, rotuloColores } from '../../motor/pinceles.js';
 
-const FILA1 = 130, FILA2 = 250, EJE = 360, PLATO = 470, BRAZO = 220;
+const FILA1 = 130, FILA2 = 250, BRAZO = 220;
 const mcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
 const potMod = (a, e, n) => { let r = 1 % n, b = a % n; while (e > 0) { if (e & 1) r = (r * b) % n; b = (b * b) % n; e >>= 1; } return r; };
 const SUP = (k) => [...String(k)].map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');
 
-function balanza(ctx, inclin, alfa) {
+/** 1 · 2 ⋯ m, sin puntos suspensivos cuando los factores caben. */
+const producto = (m, f, junta) => (m <= 3 ? Array.from({ length: m }, (_, i) => f(i + 1)).join(junta) : `${f(1)}${junta}${f(2)}⋯${f(m)}`);
+
+function balanza(ctx, inclin, alfa, EJE) {
   const dx = Math.cos(inclin) * BRAZO, dy = Math.sin(inclin) * BRAZO;
   ctx.strokeStyle = rgba(COL.gris, 0.8 * alfa); ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(500 - dx, EJE - dy); ctx.lineTo(500 + dx, EJE + dy); ctx.stroke();
@@ -35,7 +38,7 @@ export default {
   leyendaTocar: 'Elige $a$ y $n$. Con $n$ compuesto, la baraja tiene choques o el factorial no se puede cancelar.',
   linea(tl, st) {
     tl.addLabel('Gancho').to(st, { gancho: 1, duration: 1.4, ease: 'power2.out' }).to({}, { duration: 2.6 })
-      .addLabel('La baraja').to(st, { gancho: 0, filas: 1, duration: 1.2 }).to(st, { baraja: 1, duration: 2.8, ease: 'power1.inOut' }).to({}, { duration: 1.6 })
+      .addLabel('La baraja').to(st, { gancho: 0, duration: 0.6 }).to(st, { filas: 1, duration: 0.9 }).to(st, { baraja: 1, duration: 2.8, ease: 'power1.inOut' }).to({}, { duration: 1.6 })
       .addLabel('El giro').to(st, { cae: 1, duration: 2.6, ease: 'power2.in' }).to({}, { duration: 2.4 })
       .addLabel('Cancelar').to(st, { cancela: 1, duration: 3.6, ease: 'power1.inOut' }).to({}, { duration: 2 })
       .addLabel('Póster').to(st, { poster: 1, duration: 1.4 }).to({}, { duration: 2.4 });
@@ -58,7 +61,7 @@ export default {
     const choques = cuantos.some((c, v) => c > 1 || (v > 0 && c === 0)), cancelable = mcd(a, n) === 1 && (() => { let f = 1; for (let k = 2; k < n; k++) f = (f * k) % n; return mcd(f, n) === 1; })();
     const cae = tocar ? 1 : suave(st.cae), bar = tocar ? 1 : cubica(st.baraja), cancel = tocar ? 0 : suave(st.cancela);
     const inclin = choques ? -0.13 * cae : 0;
-    const platos = cae > 0 ? balanza(ctx, inclin, cae) : null;
+    const platos = cae > 0 ? balanza(ctx, inclin, cae, lerp(400, 250, cae)) : null;
     rotulo(ctx, 'k', X(0) - 6, FILA1 + 5, COL.gris, 14, 'right', 600, aF * (1 - cae));
     rotulo(ctx, `${a}·k`, X(0) - 6, FILA2 + 5, COL.gris, 14, 'right', 600, aF * (1 - cae));
     const visto = Array(n).fill(0);
@@ -73,14 +76,14 @@ export default {
         const bx = lerp(X(k), X(d === 0 ? 0 : d) + o * r * 0.9, bar), by = lerp(FILA1, FILA2, bar) - Math.sin(Math.PI * bar) * 40;
         const [qx, qy] = platos ? enPlato(k - 1, m, platos[1]) : [0, 0];
         const x2 = lerp(bx, qx, cae), y2 = lerp(by, qy, cae) - Math.sin(Math.PI * cae) * 30;
-        cuenta(ctx, x2, y2, r, choca || d === 0 ? COL.rojo : COL.cian, aF * (1 - cancel), d, choca ? 0.5 : 0);
+        cuenta(ctx, x2, y2, r, choca || d === 0 ? COL.rojo : COL.cian, aF * (1 - cancel) * clamp(bar * 5), bar < 0.4 ? k : d, choca ? 0.5 : 0);
         if (cae < 0.5 && bar > 0.95 && paso > 50) rotulo(ctx, `${a}·${k}`, x2, y2 + r + 15, COL.gris, 11, 'center', 600, aF * (1 - cae * 2));
       }
     }
     // la cancelación: el factorial se disuelve en los dos platos
     if (platos) {
       const [[lx, ly], [rx, ry]] = platos, f = `${m}!`;
-      const izq = cancel > 0.5 ? '1' : `1 · 2 ⋯ ${m} = ${f}`, der = cancel > 0.5 ? `${a}${SUP(m)}` : `(${a}·1)(${a}·2)⋯(${a}·${m}) = ${a}${SUP(m)} · ${f}`;
+      const izq = cancel > 0.5 ? '1' : `${producto(m, (i) => `${i}`, ' · ')} = ${f}`, der = cancel > 0.5 ? `${a}${SUP(m)}` : `${producto(m, (i) => `(${a}·${i})`, '')} = ${a}${SUP(m)} · ${f}`;
       rotulo(ctx, izq, lx, ly + 52, COL.violeta, 14, 'center', 600, cae * clamp(1 - cancel * 2.2));
       rotulo(ctx, der, rx, ry + 52, COL.cian, 14, 'center', 600, cae * clamp(1 - cancel * 2.2));
       if (cancel > 0 && cancel < 1) { brillo(ctx, lx, ly - 30, 80, COL.oro, 0.4 * Math.sin(Math.PI * cancel)); brillo(ctx, rx, ry - 30, 80, COL.oro, 0.4 * Math.sin(Math.PI * cancel)); }
