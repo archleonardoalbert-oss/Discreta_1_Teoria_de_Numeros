@@ -8,7 +8,7 @@ Teoría de Números · Combinatoria · Máquinas de Turing y decidibilidad
 ![Versión](https://img.shields.io/badge/versión-5.0.1-f4d345?style=flat-square)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-5fd4e8?style=flat-square)
 ![Sin conexión](https://img.shields.io/badge/funciona-sin%20internet-b48cff?style=flat-square)
-![Pruebas](https://img.shields.io/badge/pruebas-409%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
+![Pruebas](https://img.shields.io/badge/pruebas-414%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
 
 <img src="docs/capturas/portada.webp" alt="Portada: el reloj de restos rodea el título, y el curso se presenta en cuatro capítulos" width="860">
 
@@ -76,17 +76,23 @@ de los retos se guarda en el navegador.
   avisa de que no puede comprobar el desarrollador: pulsa «Aceptar», ve a *Ajustes del Sistema → Privacidad
   y seguridad* y elige «Abrir igualmente». En macOS 14 o anterior basta con clic derecho → Abrir.
 
-### Desde el código
+### Con Python, sin ejecutable
 
-Con **Python 3** y un navegador moderno (Firefox, Chrome, Chromium o Edge):
+Sirve en cualquier sistema que tenga **Python 3.5 o posterior**. No instala nada y funciona sin internet.
 
-```sh
-./abrir-biblioteca          # Linux / macOS
-python abrir-biblioteca     # Windows
-```
+1. Descarga el curso con el botón verde **Code → Download ZIP** y descomprime la carpeta entera (o usa `git clone`).
+2. Abre `abrir_curso.py`, que está dentro:
 
-Levanta un servidor local en `http://localhost:8780/` y abre el navegador. Los `.html` no funcionan abiertos
-directamente con `file://`: los módulos de JavaScript necesitan el servidor.
+| Sistema | Cómo abrirlo |
+|---|---|
+| Windows | doble clic en `abrir_curso.py`, o `py abrir_curso.py` en una terminal |
+| Linux y macOS | `python3 abrir_curso.py` en una terminal, dentro de la carpeta |
+
+El curso aparece en tu navegador predeterminado. Deja abierta la ventana del programa mientras estudias; para terminar,
+ciérrala o pulsa Ctrl+C. Si Windows no reconoce `py`, instala Python desde [python.org](https://www.python.org/downloads/).
+
+Los `.html` no funcionan con doble clic: el navegador bloquea sus módulos si no hay un servidor detrás, y eso es lo que pone
+`abrir_curso.py`. El progreso se guarda en el navegador por separado: el del ejecutable y el de `abrir_curso.py` no se mezclan.
 
 ---
 
@@ -372,7 +378,7 @@ elaboración propia de esta biblioteca, no del profesorado.
 
 ```
 index.html                 portada: el reloj de restos y los cuatro capítulos
-abrir-biblioteca           servidor local para desarrollo (Python 3, sin dependencias)
+abrir_curso.py             abre el curso en el navegador sin el ejecutable (Python 3, sin dependencias)
 combinatoria/              el motor de todos los libros
   concepto.html            una parada (seis etapas)
   libro.html               índice de un libro
@@ -410,7 +416,7 @@ número produce siempre el mismo dibujo, y las pruebas pueden recorrer cada esce
 ### Pruebas
 
 ```sh
-node --test tests/*.test.mjs      # 409 pruebas, solo necesita Node.js 18 o posterior
+node --test tests/*.test.mjs      # 414 pruebas, solo necesita Node.js 18 o posterior
 sh tests/navegador.sh             # portada, paradas, películas, prácticas, exámenes y taller en Chromium
 node herramientas/revisar-pelicula.cjs 1-1-buen-orden   # textos que se pisan o se salen, y fotos de cada capítulo
 node herramientas/barrido-formato.cjs   # cada parada y página en Chromium, en busca de fórmulas sin renderizar
