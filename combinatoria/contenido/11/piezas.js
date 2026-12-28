@@ -1,0 +1,38 @@
+// Piezas de las películas del Libro XI: veredictos, relojes de arena, cajas, cables con señal y el cabezal que camina.
+import { COL, TAU, rgba, mezcla, clamp, lerp, cubica, mod, brillo, rotulo } from '../../motor/pinceles.js';
+import { cinta, momento, nombre } from '../../motor/maquina.js';
+
+export const vis = (e, i) => clamp(1 - Math.abs(e - i) * 2.2), tramo = (f, a, b) => clamp((f - a) / (b - a));
+
+/** El veredicto de una máquina: 0 = acepta (visto, oro), 1 = rechaza (aspa, rosa), 2 = no para (anillo que gira). */
+export function veredicto(ctx, tipo, x, y, r, t, a = 1, apagada = false) {
+  if (a <= 0) return; const c = apagada ? COL.gris : tipo === 0 ? COL.oro : COL.rosa; if (tipo === 2) { for (let i = 0; i < 12; i++) { const b = (i / 12) * TAU + t * 3.2; ctx.fillStyle = rgba(COL.rosa, a * (0.12 + 0.88 * (i / 12))); ctx.beginPath(); ctx.arc(x + Math.cos(b) * r, y + Math.sin(b) * r, r * 0.18, 0, TAU); ctx.fill(); } return; }
+  if (!apagada) brillo(ctx, x, y, r * 2.1, c, (tipo ? 0.35 : 0.6) * a); ctx.fillStyle = rgba(mezcla(COL.tinta, c, apagada ? 0.06 : 0.25), a); ctx.strokeStyle = rgba(c, a * (apagada ? 0.45 : 1)); ctx.lineWidth = r * 0.11; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.lineWidth = r * 0.17; ctx.beginPath(); const q = r / 28; if (tipo === 0) { ctx.moveTo(x - 12 * q, y + q); ctx.lineTo(x - 3 * q, y + 11 * q); ctx.lineTo(x + 13 * q, y - 10 * q); } else { ctx.moveTo(x - 10 * q, y - 10 * q); ctx.lineTo(x + 10 * q, y + 10 * q); ctx.moveTo(x + 10 * q, y - 10 * q); ctx.lineTo(x - 10 * q, y + 10 * q); } ctx.stroke();
+}
+
+/** Un reloj de arena de altura 2r. `u` cuenta vueltas: la arena cae y, al acabarse, el reloj se gira y vuelve a empezar. */
+export function reloj(ctx, x, y, r, u, a = 1, c = COL.rosa) {
+  if (a <= 0) return; const f = mod(u, 1), cae = clamp(f / 0.8), gira = cubica(clamp((f - 0.8) / 0.2)) * Math.PI, w = r * 0.62, cu = r * 0.07, nivel = (h) => cu + (w - cu) * Math.pow(h / r, 0.8);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(gira); const lado = (s) => { ctx.beginPath(); ctx.moveTo(-w, s * r); for (let i = 0; i <= 14; i++) { const h = r * (1 - i / 14); ctx.lineTo(-nivel(h), s * h); } for (let i = 14; i >= 0; i--) { const h = r * (1 - i / 14); ctx.lineTo(nivel(h), s * h); } ctx.closePath(); };
+  for (const s of [-1, 1]) { ctx.fillStyle = rgba(mezcla(COL.tinta, c, 0.1), a); lado(s); ctx.fill(); ctx.save(); lado(s); ctx.clip(); ctx.fillStyle = rgba(c, 0.85 * a); if (s < 0) { const h = r * 0.82 * Math.sqrt(1 - cae); ctx.fillRect(-w, -h, w * 2, h); } else { const h = r * 0.82 * (1 - Math.sqrt(1 - cae)); ctx.beginPath(); ctx.moveTo(-w, r); ctx.lineTo(-w, r - h * 0.75); ctx.lineTo(0, r - h * 1.15); ctx.lineTo(w, r - h * 0.75); ctx.lineTo(w, r); ctx.fill(); if (cae < 1 && cae > 0) ctx.fillRect(-r * 0.018, 0, r * 0.036, r); } ctx.restore(); ctx.strokeStyle = rgba(COL.texto, 0.75 * a); ctx.lineWidth = Math.max(1.5, r * 0.035); lado(s); ctx.stroke(); }
+  ctx.fillStyle = rgba(COL.texto, a); for (const s of [-1, 1]) { ctx.beginPath(); ctx.roundRect(-w * 1.18, s * r - r * 0.06, w * 2.36, r * 0.12, r * 0.05); ctx.fill(); } ctx.restore();
+}
+
+export function panel(ctx, x, y, w, h, { c = COL.cian, a = 1, luz = 0, tinte = 0.07, ancho = 2 } = {}) { if (a <= 0) return; ctx.fillStyle = rgba(mezcla(COL.tinta, c, tinte + luz * 0.12), a); ctx.strokeStyle = rgba(c, a * (0.6 + 0.4 * luz)); ctx.lineWidth = ancho + luz; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 14); ctx.fill(); ctx.stroke(); }
+export function tarjeta(ctx, txt, x, y, { c = COL.violeta, a = 1, tam = 26, ancho = null } = {}) { if (a <= 0) return; const w = ancho ?? String(txt).length * tam * 0.62 + 26, h = tam * 1.7; ctx.fillStyle = rgba(mezcla(COL.tinta, c, 0.2), a); ctx.strokeStyle = rgba(c, a); ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 9); ctx.fill(); ctx.stroke(); rotulo(ctx, txt, x, y + tam * 0.35, COL.texto, tam, 'center', 700, a); }
+
+/** Un cable por una lista de puntos; `u` ∈ (0, 1) es la señal que lo recorre. */
+export function cable(ctx, P, { c = COL.gris, a = 1, ancho = 3, u = 0, luz = COL.oro, flecha = true } = {}) {
+  if (a <= 0) return; const Q = []; for (let i = 0; i < P.length - 1; i++) for (let j = 0; j < 24; j++) { const f = j / 24, p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)]; Q.push([0, 1].map((k) => 0.5 * (2 * p1[k] + (p2[k] - p0[k]) * f + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * f * f + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * f * f * f))); } Q.push(P.at(-1));
+  const traza = (n) => { ctx.beginPath(); Q.slice(0, n).forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.stroke(); }; ctx.lineCap = 'round'; ctx.strokeStyle = rgba(c, a); ctx.lineWidth = ancho; traza(Q.length); if (u > 0) { ctx.strokeStyle = rgba(luz, a); ctx.lineWidth = ancho + 1; traza(Math.max(2, Math.round(Q.length * Math.min(1, u)))); if (u < 1) { const p = Q[Math.min(Q.length - 1, Math.round(Q.length * u))]; brillo(ctx, ...p, 26, luz, a); ctx.fillStyle = rgba(luz, a); ctx.beginPath(); ctx.arc(...p, 6, 0, TAU); ctx.fill(); } }
+  if (flecha) { const p = Q.at(-1), q = Q.at(-5), b = Math.atan2(p[1] - q[1], p[0] - q[0]); ctx.fillStyle = rgba(u >= 1 ? luz : c, a); ctx.beginPath(); ctx.moveTo(p[0] + Math.cos(b) * 4, p[1] + Math.sin(b) * 4); ctx.lineTo(p[0] - 13 * Math.cos(b - 0.45), p[1] - 13 * Math.sin(b - 0.45)); ctx.lineTo(p[0] - 13 * Math.cos(b + 0.45), p[1] - 13 * Math.sin(b + 0.45)); ctx.fill(); }
+}
+
+/** Una cinta de correr: la cinta de la máquina pasa por debajo de un cabezal con piernas que no se mueve del sitio. */
+export function correr(ctx, M, w, v, x, y, { a = 1, celda = 58, n = 3, max = 400, c = COL.cian, activo = true, tam = 17 } = {}) {
+  const m = momento(M, w, v, max), h = m.cab[0], W = (n * 2 + 1) * celda, x1 = x - W / 2, x2 = x + W / 2, r = 15, yb = y + celda / 2 + 10; if (a <= 0) return m; const g = (-h * celda) / r; ctx.strokeStyle = rgba(COL.gris, a); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x1, yb); ctx.lineTo(x2, yb); ctx.arc(x2, yb + r, r, -Math.PI / 2, Math.PI / 2); ctx.lineTo(x1, yb + 2 * r); ctx.arc(x1, yb + r, r, Math.PI / 2, Math.PI * 1.5); ctx.stroke(); for (const xx of [x1, x2]) { ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { const b = g + (i * TAU) / 3; ctx.beginPath(); ctx.moveTo(xx, yb + r); ctx.lineTo(xx + Math.cos(b) * (r - 4), yb + r + Math.sin(b) * (r - 4)); ctx.stroke(); } }
+  ctx.save(); ctx.beginPath(); ctx.rect(x1, y - celda * 0.6, W, celda * 1.2); ctx.clip(); cinta(ctx, m.cintas[0], { x: x - h * celda, y, celda, desde: Math.ceil(h - n - 0.9), hasta: Math.floor(h + n + 0.9), blanco: M.blanco, a, m, borde: false, verBlanco: false, alfaDe: (i) => clamp(n + 0.9 - Math.abs(i - h)) }); ctx.restore();
+  const anda = m.regla && m.mueve > 0 && m.mueve < 1 && m.sig.cab[0] !== m.conf.cab[0], fase = h * Math.PI, yq = y - celda / 2 - 62, cc = activo ? c : COL.gris; ctx.strokeStyle = rgba(cc, a); ctx.lineWidth = 5; ctx.lineCap = 'round'; for (const s of [0, Math.PI]) { const b = anda ? Math.sin(fase * 2 + s) * 0.65 : s ? 0.2 : -0.2, rod = anda ? Math.max(0, Math.cos(fase * 2 + s)) * 0.7 : 0, kx = x + Math.sin(b) * 20, ky = yq + 18 + Math.cos(b) * 20; ctx.beginPath(); ctx.moveTo(x, yq + 16); ctx.lineTo(kx, ky); ctx.lineTo(kx + Math.sin(b - rod) * 20, ky + Math.cos(b - rod) * 19); ctx.stroke(); }
+  ctx.fillStyle = rgba(mezcla(COL.tinta, cc, 0.35), a); ctx.strokeStyle = rgba(cc, a); ctx.lineWidth = 2.6; ctx.beginPath(); ctx.roundRect(x - 27, yq - 18, 54, 36, 18); ctx.fill(); ctx.stroke(); rotulo(ctx, nombre(m.q), x, yq + tam * 0.36, COL.texto, tam, 'center', 700, a); return m;
+}
+export { lerp };

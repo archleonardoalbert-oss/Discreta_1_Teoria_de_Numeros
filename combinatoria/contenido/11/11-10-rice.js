@@ -3,6 +3,7 @@ import { caja, circulo, linea, luz, tex, texto } from '../../motor/primitivas.js
 import { ev, mix } from '../../motor/tiempo.js';
 import { ovalo } from './dibujos.js';
 import RETOS from './retos.js';
+import pelicula from './11-10-rice.pelicula.js';
 
 const R = String.raw;
 const RECETA = [
@@ -28,79 +29,7 @@ export default {
   origen: 'Las secciones 4.4 y 4.5 de la Conferencia 10: la receta para demostrar indecidibilidad, los errores frecuentes y el teorema de Rice, con el panorama final.',
   pregunta: '¿Los problemas indecidibles son rarezas, o son la norma? ¿Qué preguntas sobre programas tienen respuesta algorítmica y cuáles no?',
   puente: 'Has terminado el Libro XI y las dos conferencias de computabilidad. Vuelve a la biblioteca cuando quieras repasar.',
-  escena: {
-    id: 'rice', W: 1100, H: 620,
-    pasos: [
-      { dur: 6400, texto: 'La <b>receta</b> para demostrar que $B$ es indecidible, en cuatro pasos. Es lo que hicimos con $A_{MT}$, HOLA y VACÍO$_{MT}$.' },
-      { dur: 5200, texto: 'Los <span class="rj">errores</span> que más se repiten en los exámenes.' },
-      { dur: 6200, texto: '<b>Teorema de Rice</b>: las máquinas se agrupan por su <em>lenguaje</em> (lo que hacen). Una propiedad del lenguaje toma o deja <span class="o">grupos enteros</span>. Si es no trivial (algunas máquinas la cumplen y otras no), decidirla es imposible.' },
-      { dur: 7200, texto: 'Cuidado con exagerar: Rice habla de propiedades del <span class="o">lenguaje</span> (qué hace la máquina), no de propiedades de la <span class="c">máquina</span> (cómo está hecha). «¿Tiene 7 estados?» o «¿acepta $w$ en menos de 1000 pasos?» son decidibles.' },
-      { dur: 5200, texto: 'En la práctica: no existe, ni existirá, el <span class="r">antivirus perfecto</span>, ni el compilador que detecte todos los ciclos infinitos, ni la herramienta que decida si dos programas son equivalentes. Lo que existe son herramientas que aciertan muchas veces y, a veces, dicen «no sé».' },
-    ],
-    primitivas({ q, paso }) {
-      const P = [];
-      if (paso === 0) {
-        RECETA.forEach((r, i) => {
-          const a = ev(q(0), i * 0.22, i * 0.22 + 0.25), y = 140 + i * 100;
-          P.push(circulo(130, y, 22, { color: ORO, alfa: a, relleno: ORO, alfaRelleno: 0.15, brillo: 12 }));
-          P.push(texto(130, y + 1, String(i + 1), { tam: 18, color: BLANCO, alfa: a, peso: 700 }));
-          const partes = r.length > 70 ? [r.slice(0, r.lastIndexOf(' ', 70)), r.slice(r.lastIndexOf(' ', 70) + 1)] : [r];
-          partes.forEach((t, k) => P.push(texto(180, y - (partes.length - 1) * 12 + k * 24, t, { tam: 17, color: TEXTO, alfa: a, ancla: 'l' })));
-        });
-        return P;
-      }
-      if (paso === 1) {
-        ERRORES.forEach(([e1, e2], i) => {
-          const a = ev(q(1), i * 0.28, i * 0.28 + 0.3), x = 200 + i * 350;
-          P.push(caja(x - 155, 170, 310, 230, { color: ROJO, radio: 16, alfa: a, alfaRelleno: 0.05 }));
-          P.push(linea([x - 30, 220], [x + 30, 280], { color: ROJO, ancho: 4, alfa: a, brillo: 12 }));
-          P.push(linea([x + 30, 220], [x - 30, 280], { color: ROJO, ancho: 4, alfa: a, brillo: 12 }));
-          const lin = (t, y0, tam, col) => { const w = t.split(' '); let l = '', ls = []; for (const p of w) { if ((l + ' ' + p).length > 28) { ls.push(l); l = p; } else l = l ? l + ' ' + p : p; } ls.push(l); ls.forEach((s, k) => P.push(texto(x, y0 + k * (tam + 6), s, { tam, color: col, alfa: a }))); };
-          lin(e1, 320, 16, BLANCO); lin(e2, 520, 14, GRIS);
-        });
-        P.push(texto(550, 450, '', { tam: 1 }));
-        return P;
-      }
-      if (paso === 2) {
-        // máquinas agrupadas por lenguaje; la propiedad toma grupos enteros
-        const grupos = [{ x: 230, y: 250, n: 5, L: 'L = ∅', si: false }, { x: 520, y: 210, n: 4, L: 'L = Σ*', si: true }, { x: 820, y: 260, n: 6, L: 'L = {0ⁿ1ⁿ}', si: true }, { x: 380, y: 430, n: 3, L: 'L = termina en a', si: true }, { x: 720, y: 450, n: 4, L: 'L finito no vacío', si: true }];
-        const elige = ev(q(2), 0.45, 0.75);
-        grupos.forEach((g, i) => {
-          const a = ev(q(2), i * 0.08, i * 0.08 + 0.3), col = g.si ? mezcla(CIAN, ORO, elige) : mezcla(CIAN, GRIS, elige);
-          ovalo(P, g.x, g.y, 110, 70, { color: col, alfa: a, relleno: 0.04 + 0.08 * elige * (g.si ? 1 : 0), etiqueta: g.L, posEtiqueta: [g.x, g.y - 86] });
-          for (let k = 0; k < g.n; k++) { const ang = (k / g.n) * Math.PI * 2; P.push(luz(g.x + Math.cos(ang) * 55, g.y + Math.sin(ang) * 30, { r: 6, color: g.si ? mezcla(VIOLETA, ORO, elige) : VIOLETA, alfa: a, brillo: 8 })); }
-        });
-        P.push(texto(550, 560, 'propiedad «L(M) no es vacío»: los grupos de oro la cumplen; nunca se parte un grupo', { tam: 16, color: ORO, alfa: ev(q(2), 0.75, 1) }));
-        P.push(texto(550, 590, 'cada punto es una máquina; cada óvalo, todas las que reconocen el mismo lenguaje', { tam: 14, color: GRIS, alfa: ev(q(2), 0.2, 0.4) }));
-        return P;
-      }
-      if (paso === 3) {
-        P.push(caja(80, 120, 440, 420, { color: CIAN, radio: 18, alfa: 0.9, alfaRelleno: 0.03 }));
-        P.push(caja(580, 120, 440, 420, { color: ROSA, radio: 18, alfa: 0.9, alfaRelleno: 0.03 }));
-        P.push(texto(300, 145, 'SOBRE LA MÁQUINA: DECIDIBLE', { tam: 13, color: CIAN, espaciado: 1.2 }));
-        P.push(texto(800, 145, 'SOBRE EL LENGUAJE: INDECIDIBLE (RICE)', { tam: 13, color: ROSA, espaciado: 1.2 }));
-        const cuenta = [0, 0];
-        PREGUNTAS.filter((p) => p[1] !== null).forEach(([t, lenguaje], i) => {
-          const u = ev(q(3), i * 0.1, i * 0.1 + 0.18), lado = lenguaje ? 1 : 0, k = cuenta[lado]++;
-          const [x0, y0] = [550, 590], [x1, y1] = [lado ? 800 : 300, 200 + k * 70];
-          P.push(texto(mix(x0, x1, u), mix(y0, y1, u), t, { tam: 15, color: u > 0.95 ? (lado ? ROSA : CIAN) : TEXTO, alfa: Math.min(1, u * 3) }));
-        });
-        return P;
-      }
-      const items = [['antivirus perfecto', 'decidiría «¿hace algo malicioso?»'], ['compilador sin ciclos infinitos', 'decidiría PARADA'], ['comparador de programas', 'decidiría «¿L(M₁) = L(M₂)?»']];
-      items.forEach(([t, d], i) => {
-        const a = ev(q(4), i * 0.2, i * 0.2 + 0.3), y = 160 + i * 110;
-        P.push(caja(220, y - 38, 660, 76, { color: ROSA, radio: 14, alfa: a, alfaRelleno: 0.04 }));
-        P.push(texto(550, y - 10, t, { tam: 19, color: TEXTO, alfa: a }));
-        P.push(texto(550, y + 16, d, { tam: 14, color: GRIS, alfa: a }));
-        P.push(linea([240, y], [860, y], { color: ROJO, ancho: 2.5, alfa: a * ev(q(4), i * 0.2 + 0.25, i * 0.2 + 0.4), brillo: 10 }));
-      });
-      P.push(texto(550, 530, 'lo que sí existe: herramientas que responden «sí», «no»… o «no sé»', { tam: 18, color: ORO, alfa: ev(q(4), 0.75, 1), brillo: 6 }));
-      P.push(texto(550, 565, 'y ahora sabes que no es pereza de quienes las programan', { tam: 15, color: GRIS, alfa: ev(q(4), 0.85, 1) }));
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>En el paso 3, fíjate en que la propiedad nunca separa dos máquinas del mismo óvalo: si reconocen el mismo lenguaje, las dos la cumplen o ninguna.</li><li>En el paso 4, cada pregunta va a su caja: las de la izquierda se responden mirando el código o simulando un número acotado de pasos.</li><li>Pregúntate en qué caja iría «¿escribe M alguna vez una X?»: no es sobre el lenguaje, pero también es indecidible (se reduce PARADA a ella). Rice no cubre todo.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Toda pregunta no trivial sobre <em>lo que hace</em> una máquina (su lenguaje) es indecidible. Las preguntas sobre <em>cómo está hecha</em> (cuántos estados tiene, qué hace en los primeros 1000 pasos) pueden ser perfectamente decidibles.' },
     { tipo: 'ejemplo', texto: 'Clasificación de preguntas:', tabla: [['¿tiene 7 estados?', 'decidible: se cuenta en el código'], ['¿acepta w en menos de 1000 pasos?', 'decidible: se simula con un límite'], ['¿acepta alguna cadena?', 'indecidible (Rice, y Ejemplo 8)'], ['¿es L(M) finito? ¿regular?', 'indecidibles (Rice)']], cierre: 'La línea divisoria: ¿depende la respuesta solo de $L(M)$, y no es trivial? Entonces es indecidible.' },

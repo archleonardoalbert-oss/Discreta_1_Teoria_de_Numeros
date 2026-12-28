@@ -3,6 +3,7 @@ import { caja, linea, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { ovalo } from './dibujos.js';
 import RETOS from './retos.js';
+import pelicula from './11-7-diagonal.pelicula.js';
 
 const R = String.raw;
 /** La tabla de la conferencia (filas M1..M4) y dos filas más. true = «para». */
@@ -25,81 +26,7 @@ export default {
   origen: 'La tabla infinita de la Conferencia 10 que explica por qué la prueba de la parada se llama diagonalización, el Corolario 6 y la clasificación de los lenguajes en tres niveles.',
   pregunta: 'Pon todas las máquinas en fila y anota, para cada una, con qué códigos se detiene. ¿Puede haber una máquina cuya fila sea distinta de todas las filas de la tabla?',
   puente: 'Ya hay un problema indecidible. Para los demás no hace falta repetir la diagonal: basta <em>reducir</em> la parada a ellos.',
-  escena: {
-    id: 'diagonal', W: 1100, H: 620,
-    estadoInicial: () => ({ tabla: TABLA0.map((f) => f.slice()) }),
-    alClic(e, [x, y], { paso }) {
-      if (paso !== 5) return false;
-      const j = Math.round((x - X0) / CW), i = Math.round((y - Y0) / CH);
-      if (i < 0 || i >= N || j < 0 || j >= N || Math.abs(x - (X0 + j * CW)) > CW / 2 || Math.abs(y - (Y0 + i * CH)) > CH / 2) return false;
-      const T = tablaDe(e).map((f) => f.slice()); T[i][j] = !T[i][j]; e.estado.tabla = T;
-      return true;
-    },
-    pasos: [
-      { dur: 4400, texto: 'Las máquinas están en fila: $M_1, M_2, \\ldots$ (parada 2). En la fila $i$ y la columna $j$ se anota si $M_i$ <span class="o">para</span> o <span class="r">no</span> con la entrada $\\langle M_j \\rangle$. La tabla es infinita; aquí, un trozo.' },
-      { dur: 3200, texto: 'Mira la <b>diagonal</b>: qué hace cada máquina con su propio código.' },
-      { dur: 4600, texto: '$D$ se construye mirando la diagonal y <span class="o">haciendo lo contrario</span>: donde $M_i$ para con $\\langle M_i\\rangle$, $D$ no para, y al revés. Su fila es la diagonal volteada.' },
-      { dur: 5200, texto: 'Compara la fila de $D$ con la de cada $M_i$: <span class="r">difieren al menos en la columna $i$</span>. Así que $D$ no es $M_1$, ni $M_2$, ni ninguna. Pero $D$ es una máquina, así que su fila tendría que estar en la tabla.' },
-      { dur: 4400, texto: 'En la casilla donde la fila de $D$ cruza la columna $\\langle D\\rangle$, $D$ tendría que hacer lo contrario de sí misma: <span class="rj">¿?</span>. Es la contradicción de la parada anterior, y el mismo argumento con el que Cantor probó que hay más reales que naturales.' },
-      { dur: 2400, texto: 'Pruébalo: haz clic en cualquier casilla para cambiar lo que hace esa máquina. La fila de $D$ se recalcula y sigue difiriendo de todas.' },
-      { dur: 5600, texto: 'El panorama: <span class="o">decidibles</span> dentro de <span class="c">reconocibles</span> dentro de todos los lenguajes. PARADA y $A_{MT}$ son reconocibles pero no decidibles; el complemento de PARADA ni siquiera es reconocible (Corolario 6).' },
-    ],
-    primitivas({ q, paso, e }) {
-      const P = [];
-      if (paso <= 5) {
-        const T = paso === 5 ? tablaDe(e) : TABLA0, Dr = filaD(T), a0 = ev(q(0), 0, 0.4);
-        for (let j = 0; j < N; j++) P.push(texto(X0 + j * CW, Y0 - 44, `⟨M${j + 1}⟩`, { tam: 15, color: VIOLETA, alfa: a0 }));
-        P.push(texto(X0 + N * CW, Y0 - 44, '…', { tam: 18, color: GRIS, alfa: a0 }));
-        P.push(texto(X0 + (N + 0.9) * CW, Y0 - 44, '⟨D⟩', { tam: 15, color: ROSA, alfa: paso >= 4 ? 1 : 0.25 }));
-        for (let i = 0; i < N; i++) {
-          P.push(texto(X0 - 80, Y0 + i * CH, `M${i + 1}`, { tam: 16, color: CIAN, alfa: a0 }));
-          for (let j = 0; j < N; j++) {
-            const [x, y] = celda(i, j), diag = i === j, ap = paso === 0 ? ev(q(0), ((i * N + j) / (N * N)) * 0.7, ((i * N + j) / (N * N)) * 0.7 + 0.2) : 1;
-            const realce = diag && paso >= 1 ? ev(q(1), 0, 0.5) : 0, dif = paso === 3 && diag ? ev(q(3), i / N * 0.8, i / N * 0.8 + 0.15) : 0;
-            P.push(caja(x - CW / 2 + 4, y - CH / 2 + 4, CW - 8, CH - 8, { color: dif > 0 ? ROSA : realce > 0 ? ORO : GRIS, radio: 7, alfa: ap * (0.35 + 0.65 * Math.max(realce, dif)), alfaRelleno: 0.03 + 0.1 * Math.max(realce, dif), brillo: 10 * Math.max(realce, dif), ancho: 1 + Math.max(realce, dif) }));
-            P.push(texto(x, y, T[i][j] ? 'para' : 'no', { tam: 15, color: T[i][j] ? ORO : ROJO, alfa: ap * (diag && paso >= 1 ? 1 : 0.8) }));
-          }
-          P.push(texto(X0 + N * CW, Y0 + i * CH, '…', { tam: 16, color: GRIS, alfa: a0 }));
-        }
-        P.push(texto(X0 + (N - 1) * CW / 2, Y0 + N * CH - 14, '⋮', { tam: 18, color: GRIS, alfa: a0 }));
-        // la fila de D
-        if (paso >= 2) {
-          const yD = Y0 + (N + 0.6) * CH;
-          P.push(texto(X0 - 80, yD, 'D', { tam: 18, color: ROSA, peso: 700 }));
-          for (let j = 0; j < N; j++) {
-            const u = paso === 2 ? ev(q(2), j / N * 0.8, j / N * 0.8 + 0.2) : 1, [xd, yd] = celda(j, j);
-            const x = mix(xd, X0 + j * CW, u), y = mix(yd, yD, u);
-            P.push(caja(x - CW / 2 + 4, y - CH / 2 + 4, CW - 8, CH - 8, { color: ROSA, radio: 7, alfa: u, alfaRelleno: 0.08, brillo: 8 }));
-            const valor = u > 0.5 ? Dr[j] : !Dr[j];
-            P.push(texto(x, y, valor ? 'para' : 'no', { tam: 15, color: valor ? ORO : ROJO, alfa: Math.max(0.3, u) }));
-          }
-          if (paso >= 4) {
-            const parp = paso === 4 ? Math.sin(q(4) * Math.PI * 8) : 0;
-            P.push(caja(X0 + (N + 0.9) * CW - CW / 2 + 4, yD - CH / 2 + 4, CW - 8, CH - 8, { color: ROJO, radio: 7, alfa: 1, alfaRelleno: 0.12, brillo: 18 }));
-            P.push(texto(X0 + (N + 0.9) * CW, yD, paso === 4 ? (parp > 0 ? 'para?' : 'no?') : '¿?', { tam: 16, color: ROJO, brillo: 10 }));
-          }
-          if (paso === 3) P.push(texto(550, 560, 'D difiere de cada Mᵢ en la casilla (i, i): no puede ser ninguna de ellas', { tam: 16, color: ROSA, alfa: ev(q(3), 0.85, 1) }));
-          if (paso === 5) P.push(texto(550, 590, 'clic en una casilla para cambiar lo que hace esa máquina', { tam: 15, color: GRIS }));
-        }
-        return P;
-      }
-      // panorama
-      const a = (i) => ev(q(6), i * 0.15, i * 0.15 + 0.25);
-      P.push(caja(70, 70, 960, 480, { color: GRIS, radio: 20, alfa: a(0), alfaRelleno: 0.02, brillo: 0 }));
-      P.push(texto(110, 100, 'todos los lenguajes', { tam: 16, color: GRIS, alfa: a(0), ancla: 'l' }));
-      ovalo(P, 420, 330, 330, 200, { color: CIAN, alfa: a(1), etiqueta: 'reconocibles (semidecidibles, r.e.)', posEtiqueta: [420, 150] });
-      ovalo(P, 360, 350, 200, 120, { color: ORO, alfa: a(2), etiqueta: 'decidibles (recursivos)', posEtiqueta: [360, 250] });
-      P.push(texto(360, 350, '0ⁿ1ⁿ, palíndromos,', { tam: 15, color: TEXTO, alfa: a(2) }));
-      P.push(texto(360, 375, 'CONEXO, ACEPTA-EN-k…', { tam: 15, color: TEXTO, alfa: a(2) }));
-      P.push(texto(640, 330, 'PARADA', { tam: 17, color: CIAN, alfa: a(3), brillo: 6 }));
-      P.push(tex(640, 360, R`A_{MT}`, { clave: 'atm', tam: 18, color: CIAN, alfa: Math.max(0.001, a(3)) }));
-      P.push(tex(880, 140, R`\overline{\text{PARADA}}`, { clave: 'nop', tam: 20, color: ROSA, alfa: Math.max(0.001, a(4)) }));
-      P.push(texto(880, 175, 'ni siquiera reconocible', { tam: 13, color: ROSA, alfa: a(4) }));
-      P.push(texto(550, 590, 'hay tantas máquinas como naturales, pero tantos lenguajes como reales: casi todos quedan fuera', { tam: 15, color: GRIS, alfa: a(5) }));
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>En el paso 6 haz clic en las casillas de la diagonal: cada cambio voltea la casilla correspondiente de $D$.</li><li>Cambiar casillas fuera de la diagonal no afecta a $D$: $D$ solo mira la diagonal.</li><li>En el paso 5, la casilla roja parpadea entre «para» y «no»: ninguna de las dos es posible.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Si todas las máquinas caben en una lista, se puede construir una «máquina» que difiere de cada una en un punto: en su propia casilla de la diagonal. Esa máquina no puede estar en la lista. Como $D$ se construye con $H$, si $H$ existiera $D$ sería una máquina más: contradicción.' },
     { tipo: 'ejemplo', texto: 'Con el trozo de tabla de la conferencia:', tabla: [['Diagonal', 'para, no, para, no'], ['Fila de D', 'no, para, no, para'], ['D vs M₃', 'difieren en la columna 3']], cierre: 'Es la tabla de la conferencia, con dos filas más en la escena.' },
