@@ -31,11 +31,14 @@ function dibujarSolido(ctx, Q, { alfa = 1, caras = 1, actual = null, camino = []
     const p = Q[i], q = Q[j], h = hondo((p.z + q.z) / 2), oro = pisada.has([p.w, q.w].sort().join());
     ctx.strokeStyle = rgba(oro ? COL.oro : COL.violeta, (oro ? 0.95 : 0.15 + 0.6 * h) * alfa * caras); ctx.lineWidth = oro ? 3.6 : 0.8 + 1.4 * h; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
   }
+  // el rótulo de un vértice de atrás se apaga mientras lo tapa el de uno de delante (o el del vértice donde estás)
+  const RX = (p) => p.x + (p.x > 500 ? 28 : -28), cerca = (p) => p.z + (p.w === actual || (polos > 0 && (p.w === 'abcd' || p.w === 'dcba')) ? 10 : 0);
+  const libre = (p) => Q.reduce((m, q) => (cerca(q) > cerca(p) ? Math.min(m, clamp((Math.max(Math.abs(RX(p) - RX(q)) / 37, Math.abs(p.y - q.y) / 15) - 1) * 4)) : m), 1);
   [...Q].sort((a, b) => a.z - b.z).forEach((p) => {
     const h = hondo(p.z), es = p.w === actual, polo = polos > 0 && (p.w === 'abcd' || p.w === 'dcba'), vecino = actual && intercambio(actual, p.w) >= 0, c = es || polo || camino.includes(p.w) ? COL.oro : vecino ? COL.cian : COL.texto;
     if (es || polo) brillo(ctx, p.x, p.y, 30, COL.oro, 0.75 * alfa * (es ? 1 : polos));
     ctx.fillStyle = rgba(mezcla(COL.tinta, c, 0.35 + 0.65 * h), alfa); ctx.beginPath(); ctx.arc(p.x, p.y, 3.5 + 3.5 * h + (es || polo ? 2.5 : 0), 0, TAU); ctx.fill();
-    if (letras > 0) rotulo(ctx, p.w, p.x + (p.x > 500 ? 11 : -11), p.y - 8, c, 14, p.x > 500 ? 'left' : 'right', 600, alfa * letras * (es || polo ? 1 : 0.2 + 0.8 * h * h));
+    if (letras > 0) rotulo(ctx, p.w, p.x + (p.x > 500 ? 11 : -11), p.y - 8, c, 14, p.x > 500 ? 'left' : 'right', 600, alfa * letras * libre(p) * (es || polo ? 1 : 0.2 + 0.8 * h * h));
   });
 }
 
