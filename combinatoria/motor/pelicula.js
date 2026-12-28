@@ -11,6 +11,9 @@ const OPCIONES_TEX = { delimiters: [{ left: '$', right: '$', display: false }], 
 const tex = (el) => window.renderMathInElement?.(el, OPCIONES_TEX);
 const crear = (tag, clase, html) => { const e = document.createElement(tag); if (clase) e.className = clase; if (html !== undefined) e.innerHTML = html; return e; };
 
+/** Segundos entre dos cuadros: nunca negativos (el primer cuadro puede venir fechado antes) ni un salto al volver a la pestaña. */
+export const intervalo = (ms, ultimo) => Math.min(0.05, Math.max(0, (ms - ultimo) / 1000));
+
 /** Los capítulos de una línea de tiempo, en orden: [[nombre, segundo], …]. */
 export const capitulos = (tl) => Object.entries(tl.labels).sort((a, b) => a[1] - b[1]);
 
@@ -134,7 +137,7 @@ export function montarPelicula(def, { alCambiar: avisar = null } = {}) {
   let ultimo = performance.now(), vivo = true;
   const bucle = (ms) => {
     if (!vivo) return;
-    const dt = Math.min(0.05, (ms - ultimo) / 1000); ultimo = ms;
+    const dt = intervalo(ms, ultimo); ultimo = ms;
     if (P.visible && cv.isConnected) { ajustar(); ctx.setTransform(P.k, 0, 0, P.k, 0, 0); ctx.clearRect(0, 0, W, H); def.pintar(ctx, st, ms / 1000, dt, P); }
     requestAnimationFrame(bucle);
   };

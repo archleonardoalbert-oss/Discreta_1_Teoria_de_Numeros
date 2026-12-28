@@ -64,3 +64,11 @@ for (const p of paradas) {
     assert.deepEqual(quejas.slice(0, 5), [], `progreso ${tl.progress().toFixed(2)}`);
   });
 }
+
+test('motor: el tiempo entre cuadros nunca es negativo ni da saltos', async () => {
+  const { intervalo } = await import('../combinatoria/motor/pelicula.js');
+  assert.equal(intervalo(90, 100), 0);
+  assert.equal(intervalo(100, 100), 0);
+  assert.ok(Math.abs(intervalo(116, 100) - 0.016) < 1e-12);
+  assert.equal(intervalo(5000, 100), 0.05);
+});

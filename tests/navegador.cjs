@@ -4,7 +4,7 @@ const { chromium } = require('playwright-core');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
 
-const RAIZ = path.resolve(__dirname, '..'), PUERTO = 8799, BASE = `http://127.0.0.1:${PUERTO}/`;
+const RAIZ = path.resolve(__dirname, '..'), PUERTO = Number(process.env.PUERTO) || 8799, BASE = `http://127.0.0.1:${PUERTO}/`;
 const FILTRO = process.argv[2] || '';
 let ok = 0, mal = 0;
 const pruebas = [];
@@ -12,6 +12,17 @@ const t = (nombre, fn) => pruebas.push({ nombre, fn });
 const afirmar = (c, m) => { if (!c) throw new Error(m); };
 
 // Abre una página y devuelve la lista (viva) de errores de consola/página.
+/** Hace `fn(página, caso)` con cada caso, en seis páginas a la vez, y junta todos los fallos con el nombre de su caso. */
+const enParalelo = async (b, casos, fn) => {
+  const cola = [...casos], fallos = [];
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    while (cola.length) {
+      const caso = cola.shift(), pg = await b.newPage({ viewport: { width: 1280, height: 900 } }); pg.setDefaultTimeout(8000);
+      try { await fn(pg, caso); } catch (e) { fallos.push(`${caso}: ${e.message.split('\n')[0]}`); } finally { await pg.close(); }
+    }
+  }));
+  afirmar(!fallos.length, fallos.join(' || '));
+};
 const abrir = async (pg, ruta) => {
   const errores = [];
   pg.removeAllListeners('console'); pg.removeAllListeners('pageerror');
@@ -120,46 +131,41 @@ for (const [vieja, nueva] of [
 });
 
 const cargar = async () => (await import(path.join(RAIZ, 'combinatoria', 'contenido', 'catalogo.js'))).LIBROS.filter((l) => l.fila === 'teoria');
-t('cada parada de todos los libros abre sus cuatro pestañas sin errores ni fórmulas rotas', async (b, pg) => {
-  for (const l of (await import(path.join(RAIZ, 'combinatoria', 'contenido', 'catalogo.js'))).LIBROS) for (const { id } of l.paradas ?? []) for (const pestana of ['', '#entiende', '#toca', '#demuestra']) {
-    const errores = await abrir(pg, `${BASE_ARS}concepto.html?c=${id}${pestana}`);
+t('cada parada de todos los libros abre sus cuatro pestañas sin errores ni fórmulas rotas', async (b) => {
+  const ids = (await import(path.join(RAIZ, 'combinatoria', 'contenido', 'catalogo.js'))).LIBROS.flatMap((l) => (l.paradas ?? []).map((p) => p.id));
+  await enParalelo(b, ids.flatMap((id) => ['', '#entiende', '#toca', '#demuestra'].map((p) => id + p)), async (pg, ruta) => {
+    const errores = await abrir(pg, `${BASE_ARS}concepto.html?c=${ruta}`);
     await pg.waitForSelector('.app');
-    if (pestana === '#entiende') await pg.evaluate(() => window.pagina?.leerTodo?.());
+    if (ruta.endsWith('#entiende')) await pg.evaluate(() => window.pagina?.leerTodo?.());
     await pg.waitForTimeout(250);
     const rotos = await katexRotos(pg);
-    afirmar(!rotos.length, `${id}${pestana}: KaTeX ${rotos.join(' | ')}`);
-    afirmar(!errores.length, `${id}${pestana}: ${errores.join(' | ')}`);
-    await pg.goto('about:blank');
-  }
+    afirmar(!rotos.length, `KaTeX ${rotos.join(' | ')}`);
+    afirmar(!errores.length, errores.join(' | '));
+  });
 });
 
-t('películas: capítulos, leyenda que cambia, barra arrastrable y «Tócalo» sin errores', async (b, pg) => {
-  await abrir(pg, `${BASE_ARS}concepto.html?c=1-1-buen-orden`);
-  const ids = [];
-  const todos = (await import(path.join(RAIZ, 'combinatoria', 'contenido', 'catalogo.js'))).LIBROS;
-  for (const l of todos) for (const p of l.paradas ?? []) {
-    const tiene = await pg.evaluate(async (u) => !!(await import(u)).default.pelicula, `${BASE}combinatoria/contenido/${p.id.split('-')[0]}/${p.id}.js`).catch(() => false);
-    if (tiene) ids.push(p.id);
-  }
-  afirmar(ids.length >= 3, `${ids.length} películas: ${ids.join(", ")}`);
-  for (const id of ids) {
+t('películas: capítulos, leyenda que cambia, barra arrastrable y «Tócalo» sin errores', async (b) => {
+  const ids = (await import(path.join(RAIZ, 'combinatoria', 'contenido', 'catalogo.js'))).LIBROS.flatMap((l) => (l.paradas ?? []).map((p) => p.id));
+  let peliculas = 0;
+  await enParalelo(b, ids, async (pg, id) => {
     const errores = await abrir(pg, `${BASE_ARS}concepto.html?c=${id}#mira`);
-    await pg.waitForSelector('.pelicula .peli-marca');
+    await pg.waitForSelector('.pelicula .peli-marca'); peliculas++;
     const marcas = await pg.$$eval('.peli-marca', (x) => x.length);
-    afirmar(marcas >= 3, `${id}: ${marcas} capítulos`);
+    afirmar(marcas >= 3, `${marcas} capítulos`);
     const ley1 = await pg.textContent('.peli-leyenda');
     await pg.click('.peli-marca:nth-child(3)'); await pg.waitForTimeout(1300);
     const ley3 = await pg.textContent('.peli-leyenda');
-    afirmar(ley1 !== ley3 && ley3.trim().length > 10, `${id}: la leyenda cambia de capítulo`);
+    afirmar(ley1 !== ley3 && ley3.trim().length > 10, 'la leyenda no cambia de capítulo');
     await pg.$eval('.peli-tiempo', (r) => { r.value = 1000; r.dispatchEvent(new Event('input')); });
-    afirmar(await pg.evaluate(() => window.pagina.peli.tl.progress()) > 0.99, `${id}: la barra lleva al final`);
+    afirmar(await pg.evaluate(() => window.pagina.peli.tl.progress()) > 0.99, 'la barra no lleva al final');
     await pg.evaluate(() => window.pagina.irA(2)); await pg.waitForTimeout(500);
     const cv = await pg.$('.pelicula canvas'); const r = await cv.boundingBox();
     for (const [fx, fy] of [[0.5, 0.5], [0.3, 0.4], [0.7, 0.6]]) { await pg.mouse.move(r.x + r.width * fx, r.y + r.height * fy); await pg.mouse.down(); await pg.mouse.move(r.x + r.width * fx + 30, r.y + r.height * fy + 10); await pg.mouse.up(); }
-    for (const bt of await pg.$$('.peli-panel button')) await bt.click().catch(() => {});
+    for (const bt of await pg.$$('.peli-panel button')) await bt.click({ timeout: 1500 }).catch(() => {});
     await pg.waitForTimeout(600);
-    afirmar(!errores.length, `${id}: ${errores.join(' | ')}`);
-  }
+    afirmar(!errores.length, errores.join(' | '));
+  });
+  afirmar(peliculas === ids.length && peliculas >= 81, `${peliculas} películas para ${ids.length} paradas`);
 });
 
 t('Teoría de Números: las cinco clases prácticas muestran todos sus ejercicios sin errores', async (b, pg) => {
