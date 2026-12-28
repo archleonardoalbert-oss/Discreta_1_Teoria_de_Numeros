@@ -67,8 +67,8 @@ export default {
       const c = Math.min(4, Math.floor(st.cual)), f = st.cual >= 5 ? 1 : st.cual - c, w = MUESTRA[c], pos = st.poster, wP = pos > 0 ? 'cba' : w, u = pos > 0 ? 1 : clamp(f * 2.2 - 0.35), al2 = rep * (pos > 0 ? 1 : clamp(f * 8) * clamp((1 - f) * 12 + (c === 4 ? 1 : 0)));
       [...wP].forEach((l, i) => { const x = 500 + (i - 1) * 120; rueda(ctx, x, 110, LETRAS.indexOf(l), 3, 84, 100, al2); ctx.strokeStyle = rgba(COL.gris, 0.5 * al2); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, 164); ctx.lineTo(x, 206); ctx.stroke(); });
       reparto(ctx, wP, 3, { cx: 500, y0: 232, y1: 420, an: 660 }, u, al2);
-      const j = [...wP].map((l, i) => `${i + 1} → ${l}`).join('     '); rotulo(ctx, j, 500, 540, COL.texto, 21, 'center', 600, al2 * clamp(u * 3 - 2) * (1 - pos));
-      if (pos > 0) rotuloColores(ctx, [['n', COL.oro], ['k', COL.oro, 1], [' palabras  =  ', COL.gris], ['n', COL.oro], ['k', COL.oro, 1], [' repartos', COL.gris]], 500, 560, 27, 600, pos, 'center');
+      const j = [...wP].map((l, i) => `${i + 1} → ${l}`).join('     '); rotulo(ctx, j, 500, 540, COL.texto, 21, 'center', 600, al2 * clamp(u * 3 - 2) * clamp(1 - pos * 2.4));
+      if (pos > 0) rotuloColores(ctx, [['n', COL.oro], ['k', COL.oro, 1], [' palabras  =  ', COL.gris], ['n', COL.oro], ['k', COL.oro, 1], [' repartos', COL.gris]], 500, 560, 27, 600, clamp(pos * 2.4 - 1.4), 'center');
     }
   },
   tocar: {

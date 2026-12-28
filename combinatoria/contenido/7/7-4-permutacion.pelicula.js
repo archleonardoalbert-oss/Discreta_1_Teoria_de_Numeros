@@ -156,7 +156,7 @@ function ir(st, P, i) {
 
 function pintarTocar(ctx, st) {
   const w = st.camino[st.camino.length - 1], a = st.agarra; if (!a) st.g0 += 0.002;
-  const Q = solido(500, 275, 100, st.g0, st.g1); st._Q = Q; dibujarSolido(ctx, Q, { actual: w, camino: st.camino });
+  const Q = solido(500, 292, 98, st.g0, st.g1); st._Q = Q; dibujarSolido(ctx, Q, { actual: w, camino: st.camino });
   rotuloColores(ctx, [['intercambios: ', COL.gris], [`${st.camino.length - 1}`, COL.texto], ['      pares descolocados: ', COL.gris], [`${inversiones(w)}`, COL.rosa]], 500, 36, 18, 600, 1, 'center');
   const dx = a?.i !== undefined ? a.dx : 0, j = dx ? a.i + Math.sign(dx) : -1;
   [...w].forEach((c, i) => { const x = FX(i) + (a?.i === i ? dx : i === j ? -dx : 0), tiene = a?.i === i; ctx.fillStyle = rgba(COL.tinta, 0.95); ctx.strokeStyle = rgba(tiene ? COL.oro : COL.violeta, 0.95); ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x - 31, FY - 31 - (tiene ? 6 : 0), 62, 62, 10); ctx.fill(); ctx.stroke(); rotulo(ctx, c, x, FY + 10 - (tiene ? 6 : 0), tiene ? COL.oro : COL.texto, 28, 'center', 700, 1); });
