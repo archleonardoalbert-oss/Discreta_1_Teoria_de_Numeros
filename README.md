@@ -5,10 +5,10 @@
 **Una biblioteca visual e interactiva para estudiar Matemática Discreta**
 Teoría de Números · Combinatoria · Máquinas de Turing y decidibilidad
 
-![Versión](https://img.shields.io/badge/versión-4.3.0-f4d345?style=flat-square)
+![Versión](https://img.shields.io/badge/versión-5.0.0-f4d345?style=flat-square)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-5fd4e8?style=flat-square)
 ![Sin conexión](https://img.shields.io/badge/funciona-sin%20internet-b48cff?style=flat-square)
-![Pruebas](https://img.shields.io/badge/pruebas-327%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
+![Pruebas](https://img.shields.io/badge/pruebas-409%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
 
 <img src="docs/capturas/portada.webp" alt="Portada: el reloj de restos rodea el título, y el curso se presenta en cuatro capítulos" width="860">
 
@@ -16,15 +16,15 @@ Teoría de Números · Combinatoria · Máquinas de Turing y decidibilidad
 
 Construida sobre las **conferencias y clases prácticas reales** de Matemática Discreta de la Facultad de
 Matemática y Computación de la Universidad de La Habana (curso 2025–2026). Cada idea del curso se presenta
-como una animación que se puede detener, rebobinar y manipular, acompañada de su enunciado, su demostración
-y ejercicios corregidos.
+como una película corta que se puede detener, arrastrar por su línea de tiempo y manipular, acompañada de su
+enunciado, su demostración y ejercicios corregidos.
 
 Al abrirla, la portada presenta el curso en cuatro capítulos y te ofrece **continuar exactamente donde lo
 dejaste**: la misma parada y la misma etapa, el mismo ejercicio o la misma pregunta de examen.
 
 | | |
 |---|---|
-| **81 paradas** en 10 libros | una idea por parada, con su animación, su demostración y sus retos |
+| **81 paradas** en 10 libros | una idea por parada, con su película, su demostración y sus retos |
 | **84 ejercicios** de 8 clases prácticas | pistas graduadas y solución paso a paso; en Combinatoria, animada paso a paso |
 | **24 exámenes reales** de 2006-07 a 2026-27 | pistas que guían, solución paso a paso y, donde ayuda, visualización y animación |
 | **Taller de máquinas de Turing** | 43 retos de dificultad 1 a 5: dibujas la máquina, la ves ejecutarse paso a paso y se comprueba sola |
@@ -56,13 +56,13 @@ dejaste**: la misma parada y la misma etapa, el mismo ejercicio o la misma pregu
 
 ### Con el ejecutable (recomendado)
 
-En la carpeta [`Ejecutables/`](Ejecutables) está la versión 4.3.0, con toda la web dentro:
+En la carpeta [`Ejecutables/`](Ejecutables) está la versión 5.0.0, con toda la web dentro:
 
 | Sistema | Archivo |
 |---|---|
-| Windows 10 u 11 (64 bits) | `curso_DiscretaI_y_computabilidad_v4.3.0.exe` |
-| Linux x86-64, cualquier distribución | `curso_DiscretaI_y_computabilidad_v4.3.0_linux` |
-| macOS 11 o posterior (Intel y Apple Silicon) | `curso_DiscretaI_y_computabilidad_v4.3.0_mac.dmg` |
+| Windows 10 u 11 (64 bits) | `curso_DiscretaI_y_computabilidad_v5.0.0.exe` |
+| Linux x86-64, cualquier distribución | `curso_DiscretaI_y_computabilidad_v5.0.0_linux` |
+| macOS 11 o posterior (Intel y Apple Silicon) | `curso_DiscretaI_y_computabilidad_v5.0.0_mac.dmg` |
 
 Un doble clic abre el navegador con la biblioteca, en los tres sistemas. El programa sirve las páginas solo a tu propio equipo
 (puerto 8840 o siguientes) y se cierra solo unos minutos después de cerrar la última pestaña. El progreso
@@ -71,7 +71,7 @@ de los retos se guarda en el navegador.
 - **Windows:** la primera vez aparece «Windows protegió su PC», porque el programa no está firmado. Pulsa
   «Más información» y luego «Ejecutar de todas formas».
 - **Linux:** si el doble clic no hace nada, dale permiso de ejecución con
-  `chmod +x curso_DiscretaI_y_computabilidad_v4.3.0_linux`.
+  `chmod +x curso_DiscretaI_y_computabilidad_v5.0.0_linux`.
 - **macOS:** abre el `.dmg` y haz doble clic en la app (o arrástrala a Aplicaciones). La primera vez macOS
   avisa de que no puede comprobar el desarrollador: pulsa «Aceptar», ve a *Ajustes del Sistema → Privacidad
   y seguridad* y elige «Abrir igualmente». En macOS 14 o anterior basta con clic derecho → Abrir.
@@ -106,12 +106,12 @@ Con las **clases prácticas 1 a 5**: 54 ejercicios y apartados.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/capturas/chino.webp" alt="Teorema Chino del Resto: dos relojes y una rejilla"></td>
-<td width="50%"><img src="docs/capturas/fermat.webp" alt="Pequeño Teorema de Fermat: la baraja de las horas"></td>
+<td width="50%"><img src="docs/capturas/chino.webp" alt="Teorema Chino del Resto: un hilo de luz enrollado en una rosquilla pasa por las 15 casillas"></td>
+<td width="50%"><img src="docs/capturas/fermat.webp" alt="Pequeño Teorema de Fermat: las dos filas de números en los platos de una balanza"></td>
 </tr>
 <tr>
-<td><b>Teorema Chino del Resto.</b> Contar a la vez en un reloj de 3 y otro de 5 recorre la rejilla en diagonal y pisa cada casilla exactamente una vez. Con módulos no coprimos, como 4 y 6, quedan casillas vacías.</td>
-<td><b>Pequeño Teorema de Fermat.</b> Multiplicar por $a$ en un reloj primo solo <i>baraja</i> las horas. Los dos montones tienen el mismo producto, y de ahí sale $a^{p-1} \equiv 1 \pmod p$.</td>
+<td><b>Teorema Chino del Resto.</b> Un reloj de 3 y otro de 5 se funden en una rosquilla. El número $x$ deja un hilo de luz que se enrolla en ella y pasa por las 15 casillas una sola vez antes de cerrarse. Con 4 y 6, que no son coprimos, el hilo se cierra antes y quedan casillas vacías.</td>
+<td><b>Pequeño Teorema de Fermat.</b> Multiplicar por $a$ en un reloj primo solo <i>baraja</i> las horas. Las dos filas caen en los platos de una balanza: son el mismo montón, así que tienen el mismo producto, y de ahí sale $a^{p-1} \equiv 1 \pmod p$.</td>
 </tr>
 </table>
 
@@ -129,12 +129,12 @@ ejemplos que la Conferencia 7 deja propuestos.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/capturas/combinacion.webp" alt="Combinación: 720 comités con cargos se funden en 120"></td>
-<td width="50%"><img src="docs/capturas/pascal.webp" alt="Fórmula de Pascal: subconjuntos con y sin un elemento"></td>
+<td width="50%"><img src="docs/capturas/combinacion.webp" alt="Combinación: 720 estrellas se funden de seis en seis en 120"></td>
+<td width="50%"><img src="docs/capturas/pascal.webp" alt="Fórmula de Pascal: las diez parejas se separan en dos corrientes, con e y sin e"></td>
 </tr>
 <tr>
-<td><b>Combinación.</b> Los 720 comités con cargos se agrupan de 6 en 6 (los órdenes de los mismos tres) y cada grupo se funde en uno: $\binom{10}{3} = \frac{720}{3!} = 120$.</td>
-<td><b>Fórmula de Pascal.</b> Cada subconjunto contiene o no un elemento fijo. Los dos grupos se cuentan por separado: $\binom{n}{k} = \binom{n-1}{k} + \binom{n-1}{k-1}$.</td>
+<td><b>Combinación.</b> Cada estrella es un comité con cargos: hay 720. Las 6 que tienen a las mismas tres personas se atraen y se funden en una: $\binom{10}{3} = \frac{720}{3!} = 120$.</td>
+<td><b>Fórmula de Pascal.</b> Cada subconjunto contiene o no un elemento fijo. Las dos corrientes se cuentan por separado: $\binom{n}{k} = \binom{n-1}{k} + \binom{n-1}{k-1}$.</td>
 </tr>
 </table>
 
@@ -145,17 +145,17 @@ ejemplos que la Conferencia 7 deja propuestos.
 | **X** | Máquinas de Turing: anatomía, configuraciones, criterios de aceptación, cálculo, variantes | 10 |
 | **XI** | Church-Turing, máquina universal, decidibilidad, parada, diagonalización, reducciones, Rice | 10 |
 
-Cada máquina se ve en tres vistas sincronizadas: la **cinta**, el **grafo de estados** y la **tabla de
-transiciones**. Las máquinas de la conferencia se ejecutan tal como aparecen en ella.
+Las máquinas de la conferencia se ejecutan de verdad, tal como aparecen en ella: lo que se mueve en la **cinta** y en
+el **grafo de estados** es la salida del simulador, no un dibujo preparado.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/capturas/turing.webp" alt="Máquina de Turing para 0^n 1^n en tres vistas"></td>
-<td width="50%"><img src="docs/capturas/diagonal.webp" alt="Diagonalización: la fila de D difiere de cada máquina"></td>
+<td width="50%"><img src="docs/capturas/turing.webp" alt="Máquina de Turing para 0^n 1^n: cada pareja tachada queda unida por un hilo"></td>
+<td width="50%"><img src="docs/capturas/diagonal.webp" alt="Diagonalización: la fila de D choca con cada fila de la tabla"></td>
 </tr>
 <tr>
-<td><b>Tachar parejas.</b> La máquina para $0^n1^n$ en marcha: la regla activa se ilumina a la vez en el grafo y en la tabla.</td>
-<td><b>Diagonalización.</b> La fila de $D$ es la diagonal volteada, así que difiere de cada máquina $M_i$ en la columna $i$. Es la prueba de que el problema de la parada no es decidible.</td>
+<td><b>Tachar parejas.</b> La máquina para $0^n1^n$ en marcha: cada 0 queda unido por un hilo al 1 que se tachó con él, y el estado activo se ilumina en el grafo.</td>
+<td><b>Diagonalización.</b> Una luz encendida significa «para». La fila de $D$ es la diagonal volteada, así que choca con la de cada máquina $M_i$ en la columna $i$. Es la prueba de que el problema de la parada no es decidible.</td>
 </tr>
 </table>
 
@@ -236,8 +236,8 @@ Cada libro reúne las ideas de una conferencia en **paradas**. Cada parada se re
 | Etapa | Para qué sirve |
 |---|---|
 | **La pregunta** | Un problema concreto que la idea resuelve. Antes de la teoría, la necesidad. |
-| **Míralo** | La animación, paso a paso y con un texto en cada paso. Se avanza, se retrocede y se repite. |
-| **Tócalo** | Deslizadores y clics sobre la escena para probar otros casos y buscar dónde falla. |
+| **Míralo** | Una película de menos de un minuto, dividida en capítulos y con un texto en cada uno. La línea de tiempo se arrastra hacia delante y hacia atrás. |
+| **Tócalo** | La misma escena en tus manos: arrastras los objetos, cambias los números y resuelves un reto que se comprueba solo. |
 | **Entiéndelo** | Idea → ejemplo con números → símbolos pieza a pieza → enunciado literal de la conferencia → demostración. |
 | **Demuéstralo** | Cinco retos por parada para comprobar que la idea se entendió: varios casos, elige, verdadero o falso, ¿dónde falla? y demuestra. |
 | **Lo siguiente** | El puente hacia la próxima parada. |
@@ -264,19 +264,20 @@ para tus propias demostraciones.
 
 ## Un lenguaje visual con significado
 
-Las escenas usan siempre los mismos objetos para las mismas ideas, de modo que lo aprendido en un libro
+Las ideas que se repiten se dibujan siempre con los mismos objetos, de modo que lo aprendido en un libro
 sirve para leer el siguiente:
 
 | Objeto | Representa |
 |---|---|
-| Recta con saltos | divisibilidad, algoritmo de la división, mcm |
+| Recta con saltos y reglas | divisibilidad y algoritmo de la división |
+| Dos faros que coinciden | mínimo común múltiplo |
 | Varillas y cuadrados | mcd y algoritmo de Euclides |
 | La rana de dos saltos | combinaciones lineales e identidad de Bézout |
 | Árboles de factores | Teorema Fundamental de la Aritmética |
 | Relojes | toda la aritmética modular |
 | Rejillas | Teorema Chino del Resto y función $\varphi$ |
 | Filas, fichas y fusiones | permutaciones, variaciones, combinaciones y doble conteo |
-| Cinta, grafo y tabla | máquinas de Turing |
+| Cinta, cabezal y grafo | máquinas de Turing |
 
 Los colores también son fijos: **violeta** para los objetos, **cian** para las posiciones o la estructura,
 **oro** para lo que se cuenta o el resultado, **rosa** para lo que se tacha o se resta y **rojo** para lo
@@ -357,32 +358,38 @@ combinatoria/              el motor de todos los libros
   examen.html              un examen: la hoja y el modo foco de cada pregunta
   taller.html              lista de retos del taller de máquinas
   maquina.html             el taller: editor, ejecución paso a paso y comprobación
-  motor/                   escena en Canvas 2D + KaTeX, etapas, retos, prácticas, progreso
+  motor/pelicula.js        el motor de las películas: capítulos, línea de tiempo y «Tócalo»
+  motor/                   pinceles, escenas en Canvas 2D + KaTeX, etapas, retos, prácticas, progreso
   nucleo/                  aritmética (mcd, Bézout, Teorema Chino, φ) y simulador de Turing
   contenido/catalogo.js    los libros, su capítulo y sus paradas
-  contenido/<n>/           una parada por archivo; practica.js y, en 7–9, animaciones.js
+  contenido/<n>/           una parada por archivo y su película (.pelicula.js); practica.js y, en 7–9, animaciones.js
   contenido/tn/            textos de las conferencias 1 a 6 y sus clases prácticas
   contenido/examenes/      un archivo por examen y, en animaciones/, sus escenas
   contenido/taller/        los 43 retos por nivel y las piezas de sus máquinas de referencia
 motor/                     portada y redirección de los enlaces antiguos
-vendor/                    KaTeX y fuentes, para funcionar sin conexión
+vendor/                    GSAP, KaTeX y fuentes, para funcionar sin conexión
 fuentes/                   PDF de las conferencias y clases prácticas de Teoría de Números
 empaquetar/                lanzador en Go y script de los ejecutables
-herramientas/              renderizado de páginas y animaciones a PNG
+herramientas/              revisión automática de las películas y renderizado de páginas a PNG
 tests/                     pruebas unitarias (node:test) y de navegador (Chromium)
 Ejecutables/               versiones compiladas para Windows, Linux y macOS
 docs/capturas/             imágenes de este documento
 ```
 
-Una escena es una **función pura**: recibe el paso, el progreso dentro del paso y las entradas, y devuelve
+Una **película** es una línea de tiempo de GSAP que anima un objeto de estado, y una función `pintar` que dibuja
+ese estado en un lienzo de 1000 × 620. Las etiquetas de la línea de tiempo son los capítulos. «Tócalo» usa la
+misma función `pintar`, con el ratón y el panel cambiando el estado en lugar de la línea de tiempo.
+
+En los exámenes y las clases prácticas, una escena es una **función pura**: recibe el paso, el progreso dentro del paso y las entradas, y devuelve
 una lista de primitivas (orbes, líneas, cajas, textos, fórmulas). Por eso avanzar, retroceder o cambiar un
 número produce siempre el mismo dibujo, y las pruebas pueden recorrer cada escena entera sin navegador.
 
 ### Pruebas
 
 ```sh
-node --test tests/*.test.mjs      # 327 pruebas, solo necesita Node.js 18 o posterior
-sh tests/navegador.sh             # portada, paradas, prácticas, exámenes y taller en Chromium
+node --test tests/*.test.mjs      # 409 pruebas, solo necesita Node.js 18 o posterior
+sh tests/navegador.sh             # portada, paradas, películas, prácticas, exámenes y taller en Chromium
+node herramientas/revisar-pelicula.cjs 1-1-buen-orden   # textos que se pisan o se salen, y fotos de cada capítulo
 node herramientas/barrido-formato.cjs   # cada parada y página en Chromium, en busca de fórmulas sin renderizar
 ```
 
@@ -393,6 +400,7 @@ Comprueban, entre otras cosas:
 - que todas las fórmulas del contenido, y las de los casos generados, se renderizan sin errores;
 - las respuestas de todas las clases prácticas y de todos los exámenes, por fuerza bruta;
 - que cada máquina de Turing reconoce lo que dice, o falla como se afirma;
+- que cada película se dibuja entera, hacia delante y hacia atrás, sin textos fuera del lienzo ni valores inválidos;
 - que cada escena dibuja todos sus pasos con todas sus entradas, sin textos fuera del lienzo;
 - que cada solución animada tiene un paso de animación por cada paso de la solución;
 - que la máquina de referencia de cada reto del taller pasa todas sus entradas.
@@ -400,7 +408,7 @@ Comprueban, entre otras cosas:
 ### Ejecutables
 
 ```sh
-PYTHON_DMG=python-con-pycdlib empaquetar/construir.sh 4.3.0   # Go 1.22+, rsvg-convert, llvm-lipo, rcodesign
+PYTHON_DMG=python-con-pycdlib empaquetar/construir.sh 5.0.0   # Go 1.22+, rsvg-convert, llvm-lipo, rcodesign
 ```
 
 Genera el `.exe` de Windows, el binario de Linux y el `.dmg` de macOS (app universal, firmada ad-hoc), con la web dentro. Sirven solo en `127.0.0.1` y usan los
@@ -408,7 +416,8 @@ puertos 8840–8889.
 
 ### Añadir contenido
 
-- **Una parada nueva:** un archivo en `combinatoria/contenido/<n>/`, registrado en `contenido/catalogo.js`.
+- **Una parada nueva:** un archivo en `combinatoria/contenido/<n>/`, registrado en `contenido/catalogo.js`, y su
+  película al lado, en `<id>.pelicula.js`.
 - **Una solución animada:** una entrada en `contenido/<n>/animaciones.js`, con tantos pasos como la
   solución, y `animacion: A['id']` en el ejercicio.
 - **Transcripciones:** se hacen mirando el PDF renderizado. Lo corregido o añadido se marca, cada
@@ -423,6 +432,7 @@ puertos 8840–8889.
   fines de estudio.
 - **Bibliotecas y fuentes incluidas:**
   - [KaTeX](https://katex.org/), licencia MIT;
+  - [GSAP](https://gsap.com/), [licencia estándar de GreenSock](https://gsap.com/standard-license);
   - [Noto Serif](https://fonts.google.com/noto/specimen/Noto+Serif) y [JetBrains Mono](https://www.jetbrains.com/lp/mono/),
     SIL Open Font License 1.1 (textos en `vendor/fuentes/`).
 - **Código y textos propios de la biblioteca:** licencia [MIT](LICENSE). No cubre el material de la

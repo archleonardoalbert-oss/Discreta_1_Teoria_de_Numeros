@@ -72,8 +72,12 @@ export function montarPelicula(def, { alCambiar: avisar = null } = {}) {
     marcas.querySelectorAll('.peli-marca').forEach((m, k) => { m.classList.toggle('activa', k === i); m.classList.toggle('vista', k < i); });
     alCambiar();
   };
+  // El viaje a un capítulo dura casi un segundo. Se corta en cuanto el lector hace otra cosa: si no, le quitaría la
+  // barra de la mano o movería la película por debajo de «Tócalo».
+  let viaje = null;
+  const cortarViaje = () => { const habia = viaje !== null; viaje?.kill(); viaje = null; return habia; };
   const botonPlay = () => {
-    const activo = tl.isActive(); play.textContent = activo ? '❚❚' : tl.progress() >= 1 ? '↺' : '▶';
+    const activo = viaje !== null || tl.isActive(); play.textContent = activo ? '❚❚' : tl.progress() >= 1 ? '↺' : '▶';
     play.title = activo ? 'Pausa (espacio)' : 'Reproducir (espacio)';
   };
   tl.eventCallback('onUpdate', () => { rango.value = Math.round(tl.progress() * 1000); ponerLeyenda(); });
@@ -81,16 +85,19 @@ export function montarPelicula(def, { alCambiar: avisar = null } = {}) {
 
   function reproducir() {
     if (st.modo !== 'mirar') ponerModo('mirar');
-    if (tl.progress() >= 1) tl.restart(); else if (tl.isActive()) tl.pause(); else tl.play();
+    if (cortarViaje()) tl.pause(); else if (tl.progress() >= 1) tl.restart(); else if (tl.isActive()) tl.pause(); else tl.play();
     botonPlay();
   }
   function irCapitulo(i) {
     if (st.modo !== 'mirar') ponerModo('mirar');
     const j = Math.max(0, Math.min(caps.length - 1, i));
-    tl.tweenTo(caps[j][1] + 0.001, { duration: reducido ? 0 : 0.9, ease: 'power2.inOut', onComplete: () => { tl.pause(); tl.play(); botonPlay(); } });
+    cortarViaje();
+    viaje = tl.tweenTo(caps[j][1] + 0.001, { duration: reducido ? 0 : 0.9, ease: 'power2.inOut', onComplete: () => { viaje = null; tl.pause(); tl.play(); botonPlay(); } });
+    if (viaje.progress() >= 1) viaje = null;
+    botonPlay();
   }
   play.addEventListener('click', reproducir);
-  rango.addEventListener('input', () => { tl.pause(); tl.progress(rango.value / 1000); botonPlay(); });
+  rango.addEventListener('input', () => { cortarViaje(); tl.pause(); tl.progress(rango.value / 1000); botonPlay(); });
   const VELS = [1, 0.5, 0.25, 1.5];
   vel.addEventListener('click', () => { const v = VELS[(VELS.indexOf(tl.timeScale()) + 1) % VELS.length]; tl.timeScale(v); vel.textContent = `${String(v).replace('.', ',')}×`; });
 
@@ -115,7 +122,7 @@ export function montarPelicula(def, { alCambiar: avisar = null } = {}) {
     }
     st.modo = m;
     nodo.dataset.modo = m; cv.classList.toggle('tocable', m === 'tocar');
-    if (m === 'tocar') { tl.pause(); tl.progress(1); botonPlay(); leyenda.innerHTML = def.leyendaTocar ?? ''; tex(leyenda); def.tocar?.entrar?.(st, P); hacerPanel(); }
+    if (m === 'tocar') { cortarViaje(); tl.pause(); tl.progress(1); botonPlay(); leyenda.innerHTML = def.leyendaTocar ?? ''; tex(leyenda); def.tocar?.entrar?.(st, P); hacerPanel(); }
     else { previo = -1; ponerLeyenda(); }
   }
   // El panel se rehace cada vez que se entra: así sus números coinciden siempre con la escena.
@@ -159,7 +166,7 @@ export function montarPelicula(def, { alCambiar: avisar = null } = {}) {
     anterior() { const i = indiceActual(); if (i <= 0 && tl.time() < 0.5) return false; irCapitulo(tl.time() - caps[i][1] > 1 ? i : i - 1); return true; },
     enUltimo: () => indiceActual() >= caps.length - 1,
     reproducir,
-    destruir() { vivo = false; tl.kill(); },
+    destruir() { vivo = false; cortarViaje(); tl.kill(); },
   };
   botonPlay(); previo = -1; ponerLeyenda();
   listo = true;

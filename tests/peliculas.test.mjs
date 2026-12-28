@@ -43,9 +43,9 @@ const paradas = [];
 for (const l of LIBROS) for (const p of l.paradas ?? []) paradas.push(p);
 
 for (const p of paradas) {
-  test(`película ${p.id}`, async (t) => {
+  test(`película ${p.id}`, async () => {
     const c = (await p.carga()).default;
-    if (!c.pelicula) { t.skip('aún sin película'); return; }
+    assert.ok(c.pelicula, 'la parada tiene película');
     const def = c.pelicula, quejas = [];
     const st = { modo: 'mirar', ...def.estado() }, tl = gsap.timeline({ paused: true });
     const P = { W: def.W, H: def.H, k: 1, tl, decir() {}, raton: null };
@@ -56,12 +56,19 @@ for (const p of paradas) {
     for (const [nombre] of caps) assert.ok(def.leyendas[nombre], `el capítulo «${nombre}» tiene leyenda`);
     assert.ok(def.descripcion, 'tiene descripción para lectores de pantalla');
     const ctx = contextoFalso(def.W, def.H, quejas);
-    for (let i = 0; i <= 120; i++) {
+    const pasos = [...Array(121).keys()];
+    for (const i of [...pasos, ...[...pasos].reverse()]) {
       tl.progress(i / 120);
       def.pintar(ctx, st, i / 10, 1 / 60, P);
       if (quejas.length) break;
     }
     assert.deepEqual(quejas.slice(0, 5), [], `progreso ${tl.progress().toFixed(2)}`);
+    // la barra se arrastra: en cada punto, el estado es el mismo llegando desde delante que desde atrás
+    const s2 = { modo: 'mirar', ...def.estado() }, t2 = gsap.timeline({ paused: true });
+    def.linea(t2, s2, { ...P, tl: t2 });
+    const numeros = () => Object.fromEntries(Object.entries(s2).filter(([, v]) => typeof v === 'number').map(([k, v]) => [k, Math.round(v * 1000) / 1000 + 0]));
+    const ida = pasos.map((i) => { t2.progress(i / 120); return numeros(); });
+    for (const i of [...pasos].reverse()) { t2.progress(i / 120); assert.deepEqual(numeros(), ida[i], `al volver al ${Math.round(i / 1.2)} %`); }
   });
 }
 
