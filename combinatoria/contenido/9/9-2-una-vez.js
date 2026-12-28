@@ -3,6 +3,7 @@ import { caja, circulo, linea, luz, orbe, tex, texto } from '../../motor/primiti
 import { ev, mix } from '../../motor/tiempo.js';
 import { combinaciones, subconjuntos } from '../../nucleo/cuentas.js';
 import RETOS from './retos.js';
+import pelicula from './9-2-una-vez.pelicula.js';
 
 const R = String.raw;
 const SUB = '₀₁₂₃₄₅₆';
@@ -27,71 +28,7 @@ export default {
   origen: 'La demostración de la Conferencia 9 del principio de inclusión-exclusión: seguir a un elemento y contar cuántas veces aparece en la fórmula.',
   pregunta: 'Si un estudiante toma 3 asignaturas, en la fórmula aparece sumado 3 veces, restado 3 veces y sumado 1 vez. ¿Por qué el resultado es exactamente 1, y no 0 ni 2? ¿Y si toma 5?',
   puente: 'La fórmula cuenta la unión: los que cumplen <em>al menos una</em> propiedad. La próxima parada cuenta los que cumplen <em>exactamente</em> $R$.',
-  escena: {
-    id: 'una-vez', W: 1100, H: 620,
-    entradas: [{ id: 'k', etiqueta: 'conjuntos que contienen a $x$: $k$', min: 1, max: 5, valor: 4 }],
-    pasos: [
-      { dur: 2800, texto: 'Se sigue a <em>un solo</em> elemento $x$. Aquí está en los tres conjuntos. ¿Cuántas veces lo cuenta la fórmula $|A_1| + |A_2| + |A_3| - |A_1 \\cap A_2| - \\ldots + |A_1 \\cap A_2 \\cap A_3|$?' },
-      { dur: 3000, texto: 'En $|A_1| + |A_2| + |A_3|$ aparece en los tres: <span class="o">$+3$</span>, es decir, $+\\binom{3}{1}$.' },
-      { dur: 3000, texto: 'En las intersecciones de dos, está en las tres parejas: <span class="r">$-3$</span>, es decir, $-\\binom{3}{2}$.' },
-      { dur: 3000, texto: 'En la intersección de los tres: <span class="o">$+1$</span>, es decir, $+\\binom{3}{3}$. En total, $3 - 3 + 1 = 1$. Cuenta <b>una vez</b>.' },
-      { dur: 3800, texto: 'Si $x$ está en $k$ conjuntos, cada intersección de $j$ de ellos lo cuenta, con signo $+$ si $j$ es impar y $-$ si es par. Cada ficha es una de esas intersecciones.' },
-      { dur: 4600, texto: 'Empareja cada ficha con la que sale de <em>poner o quitar $A_1$</em>: cambia el tamaño en 1 y el signo. Las parejas se anulan. Solo queda $\\{A_1\\}$, sin pareja (la suya sería el vacío): <span class="o">total 1</span>.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const k = e.k, P = [];
-      if (paso <= 3) {
-        const ap = ev(q(0), 0, 0.5);
-        C3.forEach((c, i) => {
-          const marca = (paso === 1 ? ev(q(1), i * 0.2, i * 0.2 + 0.3) : 0);
-          P.push(circulo(c.x, c.y, RAD, { color: [VIOLETA, CIAN, mezcla(VIOLETA, ROSA, 0.5)][i], ancho: 1.8 + 2 * marca, alfa: ap, brillo: 8 + 10 * marca }));
-          P.push(texto(c.x + [-70, 70, 0][i], c.y + [-92, -92, 100][i], `A${SUB[i + 1]}`, { tam: 18, color: [VIOLETA, CIAN, mezcla(VIOLETA, ROSA, 0.5)][i], alfa: ap }));
-        });
-        P.push(orbe(X.x, X.y, 'x', { color: ORO, alfa: ap, brillo: 22 }));
-        // el contador de la derecha
-        const filas = [
-          { t: R`|A_1|,\ |A_2|,\ |A_3|`, v: '+3', col: ORO, desde: 1 },
-          { t: R`|A_1 \cap A_2|,\ |A_1 \cap A_3|,\ |A_2 \cap A_3|`, v: '−3', col: ROSA, desde: 2 },
-          { t: R`|A_1 \cap A_2 \cap A_3|`, v: '+1', col: ORO, desde: 3 },
-        ];
-        filas.forEach((f, i) => {
-          if (paso < f.desde) return;
-          const a = paso === f.desde ? ev(q(paso), 0.2, 0.7) : 1;
-          P.push(tex(640, 160 + i * 80, f.t, { clave: `f${i}`, tam: 20, color: f.col, alfa: Math.max(0.001, a), ancla: 'l' }));
-          P.push(texto(1010, 160 + i * 80, f.v, { tam: 28, color: f.col, alfa: a, brillo: 10 }));
-          // fichas que vuelan desde x
-          if (paso === f.desde) for (let t = 0; t < Math.abs(+f.v.replace('−', '-')); t++) {
-            const u = ev(q(paso), 0.1 + t * 0.12, 0.45 + t * 0.12);
-            if (u > 0 && u < 1) P.push(luz(mix(X.x, 1010, u), mix(X.y, 160 + i * 80, u) - Math.sin(u * Math.PI) * 60, { r: 6, color: f.col, brillo: 14 }));
-          }
-        });
-        if (paso === 3) P.push(tex(820, 430, R`\binom{3}{1} - \binom{3}{2} + \binom{3}{3} = 3 - 3 + 1 = 1`, { clave: 'tot3', tam: 26, color: ORO, brillo: 10, alfa: Math.max(0.001, ev(q(3), 0.6, 1)) }));
-      } else {
-        const todos = []; for (let j = 1; j <= k; j++) todos.push(...subconjuntos(k, j));
-        const empareja = paso === 5 ? ev(q(5), 0, 0.45) : 0, anula = paso === 5 ? ev(q(5), 0.5, 0.9) : 0;
-        for (let j = 1; j <= k; j++) {
-          const [x] = sitio(k, Array.from({ length: j }, (_, i) => i), todos), signo = j % 2 ? 1 : -1, a = ev(q(4), 0, 0.4);
-          P.push(texto(x, 120, `${j} conjunto${j > 1 ? 's' : ''}`, { tam: 13, color: CIAN, alfa: a }));
-          P.push(tex(x, 520, R`${signo > 0 ? '+' : '-'}\binom{${k}}{${j}} = ${signo > 0 ? '+' : '-'}${combinaciones(k, j)}`, { clave: `c${j}`, tam: 19, color: signo > 0 ? ORO : ROSA, alfa: Math.max(0.001, a) }));
-        }
-        todos.forEach((s, i) => {
-          const [x, y] = sitio(k, s, todos), signo = s.length % 2 ? 1 : -1, solo = s.length === 1 && s[0] === 0;
-          const ap = ev(q(4), 0.1 + (i / todos.length) * 0.5, 0.3 + (i / todos.length) * 0.5);
-          ficha(P, x, y, k, s, { alfa: ap * (solo ? 1 : 1 - anula * 0.85), signo, brillo: solo && anula > 0.5 ? 14 : 0 });
-          // la pareja: poner o quitar el conjunto 0, solo se dibuja desde el que lo tiene
-          if (s.includes(0) && s.length > 1) {
-            const [x2, y2] = sitio(k, s.filter((t) => t !== 0), todos);
-            P.push(linea([x - 30, y], [x2 + 30, y2], { color: GRIS, ancho: 1.2, alfa: empareja * (1 - anula) * 0.9, hasta: empareja }));
-          }
-        });
-        if (paso === 5) P.push(texto(sitio(k, [0], todos)[0], sitio(k, [0], todos)[1] - 30, 'sin pareja', { tam: 13, color: ORO, alfa: anula }));
-        const suma = Array.from({ length: k }, (_, j) => `${j % 2 ? '-' : j ? '+' : ''}\\binom{${k}}{${j + 1}}`).join(' ');
-        P.push(tex(550, 580, R`${suma} = 1`, { clave: 'tot', tam: 24, color: ORO, brillo: 8, alfa: Math.max(0.001, paso === 4 ? ev(q(4), 0.7, 1) : 1) }));
-      }
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Cambia $k$ en los pasos 5 y 6: siempre sobra exactamente una ficha, la de $\\{A_1\\}$.</li><li>Las líneas del paso 6 unen fichas de columnas vecinas: una con $A_1$ y la misma sin $A_1$. Tienen signos opuestos.</li><li>Con $k = 1$ no hay nada que emparejar: $x$ está en un solo conjunto y se cuenta una vez.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Para probar que la fórmula cuenta bien, no hace falta mirar los conjuntos enteros: basta seguir a un elemento cualquiera y ver cuántas veces lo suma y cuántas lo resta. Si da 1 para los de la unión y 0 para los de fuera, la fórmula es correcta.' },
     { tipo: 'ejemplo', texto: 'Un elemento que está en 4 de los conjuntos:', tabla: [['En los $|A_i|$', '+4'], ['En las parejas', '−6'], ['En los tríos', '+4'], ['En el cuarteto', '−1'], ['Total', '4 − 6 + 4 − 1 = 1']], cierre: 'Las intersecciones de 5 o más conjuntos no lo contienen: solo está en 4.' },

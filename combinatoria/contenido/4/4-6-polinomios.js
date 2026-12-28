@@ -4,6 +4,7 @@ import { ev } from '../../motor/tiempo.js';
 import { mod } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
 import RETOS from './retos.js';
+import pelicula from './4-6-polinomios.pelicula.js';
 
 const R = String.raw;
 const D = deParada('4-6-polinomios');
@@ -22,38 +23,7 @@ export default {
   origen: 'La congruencia polinomial de la Conferencia 4: si a ≡ b (n) entonces f(a) ≡ f(b) (n), qué es una solución de f(x) ≡ 0 (n) y que toda la clase de una solución es solución.',
   pregunta: '¿Para qué enteros $x$ es $x^2 + 1$ múltiplo de 5? Hay infinitos candidatos… ¿hace falta probarlos todos?',
   puente: 'Para terminar el libro, el resultado estrella: el pequeño teorema de Fermat.',
-  escena: {
-    id: 'polinomios', W: 1100, H: 620,
-    entradas: [{ id: 'n', etiqueta: '$n$', min: 2, max: 10, valor: 5 }, { id: 'f', etiqueta: 'polinomio', min: 0, max: POLIS.length - 1, valor: 0, formato: (v) => POLIS[v].texto }],
-    pasos: [
-      { dur: 4400, texto: 'Para cada $x$ de $-n$ a $3n - 1$, un punto a la altura de $f(x) \\bmod n$: la hora del reloj en la que cae $f(x)$.' },
-      { dur: 4200, texto: 'El dibujo <span class="o">se repite cada $n$</span>: cambiar $x$ por $x + n$ (la misma clase) no cambia la hora de $f(x)$. Basta mirar una ventana de $n$ valores.' },
-      { dur: 4000, texto: 'Las <b>soluciones</b> de $f(x) \\equiv 0 \\pmod n$ son los puntos en el suelo (oro). Si $a$ es solución, toda su clase lo es: las soluciones vienen en columnas que se repiten.' },
-      { dur: 4400, texto: 'Por qué: si $a \\equiv b$, entonces $a^k \\equiv b^k$, $c\\,a^k \\equiv c\\,b^k$, y sumando, $f(a) \\equiv f(b)$. Todo lo que hace un polinomio es sumar y multiplicar.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const P = [], n = e.n, pol = POLIS[e.f], desde = -n, hasta = 3 * n - 1, total = hasta - desde + 1;
-      const w = Math.min(60, 960 / total), x0 = 550 - ((total - 1) * w) / 2, h = Math.min(44, 330 / n), y0 = 470;
-      for (let r = 0; r < n; r++) {
-        P.push(linea([x0 - 20, y0 - r * h], [x0 + (total - 1) * w + 20, y0 - r * h], { color: GRIS, ancho: r === 0 ? 1.6 : 0.8, alfa: r === 0 ? 0.8 : 0.3 }));
-        P.push(texto(x0 - 30, y0 - r * h, String(r), { tam: 12, color: r === 0 ? ORO : GRIS, ancla: 'r' }));
-      }
-      if (paso >= 1) for (let k = 0; k < 4; k++) {
-        const a = paso === 1 ? ev(q(1), k * 0.2, k * 0.2 + 0.3) : 1;
-        P.push(caja(x0 + k * n * w - w / 2, y0 - (n - 1) * h - 24, n * w, (n - 1) * h + 48, { color: k === 1 ? CIAN : VIOLETA, radio: 8, alfa: a * (k === 1 ? 0.9 : 0.4), alfaRelleno: k === 1 ? 0.06 : 0.02 }));
-      }
-      for (let x = desde; x <= hasta; x++) {
-        const i = x - desde, v = mod(pol.f(x), n), a = ev(q(0), (i / total) * 0.8, (i / total) * 0.8 + 0.15) || (paso > 0 ? 1 : 0), sol = v === 0 && paso >= 2;
-        P.push(luz(x0 + i * w, y0 - v * h, { r: sol ? 8 : 6, color: sol ? ORO : CIAN, alfa: a, brillo: sol ? 18 : 8 }));
-        P.push(texto(x0 + i * w, y0 + 24, String(x), { tam: Math.min(13, w * 0.5), color: x >= 0 && x < n ? TEXTO : GRIS, alfa: a }));
-      }
-      P.push(tex(550, 60, R`f(x) = ${pol.tex}\quad\text{módulo } ${n}`, { clave: `p${e.f}${n}`, tam: 24, color: CIAN }));
-      if (paso >= 2) { const rs = raices(e.f, n); P.push(texto(550, 560, rs.length ? `soluciones en una vuelta: x ≡ ${rs.join(', ')} (mod ${n})` : `ninguna solución: f(x) nunca cae en la hora 0 del reloj de ${n}`, { tam: 18, color: rs.length ? ORO : ROSA, brillo: 6, alfa: ev(q(2), 0.3, 0.6) || (paso > 2 ? 1 : 0) })); }
-      if (paso === 3) P.push(tex(550, 600, R`a \equiv b \;\Rightarrow\; f(a) \equiv f(b) \pmod{${n}}`, { clave: 'fab', tam: 22, color: ORO, alfa: Math.max(0.001, ev(q(3), 0.3, 0.6)) }));
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Con $x^2 + 1$ y $n = 5$, las soluciones son 2 y 3. Con $n = 3$ no hay ninguna.</li><li>$x^3 - x$ es múltiplo de 2, 3 y 6 para todo $x$: todos los puntos en el suelo.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Un polinomio con coeficientes enteros solo suma y multiplica, y eso respeta las clases. Por eso $f(x) \\bmod n$ se repite cada $n$, y para resolver $f(x) \\equiv 0 \\pmod n$ basta probar $x = 0, 1, \\ldots, n - 1$.' },
     { tipo: 'ejemplo', texto: '$x^2 + 1 \\equiv 0 \\pmod 5$:', tabla: [['x = 0, 1, 2, 3, 4', 'f(x) = 1, 2, 5, 10, 17'], ['mod 5', '1, 2, 0, 0, 2'], ['Soluciones', 'x ≡ 2 y x ≡ 3 (mod 5)']], cierre: 'Así que $x = 7, 8, 12, 13, \\ldots$ también son soluciones.' },

@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, mezcla } from '../../motor/colores.js';
 import { linea, orbe, poligono, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import RETOS from './retos.js';
+import pelicula from './9-8-seis.pelicula.js';
 
 const R = String.raw;
 const L = 'ABCDEF';
@@ -30,75 +31,7 @@ export default {
   origen: 'Ejemplo 3 del principio del palomar en la Conferencia 9: en todo grupo de 6 personas hay 3 que se conocen entre sí o 3 que no se conocen entre sí.',
   pregunta: 'En cualquier grupo de 6 personas, ¿siempre hay 3 que se conocen todas entre sí, o 3 que no se conocen ninguna con ninguna? ¿Y con 5 personas?',
   puente: 'Has terminado el Libro IX y la combinatoria de las conferencias. La Clase práctica 9 mezcla inclusión-exclusión y palomar.',
-  escena: {
-    id: 'seis', W: 1100, H: 620,
-    entradas: [{ id: 'n', etiqueta: 'personas (último paso)', min: 5, max: 6, valor: 6 }],
-    estadoInicial: () => ({ c6: EJEMPLO6.slice(), c5: pares(5).map(() => 1) }),
-    alClic(e, p, { paso }) {
-      if (paso !== 4) return false;
-      const n = e.n, P = pares(n);
-      let k = -1, md = 12;
-      P.forEach(([a, b], t) => { const d = distSeg(p, pos(n, a), pos(n, b)); if (d < md) { md = d; k = t; } });
-      if (k < 0) return false;
-      const c = coloresDe(e, n).slice(); c[k] = 1 - c[k];
-      if (n === 6) e.estado.c6 = c; else e.estado.c5 = c;
-      return true;
-    },
-    pasos: [
-      { dur: 3000, texto: 'Seis personas. Cada par se une con una línea <span class="c">cian</span> si se conocen y <span class="r">rosa</span> si no. Son $\\binom{6}{2} = 15$ líneas.' },
-      { dur: 4200, texto: 'Mira a <span class="o">A</span>: tiene 5 líneas y solo hay 2 colores. Por el palomar, al menos $\\lceil 5/2 \\rceil = 3$ son del mismo color. Mira a esos tres.' },
-      { dur: 4600, texto: 'Ahora mira las líneas entre esos tres. Si alguna es del mismo color que las de A, con A forma un <span class="o">triángulo de un color</span>. Si ninguna lo es, las tres son del otro color, y ellos tres forman el triángulo.' },
-      { dur: 3400, texto: 'Con 5 personas <span class="rj">no basta</span>: el pentágono en cian y la estrella en rosa no tienen ningún triángulo de un solo color.' },
-      { dur: 2400, texto: 'Pruébalo: haz clic en una línea para cambiar su color. Con 6 personas siempre aparece un triángulo; con 5 puedes evitarlo. Cambia el número abajo.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const P = [], n = paso === 3 ? 5 : paso === 4 ? e.n : 6;
-      const c = paso === 3 ? PENTAGONO : paso === 4 ? coloresDe(e, n) : EJEMPLO6, ap = ev(q(0), 0, 0.5);
-      // el razonamiento sobre A (pasos 1 y 2)
-      const lineasA = [1, 2, 3, 4, 5].map((v) => ({ v, col: c[idx(6, 0, v)] })), cuantos = [0, 1].map((col) => lineasA.filter((l) => l.col === col).length);
-      const mayor = cuantos[1] >= 3 ? 1 : 0, BCD = lineasA.filter((l) => l.col === mayor).slice(0, 3).map((l) => l.v);
-      const tri = paso === 4 || paso <= 2 ? triangulo(n, c) : null;
-      let triMostrar = null;
-      if (paso === 2) {
-        const mismo = [[0, 1], [0, 2], [1, 2]].map(([i, j]) => [BCD[i], BCD[j]]).find(([a, b]) => c[idx(6, a, b)] === mayor);
-        triMostrar = mismo ? { v: [0, ...mismo], color: mayor } : { v: BCD, color: 1 - mayor };
-      }
-      if (paso === 4 && tri) triMostrar = tri;
-      const enfoque = paso === 1 ? ev(q(1), 0, 0.4) : paso === 2 ? 1 : 0;
-      pares(n).forEach(([a, b], t) => {
-        const deA = a === 0, entreBCD = BCD.includes(a) && BCD.includes(b), enTri = triMostrar && triMostrar.v.includes(a) && triMostrar.v.includes(b);
-        let alfa = ap * 0.85, ancho = 2;
-        if (paso === 1) { alfa *= deA ? 1 : 1 - 0.8 * enfoque; ancho = deA ? 2 + 2 * enfoque * (c[t] === mayor ? 1 : 0.3) : 2; }
-        if (paso === 2) { alfa *= deA && BCD.includes(b) ? 0.9 : entreBCD ? 1 : 0.15; ancho = entreBCD ? 3 : 2; }
-        if (paso === 4 && n === 6 && triMostrar) alfa *= enTri ? 1 : 0.55;
-        if (enTri && (paso === 2 ? q(2) > 0.55 : true)) { P.push(linea(pos(n, a), pos(n, b), { color: ORO, ancho: 6, alfa: (paso === 2 ? ev(q(2), 0.55, 0.85) : 1) * 0.5, brillo: 22 })); }
-        P.push(linea(pos(n, a), pos(n, b), { color: COL(c[t]), ancho, alfa, brillo: 6 }));
-      });
-      if (triMostrar && (paso !== 2 || q(2) > 0.55)) P.push(poligono(triMostrar.v.map((v) => pos(n, v)), { color: ORO, alfaRelleno: 0.08 * (paso === 2 ? ev(q(2), 0.55, 0.85) : 1) }));
-      for (let i = 0; i < n; i++) {
-        const resalta = (paso === 1 || paso === 2) && (i === 0 || BCD.includes(i)) && (i === 0 || enfoque > 0.6);
-        P.push(orbe(...pos(n, i), L[i], { color: i === 0 && paso >= 1 && paso <= 2 ? ORO : resalta ? mezcla(VIOLETA, ORO, 0.5) : VIOLETA, alfa: ap, brillo: resalta ? 22 : 14 }));
-      }
-      // panel de la derecha
-      const xP = 720;
-      if (paso === 1) {
-        const a = ev(q(1), 0.3, 0.7);
-        P.push(texto(xP, 200, `líneas de A: ${cuantos[1]} cian, ${cuantos[0]} rosa`, { tam: 18, color: GRIS, alfa: a, ancla: 'l' }));
-        P.push(tex(xP, 260, R`\left\lceil \tfrac{5}{2} \right\rceil = 3`, { clave: 'techo', tam: 26, color: ORO, alfa: Math.max(0.001, a), ancla: 'l' }));
-        P.push(texto(xP, 320, `los tres: ${BCD.map((v) => L[v]).join(', ')} (${mayor ? 'cian' : 'rosa'})`, { tam: 18, color: COL(mayor), alfa: ev(q(1), 0.6, 1), ancla: 'l' }));
-      }
-      if (paso === 2) {
-        const a = ev(q(2), 0.1, 0.5);
-        P.push(texto(xP, 180, `entre ${BCD.map((v) => L[v]).join(', ')}:`, { tam: 18, color: GRIS, alfa: a, ancla: 'l' }));
-        [[0, 1], [0, 2], [1, 2]].forEach(([i, j], r) => { const v = c[idx(6, BCD[i], BCD[j])]; P.push(texto(xP + 20, 220 + r * 30, `${L[BCD[i]]}${L[BCD[j]]}: ${v ? 'cian' : 'rosa'}`, { tam: 17, color: COL(v), alfa: a, ancla: 'l' })); });
-        if (triMostrar) P.push(texto(xP, 350, `triángulo ${triMostrar.v.map((v) => L[v]).join('')}, todo ${triMostrar.color ? 'cian: se conocen' : 'rosa: no se conocen'}`, { tam: 17, color: ORO, alfa: ev(q(2), 0.6, 0.9), ancla: 'l', brillo: 6 }));
-      }
-      if (paso === 3) P.push(texto(xP + 20, 300, 'ningún triángulo de un solo color', { tam: 18, color: ROSA, alfa: ev(q(3), 0.4, 0.8), ancla: 'l' }));
-      if (paso === 4) P.push(texto(xP + 20, 300, tri ? `triángulo ${tri.v.map((v) => L[v]).join('')} (${tri.color ? 'cian' : 'rosa'})` : 'ningún triángulo de un solo color', { tam: 18, color: tri ? ORO : ROSA, ancla: 'l', brillo: tri ? 8 : 0 }));
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>En el último paso, con 6 personas, cambia colores para intentar eliminar todos los triángulos de un color: siempre aparece otro.</li><li>Pon 5 personas e intenta dibujar el pentágono cian y la estrella rosa del paso 4.</li><li>En el paso 2, fíjate en que el palomar se usa sobre las 5 líneas de A, no sobre las personas.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Elige a una persona, A. De sus 5 relaciones, al menos 3 son iguales (palomar con 2 colores). Mira a esas 3 personas entre sí: o hay una relación igual a las de A, y se forma un triángulo con A, o las tres son de la otra clase, y ellas mismas forman el triángulo.' },
     { tipo: 'ejemplo', texto: 'Si A conoce a B, C y D:', tabla: [['Si B y C se conocen', 'A, B, C se conocen entre sí'], ['Si C y D se conocen', 'A, C, D se conocen entre sí'], ['Si B y D se conocen', 'A, B, D se conocen entre sí'], ['Si ninguno de esos pares se conoce', 'B, C, D no se conocen entre sí']], cierre: 'En los cuatro casos aparece un trío. Si A no conociera a 3 de ellos, el argumento es el mismo cambiando los papeles.' },

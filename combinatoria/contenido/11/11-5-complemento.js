@@ -7,6 +7,7 @@ import { TERMINA_A } from '../10/maquinas.js';
 import { TRES } from '../10/10-7-aceptar.js';
 import { giro, lamparas, maquina } from './dibujos.js';
 import RETOS from './retos.js';
+import pelicula from './11-5-complemento.pelicula.js';
 
 const R = String.raw;
 /** Reconoce el complemento de «termina en a» (las que terminan en b, y la vacía); con las que terminan en a, no para. */
@@ -32,65 +33,7 @@ export default {
   origen: 'La sección 3.2 de la Conferencia 10: el Teorema 2 (el complemento de un decidible es decidible) y el Teorema 3 (decidible ⟺ L y su complemento reconocibles), con la ejecución en paralelo.',
   pregunta: 'Si una máquina sabe decir sí y no sobre $L$, intercambiar sus respuestas da una máquina para el complemento $\\overline{L}$. ¿Funciona ese truco si la máquina solo reconoce $L$?',
   puente: 'Ya tienes las herramientas. Falta el gran resultado: hay un lenguaje reconocible que no es decidible. Es el problema de la parada.',
-  escena: {
-    id: 'complemento', W: 1100, H: 620,
-    pasos: [
-      { dur: 5600, texto: '<b>Teorema 2.</b> Toma un decididor de $L$ (aquí, «termina en a») e <span class="o">intercambia estados finales y no finales</span>. Como siempre se detiene, la nueva máquina también, y acepta exactamente cuando la original rechazaba: decide $\\overline{L}$.' },
-      { dur: 5200, texto: '¿Y con un reconocedor? Esta máquina acepta las que terminan en a, pero con las que terminan en b <span class="r">no se detiene</span>. Intercambiar finales no cambia eso: con «ab», ni la original ni la nueva aceptan. El caso incómodo, otra vez.' },
-      { dur: 8000, texto: '<b>Teorema 3.</b> Si $M_1$ reconoce $L$ y $M_2$ reconoce $\\overline{L}$, se ejecutan <b>en paralelo</b>: un paso de $M_1$, un paso de $M_2$, otro de $M_1$… Toda cadena está en $L$ o en $\\overline{L}$, así que una de las dos acaba aceptando, y entonces se responde.' },
-      { dur: 5200, texto: '¿Por qué en paralelo? Si se ejecutara primero $M_1$ «hasta que termine», con «ab» <span class="r">esperaríamos a $M_1$ para siempre</span>, y $M_2$, que sí iba a responder, nunca llegaría a empezar.' },
-      { dur: 3800, texto: 'Resumen: $L$ es decidible <span class="o">si y solo si</span> $L$ y $\\overline{L}$ son ambos reconocibles. Saber decir «sí» a $L$ y «sí» a su complemento es saber decir «sí» y «no».' },
-    ],
-    primitivas({ q, paso }) {
-      const P = [];
-      if (paso === 0) {
-        const cambia = ev(q(0), 0.3, 0.6), M2 = cambia > 0.5 ? { ...TERMINA_A, finales: ['q0', 'q1'] } : TERMINA_A;
-        grafo(P, { ...M2, pos: POS_A }, { marcadas: cambia > 0.5 ? [] : [], tam: 13 });
-        P.push(texto(820, 220, cambia > 0.5 ? 'finales: q0, q1  (antes q2)' : 'finales: q2', { tam: 15, color: cambia > 0.5 ? ORO : CIAN }));
-        PRUEBAS.forEach((w, i) => {
-          const r = ejecutar(TERMINA_A, w), acepta = r.fin === 'acepta', y = 170 + i * 80, a = ev(q(0), i * 0.06, i * 0.06 + 0.2);
-          P.push(texto(140, y, `«${w || 'ε'}»`, { tam: 18, mono: true, color: VIOLETA, alfa: a, ancla: 'l' }));
-          P.push(texto(300, y, `L: ${acepta ? 'sí' : 'no'}`, { tam: 17, color: acepta ? ORO : ROJO, alfa: a, ancla: 'l' }));
-          P.push(texto(420, y, `L̄: ${acepta ? 'no' : 'sí'}`, { tam: 17, color: acepta ? ROJO : ORO, alfa: a * ev(q(0), 0.55 + i * 0.08, 0.7 + i * 0.08), ancla: 'l' }));
-        });
-        P.push(texto(550, 560, 'siempre se detiene, así que intercambiar sí y no es intercambiar L y su complemento', { tam: 16, color: GRIS, alfa: ev(q(0), 0.85, 1) }));
-        return P;
-      }
-      if (paso === 1) {
-        const t = q(1);
-        mini(P, TRES, 'ab', 200, Math.floor(t * 16), { nombre: 'original' });
-        mini(P, { ...TRES, finales: ['q0', 'q1', 'q3'] }, 'ab', 400, Math.floor(t * 16), { nombre: 'finales cambiados' });
-        if (t > 0.5) { giro(P, 900, 200, t * 3, { r: 16 }); giro(P, 900, 400, t * 3 + 1, { r: 16 }); }
-        P.push(texto(550, 540, 'con «ab» ninguna de las dos acepta: la nueva máquina no reconoce L̄', { tam: 17, color: ROSA, alfa: ev(q(1), 0.6, 0.9) }));
-        return P;
-      }
-      if (paso === 2) {
-        // T: un paso de cada una, alternando
-        const total = 14, s = Math.floor(ev(q(2), 0.05, 0.92) * total), k1 = Math.ceil(s / 2), k2 = Math.floor(s / 2);
-        const a1 = mini(P, TRES, 'ab', 190, k1, { nombre: 'M₁ (reconoce L)', turno: s % 2 === 1 });
-        const a2 = mini(P, COMPLEMENTO, 'ab', 360, k2, { nombre: 'M₂ (reconoce L̄)', turno: s % 2 === 0 && s > 0 });
-        maquina(P, 550, 500, 300, 64, 'T: un paso de cada una', { color: ORO, alfa: 0.9 });
-        P.push(texto(950, 190, `pasos: ${k1}`, { tam: 14, color: GRIS }));
-        P.push(texto(950, 360, `pasos: ${k2}`, { tam: 14, color: GRIS }));
-        if (a2.acabado && a2.r.fin === 'acepta') { P.push(texto(550, 580, 'M₂ aceptó → T rechaza «ab»', { tam: 17, color: ROJO, brillo: 8 })); lamparas(P, 760, 500, 'no', { alfa: 1 }); }
-        return P;
-      }
-      if (paso === 3) {
-        const t = q(3);
-        mini(P, TRES, 'ab', 220, Math.floor(t * 30), { nombre: 'primero M₁…' });
-        giro(P, 900, 220, t * 4, { r: 16, texto: 'esperando…' });
-        mini(P, COMPLEMENTO, 'ab', 420, 0, { nombre: '…luego M₂', alfa: 0.35 });
-        P.push(texto(900, 420, 'nunca le toca', { tam: 15, color: ROSA, alfa: ev(t, 0.4, 0.7) }));
-        return P;
-      }
-      const a = (i) => ev(q(4), i * 0.25, i * 0.25 + 0.3);
-      P.push(tex(550, 230, R`L \text{ decidible} \iff L \text{ y } \overline{L} \text{ reconocibles}`, { clave: 'iff', tam: 34, color: ORO, brillo: 10, alfa: Math.max(0.001, a(0)) }));
-      P.push(texto(550, 330, '⇒  si L es decidible, L̄ también (Teorema 2), y todo decidible es reconocible', { tam: 17, color: TEXTO, alfa: a(1) }));
-      P.push(texto(550, 370, '⇐  si los dos son reconocibles, se ejecutan en paralelo y uno acaba respondiendo', { tam: 17, color: TEXTO, alfa: a(2) }));
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>En el paso 3, el cabezal de oro marca a quién le toca dar un paso: se alternan.</li><li>Con «ab», $M_1$ no para nunca, pero $M_2$ acepta enseguida; en paralelo, la respuesta llega igual.</li><li>Compara los pasos 3 y 4: es la misma pareja de máquinas, ejecutadas en paralelo o una detrás de otra.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Si una máquina siempre responde, cambiar sus «sí» por «no» resuelve el problema contrario. Si a veces no responde, el truco falla: el silencio sigue siendo silencio. Pero si tienes dos máquinas, una que sabe decir «sí» a $L$ y otra que sabe decir «sí» a $\\overline{L}$, ejecutándolas a la vez siempre obtienes respuesta.' },
     { tipo: 'ejemplo', texto: 'Con $L$ = «termina en a» y la entrada «ab»:', tabla: [['M₁ (reconoce L)', 'corre para siempre'], ['M₂ (reconoce L̄)', 'acepta en 4 pasos'], ['T en paralelo', 'tras 8 pasos alternados, M₂ ha aceptado: rechaza']], cierre: 'Con «ba» sería al revés: $M_1$ acepta y T acepta.' },

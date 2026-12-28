@@ -3,6 +3,7 @@ import { caja, linea, luz, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { combinaciones } from '../../nucleo/cuentas.js';
 import RETOS from './retos.js';
+import pelicula from './8-8-estrellas.pelicula.js';
 
 const R = String.raw;
 const FILA_Y = 410;
@@ -44,84 +45,7 @@ export default {
   origen: 'Los teoremas de la Conferencia 8 sobre repartir objetos iguales en categorías diferentes: con categorías vacías y sin ellas.',
   pregunta: 'Hay 7 caramelos <em>iguales</em> y 3 niños. ¿De cuántas formas se pueden repartir, si algún niño puede quedarse sin nada? ¿Y si todos reciben al menos uno?',
   puente: 'Los repartos de la parada son, leídos como listas de números, las composiciones de $n$. La próxima parada las define y cuenta todas a la vez.',
-  escena: {
-    id: 'estrellas', W: 1100, H: 620,
-    entradas: [
-      { id: 'n', etiqueta: 'objetos iguales $n$', min: 1, max: 9, valor: 7 },
-      { id: 'k', etiqueta: 'categorías $k$', min: 2, max: 4, valor: 3 },
-    ],
-    estadoInicial: () => ({ barras: barrasPorDefecto(7, 3) }),
-    alCambiarEntrada(e) { e.estado.barras = barrasPorDefecto(e.n, e.k); },
-    alClic(e, [x, y], { paso }) {
-      if (paso !== 3 || Math.abs(y - FILA_Y) > 40) return false;
-      const n = e.n, k = e.k, m = n + k - 1, b = barrasDe(e, n, k).slice();
-      let i = 0, md = Infinity;
-      for (let s = 0; s < m; s++) { const d = Math.abs(slotX(m, s) - x); if (d < md) { md = d; i = s; } }
-      if (b.includes(i)) return false;
-      // la barra más cercana salta a la luz pulsada
-      let j = 0; for (let t = 1; t < b.length; t++) if (Math.abs(b[t] - i) <= Math.abs(b[j] - i)) j = t; // empate: la de la derecha
-      b[j] = i; b.sort((u, v) => u - v);
-      e.estado.barras = b;
-      return true;
-    },
-    pasos: [
-      { dur: 3000, texto: 'Se reparten $n$ objetos <span class="o">iguales</span> en $k$ categorías <span class="c">diferentes</span>. Como los objetos son iguales, un reparto es solo <em>cuántos</em> van a cada una.' },
-      { dur: 3800, texto: 'Saca las luces y ponlas en fila, en orden de categoría. Donde termina una categoría y empieza la siguiente, pon una <span class="v">barra</span>. Hacen falta $k - 1$ barras.' },
-      { dur: 6200, texto: 'Así, un reparto es una fila de $n + k - 1$ huecos donde $k - 1$ son barras. Mueve las barras y cambia el reparto; dos barras juntas son una categoría <em>vacía</em>.' },
-      { dur: 3000, texto: 'Elegir el reparto es elegir qué $k - 1$ huecos son barras: <span class="o">$\\binom{n+k-1}{k-1}$</span>. Pruébalo: haz clic en una luz de la fila y la barra más cercana salta ahí.' },
-      { dur: 4600, texto: 'Si ninguna categoría puede quedar vacía, primero da <span class="r">una a cada una</span> ($k$ objetos) y reparte libremente los $n - k$ restantes: <span class="o">$\\binom{n-k+k-1}{k-1} = \\binom{n-1}{k-1}$</span>.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const n = e.n, k = e.k, m = n + k - 1, P = [];
-      let barras = barrasDe(e, n, k);
-      // en el paso 2 se recorren varios repartos
-      if (paso === 2) {
-        const opciones = [barrasPorDefecto(n, k), Array.from({ length: k - 1 }, (_, i) => i), Array.from({ length: k - 1 }, (_, i) => m - k + 1 + i), Array.from({ length: k - 1 }, (_, i) => Math.min(m - k + 1 + i, 1 + 2 * i))];
-        const u = ev(q(2), 0.05, 0.95) * (opciones.length - 1), i = Math.min(opciones.length - 1, Math.round(u));
-        barras = validas(opciones[i], n, k) ? opciones[i] : barras;
-        if (q(2) >= 1) barras = barrasDe(e, n, k);
-      }
-      const cuenta = reparto(barras, n, k), enFila = paso >= 1 ? ev(q(1), 0.1, 0.8) : 0, vacia = paso === 4 ? ev(q(4), 0, 0.5) : 0;
-      if (paso < 4) categorias(P, k, cuenta, ev(q(0), 0, 0.4));
-      // la fila
-      let luzN = 0;
-      for (let s = 0; s < m; s++) {
-        const x = slotX(m, s), esBarra = barras.includes(s);
-        if (esBarra) {
-          P.push(linea([x, FILA_Y - 30], [x, FILA_Y + 30], { color: VIOLETA, ancho: 4, alfa: enFila * (1 - vacia), brillo: 12 }));
-        } else {
-          // cada luz sale de su categoría
-          const c = cuenta.findIndex((_, cc) => cuenta.slice(0, cc + 1).reduce((a, b) => a + b, 0) > luzN), j = luzN - cuenta.slice(0, c).reduce((a, b) => a + b, 0);
-          const [ox, oy] = [cajaX(k, c) - 60 + (j % 5) * 30, 135 + Math.floor(j / 5) * 34];
-          if (paso >= 1 && paso < 4) P.push(luz(mix(ox, x, enFila), mix(oy, FILA_Y, enFila), { r: 9, color: ORO, alfa: enFila, brillo: 12 }));
-          luzN++;
-        }
-        if (paso >= 2 && paso < 4) P.push(caja(x - 20, FILA_Y + 42, 40, 6, { color: GRIS, radio: 3, alfa: 0.5, brillo: 0 }));
-      }
-      if (paso >= 1 && paso < 4) P.push(texto(550, 500, `(${cuenta.join(', ')})   ·   ${m} huecos, ${k - 1} barra${k > 2 ? 's' : ''}`, { tam: 18, color: ORO, alfa: enFila, brillo: 4 }));
-      if (paso === 3) P.push(tex(550, 572, R`\binom{${n}+${k}-1}{${k}-1} = \binom{${m}}{${k - 1}} = ${combinaciones(m, k - 1)}\ \text{repartos}`, { clave: 'debil', tam: 26, color: ORO, brillo: 10, alfa: Math.max(0.001, ev(q(3), 0.2, 0.7)) }));
-      // sin categorías vacías
-      if (paso === 4) {
-        if (n < k) {
-          P.push(texto(550, 300, `Con ${n} objetos no se pueden llenar ${k} categorías: 0 formas`, { tam: 20, color: ROSA, alfa: vacia }));
-          P.push(tex(550, 572, R`\binom{${n - 1}}{${k - 1}} = 0`, { clave: 'fuerte', tam: 26, color: ORO, alfa: Math.max(0.001, vacia) }));
-          return P;
-        }
-        const resto = n - k, b2 = barrasPorDefecto(resto, k), cuenta2 = reparto(b2, resto, k).map((c) => c + 1), m2 = resto + k - 1;
-        categorias(P, k, cuenta2, vacia, { extra: true });
-        P.push(texto(550, 310, `una para cada categoría (${k}), y quedan ${resto} para repartir libremente`, { tam: 16, color: ROSA, alfa: vacia }));
-        let r = 0;
-        for (let s = 0; s < m2; s++) {
-          const x = slotX(Math.max(m2, 1), s);
-          if (b2.includes(s)) P.push(linea([x, FILA_Y - 30], [x, FILA_Y + 30], { color: VIOLETA, ancho: 4, alfa: vacia, brillo: 12 }));
-          else { P.push(luz(x, FILA_Y, { r: 9, color: ORO, alfa: vacia, brillo: 12 })); r++; }
-        }
-        P.push(tex(550, 572, R`\binom{${resto}+${k}-1}{${k}-1} = \binom{${n - 1}}{${k - 1}} = ${combinaciones(n - 1, k - 1)}\ \text{repartos sin vacías}`, { clave: 'fuerte', tam: 24, color: ORO, brillo: 10, alfa: Math.max(0.001, ev(q(4), 0.5, 0.9)) }));
-      }
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>En el paso 4, haz clic en una luz de la fila: la barra más cercana salta ahí y las categorías de arriba cambian a la vez.</li><li>Dos barras juntas significan una categoría vacía. Una barra al principio, que la primera está vacía.</li><li>Cambia $n$ y $k$: siempre hay $n + k - 1$ huecos y $k - 1$ barras.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Si los objetos son iguales, un reparto es una lista de números: cuántos van a cada categoría. Esa lista se dibuja como una fila de estrellas separadas por barras, y la fila se decide eligiendo qué huecos son barras.' },
     { tipo: 'ejemplo', texto: '7 caramelos iguales para 3 niños:', tabla: [['★★★ | | ★★★★', '(3, 0, 4)'], ['★★ | ★★★ | ★★', '(2, 3, 2)'], ['| ★★★★★★★ |', '(0, 7, 0)'], ['Total de filas', 'C(9, 2) = 36']], cierre: 'Si cada niño debe recibir al menos uno: se da uno a cada uno y se reparten los 4 restantes, $\\binom{6}{2} = 15$.' },

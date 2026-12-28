@@ -5,6 +5,7 @@ import { cinta, cintaEditable, editarEntrada, grafo, instante, maquinaEnMarcha }
 import { contenido, ejecutar } from '../../nucleo/turing.js';
 import { ROTAR as M } from './maquinas.js';
 import RETOS from './retos.js';
+import pelicula from './10-9-rotar.pelicula.js';
 
 const DUR = 480;
 const dur = (w) => (ejecutar(M, w).reglas.length + 2) * DUR;
@@ -17,46 +18,7 @@ export default {
   origen: 'El ejercicio que la Conferencia 9 (versión 2) deja a los estudiantes: rotar a la derecha una cadena sobre {a, b, c}. La máquina es una solución nuestra.',
   pregunta: 'Hay que pasar la última letra al principio: <span class="v">abc</span> → <span class="o">cab</span>. La máquina tiene que llevar esa letra de un extremo al otro de la cinta. ¿Dónde la guarda mientras viaja, si solo puede leer una casilla?',
   puente: 'Una cinta obliga a ir y venir. Con dos cintas, muchas cosas se simplifican; la última parada lo prueba con los palíndromos.',
-  escena: {
-    id: 'rotar', W: 1100, H: 620,
-    estadoInicial: () => ({ entrada: 'abc' }),
-    alClic(e, pos, { paso }) { return paso === 3 ? (editarEntrada(e, pos, { alfabeto: 'abc', maxLargo: 8 }) ? true : false) : false; },
-    pasos: [
-      { dur: 4200, texto: 'La idea: la cinta es infinita también hacia la izquierda, así que no hace falta desplazar nada. Basta <span class="r">borrar la última letra</span> y <span class="o">escribirla delante</span> de la primera.' },
-      { dur: 4600, texto: '¿Y cómo la recuerda mientras viaja? <b>En el estado.</b> Hay un estado distinto para cada letra que se puede llevar: $r_a$, $r_b$ y $r_c$. Estar en $r_c$ <em>significa</em> «llevo una c».' },
-      { dur: () => dur('abc'), texto: 'En marcha. $q_0$ va al final; $q_1$ lee la última letra, la borra y pasa a $r_c$; $r_c$ vuelve a la izquierda sin tocar nada y, en el primer blanco, escribe la c. Queda <span class="o">cab</span>.' },
-      { dur: 1800, texto: 'Escribe tu cadena con letras a, b, c (clic para cambiar, + para añadir, ⌫ para borrar).' },
-      { dur: (e) => dur(e.estado.entrada), texto: 'Tu cadena, rotada. Fíjate en qué estado $r$ usa: depende de la última letra.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const P = [];
-      if (paso === 0) {
-        const t = ev(q(0), 0.2, 0.8), celdas = { 0: 'a', 1: 'b', 2: 'c' };
-        if (t > 0.35) delete celdas[2];
-        if (t > 0.7) celdas[-1] = 'c';
-        cinta(P, celdas, { y: 230, celda: 70, centro: 1, blanco: '$', alfa: ev(q(0), 0, 0.2), resaltar: t > 0.7 ? { [-1]: ORO } : t > 0.35 ? { 2: ROSA } : {} });
-        P.push(texto(550, 340, 'a b c   →   c a b', { tam: 26, mono: true, color: ORO, alfa: ev(q(0), 0.8, 1), brillo: 8 }));
-        return P;
-      }
-      if (paso === 1) {
-        grafo(P, M, { marcadas: ['ra|$', 'rb|$', 'rc|$', 'ra|a', 'rb|b', 'rc|c'], colorMarca: ORO, brilloMarca: ev(q(1), 0.2, 0.6), apagar: 0.4, tam: 12 });
-        ['a', 'b', 'c'].forEach((x, i) => P.push(texto(620, [300, 430, 555][i] - 0, `«llevo una ${x}»`, { tam: 15, color: ORO, alfa: ev(q(1), 0.3 + i * 0.15, 0.5 + i * 0.15), ancla: 'l' })));
-        P.push(texto(550, 130, 'Los estados son la única memoria interna: finita, pero suficiente para una letra.', { tam: 16, color: TEXTO, alfa: ev(q(1), 0.6, 0.9) }));
-        return P;
-      }
-      if (paso === 3) {
-        cintaEditable(P, M, e.estado.entrada);
-        grafo(P, M, { alfa: 0.45, tam: 12 });
-        P.push(texto(550, 590, `«${e.estado.entrada || 'ε'}» rotada es «${rotada(e.estado.entrada) || 'ε'}»`, { tam: 17, color: ORO }));
-        return P;
-      }
-      const w = paso === 2 ? 'abc' : e.estado.entrada;
-      const ins = maquinaEnMarcha(P, M, w, q(paso) * ejecutar(M, w).reglas.length, { tablaOp: TAB, grafoOp: { tam: 12 } });
-      if (ins.terminado) P.push(texto(160, 200, `en la cinta: «${contenido(ins.conf.cintas[0]) || 'ε'}»`, { tam: 18, color: ORO, brillo: 8 }));
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>En el paso 4 escribe cadenas que terminen en a, en b y en c, y mira en el paso 5 qué estado $r$ se enciende.</li><li>Con una sola letra, la rotación no cambia nada: la máquina la borra y la vuelve a escribir en la casilla de la izquierda.</li><li>Fíjate en que la cadena acaba una casilla más a la izquierda que donde empezó. Como la cinta es infinita, no importa.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Los estados de una máquina son su memoria interna: finita, pero suficiente para recordar una cantidad acotada de información, como «qué letra estoy llevando». Para una letra de un alfabeto de 3 símbolos bastan 3 estados de transporte.' },
     { tipo: 'ejemplo', texto: 'Con abc:', tabla: [['q0 va al final', '<code>a b c $</code>'], ['q1 lee c, la borra, pasa a rc', '<code>a b $ $</code>'], ['rc vuelve a la izquierda', '<code>$ a b</code>'], ['rc escribe c en el blanco', '<code>c a b</code>']], cierre: 'La cadena ha quedado una casilla más a la izquierda, pero dice cab.' },

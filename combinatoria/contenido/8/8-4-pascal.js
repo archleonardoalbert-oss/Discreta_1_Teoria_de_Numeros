@@ -3,6 +3,7 @@ import { caja, circulo, linea, luz, tex, texto } from '../../motor/primitivas.js
 import { ev, mix } from '../../motor/tiempo.js';
 import { combinaciones, subconjuntos } from '../../nucleo/cuentas.js';
 import RETOS from './retos.js';
+import pelicula from './8-4-pascal.pelicula.js';
 
 const R = String.raw;
 const L = 'abcdefgh';
@@ -52,50 +53,7 @@ export default {
   origen: 'Segunda propiedad de los coeficientes en la Conferencia 8: la fórmula de Pascal, demostrada fijando un elemento.',
   pregunta: 'En el triángulo de Pascal, cada número es la suma de los dos que tiene encima. ¿Por qué? ¿Qué tienen que ver los subconjuntos con eso?',
   puente: 'Las dos primeras propiedades parten los subconjuntos en grupos. La tercera hace otra cosa: añade un líder al comité y lo cuenta de tres formas.',
-  escena: {
-    id: 'pascal', W: 1100, H: 620,
-    entradas: [
-      { id: 'n', etiqueta: 'elementos $n$', min: 2, max: 6, valor: 5 },
-      { id: 'k', etiqueta: 'tamaño $k$', min: 1, max: 5, valor: 2, maxDe: (e) => e.n - 1 },
-    ],
-    pasos: [
-      { dur: 2800, texto: 'Todos los subconjuntos de tamaño $k$ de un conjunto de $n$. Cada ficha es uno: los puntos <span class="o">encendidos</span> son sus elementos.' },
-      { dur: 2400, texto: 'Fíjate en <em>un</em> elemento concreto, el último, marcado en <span class="c">cian</span>. Llamémoslo $a_i$.' },
-      { dur: 3600, texto: 'Cada subconjunto, o <b>no tiene</b> a $a_i$ (izquierda), o <b>sí lo tiene</b> (derecha). Nunca las dos cosas: es una partición.' },
-      { dur: 4000, texto: 'Sin $a_i$: hay que elegir los $k$ entre los otros $n - 1$, <span class="v">$\\binom{n-1}{k}$</span>. Con $a_i$: ya está dentro, faltan $k - 1$ entre los otros $n - 1$, <span class="c">$\\binom{n-1}{k-1}$</span>.' },
-      { dur: 4200, texto: 'Es la regla del triángulo: <span class="o">$\\binom{n}{k}$</span> es la suma de los dos que tiene encima. Cada número sabe cuántos subconjuntos <em>con</em> y <em>sin</em> el último hay.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const n = e.n, k = Math.min(e.k, n - 1), P = [], todos = subconjuntos(n, k), esp = n - 1;
-      const sin = todos.filter((s) => !s.includes(esp)), con = todos.filter((s) => s.includes(esp));
-      const fw = n * 13 + 30, fh = 34, escala = 1.25;
-      const g0 = enRejilla(todos.length, 80, 1020, 120, 480, fw * escala, fh * escala);
-      const gS = enRejilla(sin.length, 60, 520, 150, 470, fw * escala, fh * escala), gC = enRejilla(con.length, 580, 1040, 150, 470, fw * escala, fh * escala);
-      const separa = paso >= 2 ? ev(q(2), 0, 0.8) : 0, fuera = paso >= 4 ? ev(q(4), 0, 0.4) : 0;
-      let iS = 0, iC = 0;
-      todos.forEach((s, i) => {
-        const tiene = s.includes(esp), dest = tiene ? gC[iC++] : gS[iS++];
-        const [x, y] = [mix(g0[i][0], dest[0], separa), mix(g0[i][1], dest[1], separa)];
-        ficha(P, x, y, n, s, { alfa: ev(q(0), (i / todos.length) * 0.6, (i / todos.length) * 0.6 + 0.3) * (1 - fuera), esp, anilloEsp: paso >= 1 ? ev(q(1), 0, 0.5) : 0, apagaEsp: tiene && paso >= 3 ? ev(q(3), 0, 0.5) : 0, escala });
-      });
-      const zonas = separa * (1 - fuera);
-      P.push(texto(290, 120, `SIN ${L[esp]}`, { tam: 13, color: VIOLETA, espaciado: 1.4, alfa: zonas }));
-      P.push(texto(810, 120, `CON ${L[esp]}`, { tam: 13, color: CIAN, espaciado: 1.4, alfa: zonas }));
-      if (paso >= 2) {
-        P.push(texto(290, 500, `${sin.length} subconjuntos`, { tam: 16, color: VIOLETA, alfa: ev(q(2), 0.6, 1) * (1 - fuera) }));
-        P.push(texto(810, 500, `${con.length} subconjuntos`, { tam: 16, color: CIAN, alfa: ev(q(2), 0.6, 1) * (1 - fuera) }));
-      }
-      if (paso === 3) {
-        const a = Math.max(0.001, ev(q(3), 0.3, 0.8));
-        P.push(tex(290, 540, R`\text{elegir } ${k} \text{ de } ${n - 1}:\ \binom{${n - 1}}{${k}}`, { clave: 'izq', tam: 21, color: VIOLETA, alfa: a }));
-        P.push(tex(810, 540, R`${L[esp]} \text{ ya está; } ${k - 1} \text{ de } ${n - 1}:\ \binom{${n - 1}}{${k - 1}}`, { clave: 'der', tam: 21, color: CIAN, alfa: a }));
-      }
-      if (paso >= 3) P.push(tex(550, 590, R`\binom{${n}}{${k}} = \binom{${n - 1}}{${k}} + \binom{${n - 1}}{${k - 1}} = ${sin.length} + ${con.length} = ${todos.length}`, { clave: 'suma', tam: 24, color: ORO, brillo: 8, alfa: Math.max(0.001, paso === 3 ? ev(q(3), 0.6, 1) : 1) }));
-      if (paso === 4) triangulo(P, n, k, fuera, { y0: 90, dy: Math.min(70, 400 / n) });
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Cambia $n$ y $k$ y mira el paso 3: las dos zonas suman siempre el total.</li><li>En la zona derecha, el punto cian se apaga en el paso 4: ya no hay que elegirlo, viene puesto.</li><li>En el triángulo del paso 5, el número de oro es el total, el violeta es la zona izquierda y el cian la derecha.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Escoge un elemento cualquiera y pregúntale a cada subconjunto: ¿lo tienes o no? Los que no lo tienen se forman con los demás elementos. Los que sí lo tienen solo necesitan $k - 1$ elementos más.' },
     { tipo: 'ejemplo', texto: 'De $\\{a, b, c, d, e\\}$, subconjuntos de 2, fijándonos en la $e$:', tabla: [['Sin e', 'ab, ac, ad, bc, bd, cd → 6'], ['Con e', 'ae, be, ce, de → 4'], ['Total', '10']], cierre: '$\\binom{5}{2} = \\binom{4}{2} + \\binom{4}{1} = 6 + 4 = 10$.' },

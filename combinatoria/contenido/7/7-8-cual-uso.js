@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, BLANCO, mezcla } from '../../motor/colo
 import { caja, linea, luz, orbe, tex, texto, trazo } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import RETOS from './retos.js';
+import pelicula from './7-8-cual-uso.pelicula.js';
 
 const R = String.raw;
 
@@ -40,67 +41,7 @@ export default {
   origen: 'Los tres ejemplos de la Conferencia 7, pasados por las mismas dos preguntas.',
   pregunta: 'Permutación, variación y combinación cuentan cosas parecidas. ¿Cómo sabes, delante de un problema, cuál te toca?',
   puente: 'Ya distingues las tres. La última parada es distinta: en vez de contar formas, demuestra que algo es <em>imposible</em>.',
-  escena: {
-    id: 'cual-uso', W: 1100, H: 620,
-    entradas: [{ id: 'ej', etiqueta: 'problema', min: 1, max: PROBLEMAS.length, valor: 1 }],
-    pasos: [
-      { dur: 3000, texto: 'Dos preguntas bastan. La primera: <em>¿importa el orden?</em> Si no importa, es una <b class="o">combinación</b>. Si importa, falta la segunda: <em>¿entran todos?</em>' },
-      { dur: 3400, texto: 'El comité con a, b, c y tres cargos: los cargos son distintos, así que el orden importa; y se sientan los tres: <span class="c">permutación</span>, $3! = 6$.' },
-      { dur: 3400, texto: 'Con 10 candidatos y 3 cargos: el orden importa, pero solo entran 3 de 10: <span class="c">variación</span>, $\\frac{10!}{7!} = 720$.' },
-      { dur: 3400, texto: 'Las dos líneas verticales de un rectángulo: si las intercambias, sale el mismo rectángulo. El orden no importa: <span class="o">combinación</span>, $\\binom{5}{2} = 10$.' },
-      { dur: 4600, texto: 'La prueba para la primera pregunta: <em>intercambia dos elementos</em>. Con cargos, «d presidente, a tesorero» no es «a presidente, d tesorero»: <span class="c">importa</span>. En un comité sin cargos, {a, d} es {d, a}: <span class="o">no importa</span>.' },
-      { dur: 1800, texto: 'Ahora tú: elige un problema con el deslizador, decide las dos respuestas y mira dónde cae.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const P = [];
-      const ap = ev(q(0), 0, 0.5);
-      // aristas
-      const arista = (a, b, t, extra = {}) => {
-        const A = NODO[a], B = NODO[b];
-        const de = a === 'orden' && b === 'C' ? [A.x, A.y + 30] : [A.x + 95, A.y], aa = a === 'orden' && b === 'C' ? [B.x, B.y - 38] : [B.x - 90, B.y];
-        P.push(linea(de, aa, { color: GRIS, ancho: 1.4, alfa: ap * 0.7, hasta: t, ...extra }));
-        const et = RAMA[`${a}-${b}`], mx = (de[0] + aa[0]) / 2, my = (de[1] + aa[1]) / 2;
-        P.push(texto(mx + (a === 'orden' && b === 'C' ? 18 : 0), my - (a === 'orden' && b === 'C' ? 0 : 14), et, { tam: 15, color: et === 'sí' ? ORO : ROSA, alfa: ap * ev(t, 0.6, 1), ancla: a === 'orden' && b === 'C' ? 'l' : 'c' }));
-      };
-      arista('orden', 'todos', ev(q(0), 0.2, 0.6)); arista('todos', 'P', ev(q(0), 0.4, 0.8)); arista('todos', 'V', ev(q(0), 0.4, 0.8)); arista('orden', 'C', ev(q(0), 0.2, 0.6));
-      // nodos
-      for (const [k, N] of Object.entries(NODO)) {
-        const pregunta = !N.f, w = pregunta ? 190 : 200, h = pregunta ? 56 : 74;
-        P.push(caja(N.x - w / 2, N.y - h / 2, w, h, { color: pregunta ? VIOLETA : N.c, alfa: ap, brillo: 10, relleno: pregunta ? VIOLETA : N.c, alfaRelleno: 0.05 }));
-        P.push(texto(N.x, pregunta ? N.y : N.y - 16, N.t, { tam: pregunta ? 17 : 18, color: pregunta ? BLANCO : N.c, alfa: ap }));
-        if (!pregunta) P.push(tex(N.x, N.y + 16, N.f, { clave: `f${k}`, tam: 17, color: ORO, alfa: Math.max(0.001, ap) }));
-      }
-      // la ficha que recorre el diagrama
-      let prob = null, t = 0;
-      if (paso >= 1 && paso <= 3) { prob = PROBLEMAS[paso - 1]; t = ev(q(paso), 0.1, 0.75); }
-      if (paso === 5) { prob = PROBLEMAS[e.ej - 1]; t = ev(q(5), 0, 0.8); }
-      if (prob) {
-        const [x, y] = sobreCamino(prob.r, t);
-        P.push(trazo(CAMINO[prob.r].map((k) => [NODO[k].x, NODO[k].y]), { color: ORO, ancho: 3, alfa: 0.35, hasta: t, brillo: 10 }));
-        P.push(luz(x, y, { r: 9, color: ORO, brillo: 22 }));
-        P.push(texto(550, 560, prob.t, { tam: 18, color: BLANCO }));
-        const fin = ev(t, 0.95, 1);
-        P.push(texto(550, 590, `${prob.por}  →  ${valor(prob.r, prob.n, prob.k).toLocaleString('es')}`, { tam: 15, color: ORO, alfa: fin }));
-      }
-      // la prueba del intercambio: con cargos cambia el comité, sin cargos no
-      if (paso === 4) {
-        const t1 = ev(q(4), 0.05, 0.4), t2 = ev(q(4), 0.5, 0.85), y = 490;
-        const ladoA = 690, ladoB = 960;
-        P.push(caja(ladoA - 120, y - 30, 100, 52, { color: CIAN }), caja(ladoA + 20, y - 30, 100, 52, { color: CIAN }));
-        P.push(texto(ladoA - 70, y - 44, 'PRESIDENTE', { tam: 11, color: CIAN, espaciado: 1 }), texto(ladoA + 70, y - 44, 'TESORERO', { tam: 11, color: CIAN, espaciado: 1 }));
-        const a1 = Math.sin(t1 * Math.PI) * 36;
-        P.push(orbe(mix(ladoA - 70, ladoA + 70, t1), y - 4 - a1, 'd'), orbe(mix(ladoA + 70, ladoA - 70, t1), y - 4 + a1, 'a'));
-        P.push(texto(ladoA, y + 46, 'otro comité: importa', { tam: 15, color: CIAN, alfa: ev(t1, 0.9, 1) }));
-        P.push(caja(ladoB - 110, y - 30, 220, 52, { color: ORO, relleno: ORO, alfa: ev(q(4), 0.4, 0.5) }));
-        P.push(texto(ladoB, y - 44, 'COMITÉ SIN CARGOS', { tam: 11, color: ORO, espaciado: 1, alfa: ev(q(4), 0.4, 0.5) }));
-        const a2 = Math.sin(t2 * Math.PI) * 36;
-        P.push(orbe(mix(ladoB - 45, ladoB + 45, t2), y - 4 - a2, 'd', { alfa: ev(q(4), 0.4, 0.5) }), orbe(mix(ladoB + 45, ladoB - 45, t2), y - 4 + a2, 'a', { alfa: ev(q(4), 0.4, 0.5) }));
-        P.push(texto(ladoB, y + 46, 'el mismo comité: no importa', { tam: 15, color: ORO, alfa: ev(t2, 0.9, 1) }));
-      }
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Mueve el deslizador «problema»: cada uno recorre el diagrama y se queda en su salida, con la razón escrita debajo.</li><li>Antes de mirar dónde cae, decide tú la respuesta a las dos preguntas.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Las tres cuentan <b>selecciones de objetos distintos sin repetir</b>. Lo que cambia es si el orden distingue unas de otras, y si se usan todos los objetos.' },
     { tipo: 'ejemplo', texto: 'Los tres ejemplos de la conferencia:', tabla: [['Problema', '¿Orden?', '¿Todos?', 'Cuenta'], ['a, b, c en 3 cargos', 'sí', 'sí', '$3! = 6$'], ['10 candidatos, 3 cargos', 'sí', 'no', '$\\frac{10!}{7!} = 720$'], ['2 de 5 líneas', 'no', '—', '$\\binom{5}{2} = 10$']], cierre: 'Con «no importa el orden» ya no hace falta la segunda pregunta: elegir a todos sin orden da 1 sola forma.' },

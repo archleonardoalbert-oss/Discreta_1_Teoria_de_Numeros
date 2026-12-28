@@ -320,6 +320,8 @@ for (const libro of LIBROS.filter((l) => l.disponible)) {
     test(`escena ${parada.id}: todos los pasos dibujan, y el texto cabe en el lienzo`, async () => {
       const c = (await parada.carga()).default;
       assert.ok(c.retos.length >= 3, 'al menos 3 retos');
+      assert.ok(c.escena || c.pelicula, 'tiene escena o película');
+      if (!c.escena) return; // las películas se recorren en peliculas.test.mjs
       assert.ok(c.escena.pasos.every((p) => p.texto), 'cada paso tiene su texto');
       for (const vals of combinacionesDeEntradas(c.escena)) {
         const e = { raton: null, estado: c.escena.estadoInicial ? c.escena.estadoInicial() : {}, ...vals };

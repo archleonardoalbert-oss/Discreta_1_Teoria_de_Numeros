@@ -771,3 +771,33 @@ body.cuerpo-taller { overflow: hidden; }
 .paso-error.bien { border-color: var(--oro); background: #151204; } .paso-error.mal { border-color: var(--rojo); opacity: .75; }
 button.secundario { background: none; border-color: var(--borde-2); color: var(--texto-2); }
 @media (max-width: 640px) { .caso { grid-template-columns: minmax(0, 1fr) 6rem 1.2rem; } .vf-fila { flex-direction: column; align-items: flex-start; } }
+
+/* ============ películas: línea de tiempo con capítulos ============ */
+.pelicula { display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; }
+.peli-lienzo { position: relative; }
+.peli-lienzo canvas { display: block; width: 100%; height: auto; aspect-ratio: var(--ratio, 1.6); cursor: pointer; touch-action: none; }
+.peli-lienzo canvas.tocable { cursor: grab; }
+.peli-lienzo canvas.tocable:active { cursor: grabbing; }
+.peli-leyenda { flex: none; margin: 12px auto 0; max-width: 52rem; min-height: 2.9em; font-size: 20px; line-height: 1.45; text-align: center; text-wrap: balance; }
+.peli-leyenda.entra { animation: aparece .5s var(--salida) both; }
+.pelicula[data-modo='tocar'] .peli-leyenda { font-size: 17px; color: var(--texto-2); }
+.pelicula[data-modo='tocar'] .peli-barra { display: none; }
+.peli-reto { flex: none; margin: 10px auto 0; max-width: 46rem; font-size: 16px; line-height: 1.45; color: var(--texto); background: #090c1ce8; border: 1px solid #ff7eb666; border-radius: 10px; padding: 9px 14px; text-align: center; }
+.peli-barra { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; max-width: 60rem; width: 100%; margin: 10px auto 0; }
+.peli-play { width: 42px; height: 42px; border-radius: 50%; padding: 0; font-size: 15px; }
+.peli-vel { font: 600 13px/1 var(--mono, monospace); padding: 8px 10px; }
+.peli-carril { position: relative; padding-top: 26px; min-width: 0; }
+.peli-carril input { width: 100%; margin: 0; }
+.peli-marcas { position: absolute; left: 0; right: 0; top: 0; height: 24px; }
+.peli-marca { position: absolute; top: 0; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 0 !important; background: none !important; border: 0 !important; }
+.peli-marca span { width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; font: 600 11px/1 var(--mono, monospace); color: var(--tenue); border: 1px solid var(--borde-2); background: #0c0f20; transition: border-color .2s, color .2s; }
+.peli-marca em { display: none; font: 12px/1 var(--mono, monospace); font-style: normal; color: var(--oro); white-space: nowrap; background: #0a0c18; padding: 2px 5px; border-radius: 4px; }
+.peli-marca.vista span { color: var(--texto-2); border-color: #5fd4e866; }
+.peli-marca.activa span { color: var(--oro); border-color: var(--oro); }
+.peli-marca.activa em, .peli-marca:hover em { display: inline; }
+.peli-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 14px; font-size: 16px; color: var(--texto-2); }
+.peli-panel .valor { font: 600 18px/1 var(--mono, monospace); color: var(--oro); min-width: 2.2ch; text-align: center; }
+.peli-panel .etq { color: var(--tenue); }
+.peli-panel .arrastra { color: var(--violeta); border-bottom: 2px dotted var(--violeta); cursor: ew-resize; font: 600 17px/1.3 var(--mono, monospace); padding: 0 2px; user-select: none; touch-action: none; }
+.peli-panel .fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; width: 100%; }
+@media (max-width: 860px) { .peli-leyenda { font-size: 17px; } .peli-marca em { display: none !important; } }

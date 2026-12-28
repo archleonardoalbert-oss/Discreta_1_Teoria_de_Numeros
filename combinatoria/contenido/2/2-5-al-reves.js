@@ -4,6 +4,7 @@ import { ev, mix } from '../../motor/tiempo.js';
 import { euclides, mcd } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
 import RETOS from './retos.js';
+import pelicula from './2-5-al-reves.pelicula.js';
 
 const R = String.raw;
 const D = deParada('2-5-al-reves');
@@ -44,32 +45,7 @@ export default {
   origen: 'El método de la Conferencia 2 para obtener, desde el algoritmo de Euclides, la combinación lineal que da el mcd, y su ejemplo con 3088 y 456.',
   pregunta: 'Ya sabemos que $(3088, 456) = 8$ y que el 8 se puede escribir como $3088x + 456y$. Pero ¿con qué $x$ e $y$? No vale probar al azar.',
   puente: 'Con los coeficientes de Bézout se resuelven las ecuaciones diofánticas, la siguiente parada.',
-  escena: {
-    id: 'al-reves', W: 1100, H: 620,
-    entradas: [{ id: 'a', etiqueta: '$a$ (paso 5)', min: 2, max: 90, valor: 45 }, { id: 'b', etiqueta: '$b < a$', min: 1, max: 89, valor: 33, maxDe: (e) => e.a - 1 }],
-    pasos: [
-      { dur: 3000, texto: 'La tabla de Euclides para 3088 y 456. La fila en <span class="o">oro</span> es la última con resto distinto de cero: su resto es el mcd, 8.' },
-      { dur: 3400, texto: 'De esa fila se despeja el mcd: $8 = 24 - 1 \\cdot 16$. Es una combinación de los dos números de la fila: $A_1 = 1$, $B_1 = -q_k = -1$.' },
-      { dur: 7200, texto: 'Ahora se sube: el número más pequeño de la combinación (el 16) se sustituye por lo que vale según la fila de arriba. Los coeficientes cambian con la regla $A_{i+1} = B_i$, $B_{i+1} = A_i - q\\,B_i$. La fila activa sube una cada vez.' },
-      { dur: 3600, texto: 'Al llegar arriba, la combinación es de los números originales: <span class="o">$8 = -22 \\cdot 3088 + 149 \\cdot 456$</span>. Compruébalo: $67944 - 67936 = 8$.' },
-      { dur: (e) => 1200 * (coeficientes(e.a, Math.min(e.b, e.a - 1)).pasos.length + 1), texto: 'Con tus números: el mismo recorrido, de abajo arriba.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const P = [];
-      if (paso <= 3) {
-        const { pasos } = coeficientes(3088, 456), t = paso === 0 ? -1 : paso === 1 ? 0.9 : paso === 2 ? q(2) * (pasos.length - 1) : pasos.length;
-        escena(P, 3088, 456, Math.max(t, 0), { alfa: ev(q(0), 0, 0.4) });
-        if (paso === 1) P.push(tex(550, 560, R`8 = 24 - 1 \cdot 16`, { clave: 'desp', tam: 26, color: ORO, alfa: Math.max(0.001, ev(q(1), 0.3, 0.7)) }));
-        if (paso === 3) P.push(tex(550, 560, R`8 = (-22) \cdot 3088 + 149 \cdot 456`, { clave: 'final', tam: 30, color: ORO, brillo: 12, alfa: Math.max(0.001, ev(q(3), 0.2, 0.6)) }));
-        return P;
-      }
-      const a = e.a, b = Math.min(e.b, e.a - 1), { pasos, g } = escena(P, a, b, q(4) * pasos0(a, b));
-      const f = pasos[pasos.length - 1];
-      if (q(4) > 0.97) P.push(tex(550, 560, R`${g} = (${f.A}) \cdot ${a} + (${f.B}) \cdot ${b}`, { clave: `f${a}-${b}`, tam: 26, color: ORO, brillo: 10 }));
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>En el paso 5, cambia $a$ y $b$ y comprueba la combinación final con una calculadora.</li><li>Si $b \\mid a$, no hay nada que subir: $(a, b) = b = 0 \\cdot a + 1 \\cdot b$.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'El algoritmo de Euclides baja hasta el mcd. Cada fila dice cómo se escribe un resto con los dos números de la fila anterior. Subiendo y sustituyendo, el mcd queda escrito con los dos números del principio.' },
     { tipo: 'ejemplo', texto: 'Con 45 y 33, cuyo mcd es 3:', tabla: [['12 = 1 · 9 + 3', '3 = 12 − 1 · 9'], ['33 = 2 · 12 + 9', '3 = 12 − (33 − 2 · 12) = 3 · 12 − 33'], ['45 = 1 · 33 + 12', '3 = 3 · (45 − 33) − 33 = 3 · 45 − 4 · 33']], cierre: '$3 \\cdot 45 - 4 \\cdot 33 = 135 - 132 = 3$.' },

@@ -4,6 +4,7 @@ import { ev, mix } from '../../motor/tiempo.js';
 import { hora, reloj } from '../../motor/reloj.js';
 import { barajaFermat, esPrimo, mod } from '../../nucleo/aritmetica.js';
 import RETOS from './retos.js';
+import pelicula from './4-4-fermat.pelicula.js';
 
 const R = String.raw;
 const C = { x: 320, y: 320, r: 210 };
@@ -54,69 +55,7 @@ export default {
   origen: 'El Pequeño Teorema de Fermat de la Conferencia 4, con su demostración por los múltiplos a, 2a, …, (p − 1)a.',
   pregunta: 'Toma un primo, 7, y un número que no sea múltiplo suyo, 3. Calcula 3⁶ = 729 y divídelo entre 7: el resto es 1. Prueba con 5⁶ = 15625: resto 1. ¿Siempre? ¿Por qué tendría que salir justo 1?',
   puente: 'Fermat pide que p sea primo. En el Libro V, Euler lo extiende a cualquier módulo con la función φ, y la idea es la misma baraja.',
-  escena: {
-    id: 'fermat', W: 1100, H: 620,
-    entradas: [
-      { id: 'p', etiqueta: 'módulo $p$', min: 2, max: 13, valor: 7 },
-      { id: 'a', etiqueta: '$a$', min: 1, max: 12, valor: 3 },
-    ],
-    pasos: [
-      { dur: 3400, texto: 'Un reloj de $p$ horas. Encendemos las horas $1, 2, \\ldots, p-1$: todas menos el 0.' },
-      { dur: 6200, texto: 'Ahora cada hora $k$ salta a la hora $k \\cdot a$ (módulo $p$). Mira dónde aterrizan: <span class="o">ninguna choca con otra</span> y ninguna cae en el 0. Vuelven a ocupar exactamente las mismas $p - 1$ horas.' },
-      { dur: 4800, texto: 'Es la <b>misma colección</b>, barajada: arriba $1, 2, \\ldots, p-1$; abajo $a, 2a, \\ldots, (p-1)a$ reducidos. Cada número de arriba tiene su pareja abajo.' },
-      { dur: 5200, texto: 'Si es el mismo montón, <b>el producto es el mismo</b>. Arriba da $(p-1)!$; abajo, $a^{p-1}\\,(p-1)!$. Se tacha $(p-1)!$ de los dos lados y queda <span class="o">$a^{p-1} \\equiv 1 \\pmod p$</span>.' },
-      { dur: 5600, texto: '¿Y si el módulo no es primo? Con $p = 6$ y $a = 4$, las horas <span class="rj">chocan</span> y alguna cae en el 0: ya no es una baraja, y el truco se rompe. $4^5 = 1024 \\equiv 4$, no 1.' },
-      { dur: 6200, texto: 'Otra forma de verlo: collares de $p = 5$ cuentas con 2 colores. Al girarlos, se agrupan <span class="o">en filas de 5</span>, salvo los 2 de un solo color. Así que $5$ divide a $2^5 - 2 = 30$: es $p \\mid a^p - a$.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const P = [];
-      const [p, a] = paso === 4 ? [6, 4] : [e.p, e.a];
-      const primo = esPrimo(p), baraja = esBaraja(a, p);
-      if (paso <= 4) {
-        const ap = ev(q(0), 0, 0.4);
-        reloj(P, C.x, C.y, C.r, p, { alfa: ap, marcar: { 0: paso >= 1 && !baraja ? ROJO : GRIS }, numeros: true });
-        if (paso === 0) for (let k = 1; k < p; k++) { const [x, y] = hora(C.x, C.y, C.r - 46, p, k); P.push(orbe(x, y, String(k), { r: Math.min(22, 120 / p + 8), color: VIOLETA, alfa: ev(q(0), 0.2 + (k / p) * 0.5, 0.4 + (k / p) * 0.5) })); }
-        else salto(P, a, p, paso === 1 || paso === 4 ? q(paso) : 1);
-        P.push(texto(C.x, 40, paso === 0 ? `reloj de ${p} horas` : `cada hora k salta a k · ${a}  (mod ${p})`, { tam: 17, color: paso === 0 ? CIAN : ORO, alfa: ap }));
-        if (paso >= 1 && !baraja && q(paso) > 0.8) P.push(texto(C.x, 600, a % p === 0 ? `${a} es múltiplo de ${p}: todas caen en el 0` : !primo ? `${p} no es primo: hay choques, no es una baraja` : '', { tam: 16, color: ROJO, brillo: 6 }));
-      }
-      if (paso === 2 || paso === 3) {
-        const dest = barajaFermat(a, p), dx = Math.min(56, 420 / (p - 1)), x0 = 830 - ((p - 2) * dx) / 2, u = ev(q(2), 0, 0.5);
-        for (let k = 1; k < p; k++) {
-          const x = x0 + (k - 1) * dx;
-          P.push(orbe(x, 120, String(k), { r: Math.min(18, dx * 0.38), color: VIOLETA, alfa: u }));
-          P.push(orbe(x, 260, String(dest[k - 1]), { r: Math.min(18, dx * 0.38), color: baraja ? mezcla(VIOLETA, ORO, 0.5) : ROJO, alfa: u }));
-          P.push(texto(x, 292, `${k}·${a}`, { tam: 11, color: GRIS, alfa: u }));
-          // la pareja: el mismo número arriba y abajo
-          const j = dest.indexOf(k);
-          if (j >= 0 && paso === 2) P.push(linea([x, 140], [x0 + j * dx, 240], { color: ORO, ancho: 1.2, alfa: ev(q(2), 0.4 + (k / p) * 0.4, 0.55 + (k / p) * 0.4) * 0.8 }));
-        }
-        P.push(texto(x0 - 40, 120, '1 … p−1', { tam: 13, color: GRIS, alfa: u, ancla: 'r' }));
-        P.push(texto(x0 - 40, 260, 'a … (p−1)a', { tam: 13, color: GRIS, alfa: u, ancla: 'r' }));
-        if (paso === 2) P.push(texto(830, 340, baraja ? 'los mismos números, en otro orden' : 'no son los mismos: el truco falla', { tam: 17, color: baraja ? ORO : ROJO, alfa: ev(q(2), 0.7, 1) }));
-      }
-      if (paso === 3) {
-        const a1 = Math.max(0.001, ev(q(3), 0, 0.3)), a2 = Math.max(0.001, ev(q(3), 0.3, 0.6)), a3 = Math.max(0.001, ev(q(3), 0.65, 0.95));
-        P.push(tex(830, 380, R`1 \cdot 2 \cdots (${p}-1) \equiv (1\cdot ${a})(2 \cdot ${a})\cdots((${p}-1)\cdot ${a})`, { clave: `f1${p}${a}`, tam: 19, color: TEXTO, alfa: a1 }));
-        P.push(tex(830, 440, R`(${p}-1)! \equiv ${a}^{${p - 1}}\,(${p}-1)! \pmod{${p}}`, { clave: `f2${p}${a}`, tam: 22, color: TEXTO, alfa: a2 }));
-        if (baraja) {
-          P.push(texto(830, 478, `se tacha (${p} − 1)! = ${[...Array(p - 1).keys()].reduce((s, k) => s * (k + 1), 1)} en los dos lados`, { tam: 15, color: ROSA, alfa: a3 }));
-          P.push(tex(830, 520, R`${a}^{${p - 1}} \equiv 1 \pmod{${p}}`, { clave: `f3${p}${a}`, tam: 34, color: ORO, brillo: 14, alfa: a3 }));
-        } else P.push(texto(830, 520, 'sin baraja no se puede tachar: no hay teorema', { tam: 17, color: ROJO, alfa: a3 }));
-      }
-      if (paso === 5) {
-        const filas = collares(5), u = (i) => ev(q(5), (i / filas.length) * 0.6, (i / filas.length) * 0.6 + 0.25);
-        filas.forEach((g, i) => {
-          const y = 60 + i * 62, a = u(i);
-          g.forEach((s, j) => collar(P, 300 + j * 80, y, s, { alfa: a }));
-          P.push(texto(720, y, g.length === 5 ? 'una fila de 5 giros' : 'un solo color: no cambia al girar', { tam: 14, color: g.length === 5 ? ORO : CIAN, alfa: a, ancla: 'l' }));
-        });
-        P.push(tex(550, 575, R`2^5 = 32 = \underbrace{6 \cdot 5}_{\text{filas de 5}} + \underbrace{2}_{\text{lisos}} \;\Rightarrow\; 5 \mid 2^5 - 2`, { clave: 'collar', tam: 20, color: ORO, alfa: Math.max(0.001, ev(q(5), 0.75, 1)) }));
-      }
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Cambia $a$: con cualquier $a$ que no sea múltiplo de $p$, las horas aterrizan sin chocar. Es siempre una baraja.</li><li>Pon un $p$ que no sea primo, como 8 o 9, y prueba varios $a$: casi siempre aparecen choques en rojo.</li><li>Con $a = p$ (o un múltiplo), todas las horas caen en el 0.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Multiplicar por $a$ en un reloj de $p$ horas (con $p$ primo y $a$ no múltiplo de $p$) no pierde ninguna hora: solo las <b>baraja</b>. Si dos montones son el mismo barajado, sus productos son iguales. Uno da $(p-1)!$ y el otro $a^{p-1}(p-1)!$, y de ahí sale $a^{p-1} \\equiv 1$.' },
     { tipo: 'ejemplo', texto: 'Con $p = 7$ y $a = 3$:', tabla: [['k', '1 2 3 4 5 6'], ['3k mod 7', '3 6 2 5 1 4'], ['Producto de arriba', '720 = 6!'], ['Producto de abajo', '3⁶ · 6!'], ['Conclusión', '3⁶ = 729 ≡ 1 (mod 7)']], cierre: 'La fila de abajo tiene los mismos seis números que la de arriba, en otro orden.' },

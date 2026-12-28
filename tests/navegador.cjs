@@ -4,7 +4,7 @@ const { chromium } = require('playwright-core');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
 
-const RAIZ = path.resolve(__dirname, '..'), PUERTO = 8799, BASE = `http://127.0.0.1:${PUERTO}/`;
+const RAIZ = path.resolve(__dirname, '..'), PUERTO = Number(process.env.PUERTO) || 8799, BASE = `http://127.0.0.1:${PUERTO}/`;
 const FILTRO = process.argv[2] || '';
 let ok = 0, mal = 0;
 const pruebas = [];
@@ -12,6 +12,17 @@ const t = (nombre, fn) => pruebas.push({ nombre, fn });
 const afirmar = (c, m) => { if (!c) throw new Error(m); };
 
 // Abre una página y devuelve la lista (viva) de errores de consola/página.
+/** Hace `fn(página, caso)` con cada caso, en seis páginas a la vez, y junta todos los fallos con el nombre de su caso. */
+const enParalelo = async (b, casos, fn) => {
+  const cola = [...casos], fallos = [];
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    while (cola.length) {
+      const caso = cola.shift(), pg = await b.newPage({ viewport: { width: 1280, height: 900 } }); pg.setDefaultTimeout(8000);
+      try { await fn(pg, caso); } catch (e) { fallos.push(`${caso}: ${e.message.split('\n')[0]}`); } finally { await pg.close(); }
+    }
+  }));
+  afirmar(!fallos.length, fallos.join(' || '));
+};
 const abrir = async (pg, ruta) => {
   const errores = [];
   pg.removeAllListeners('console'); pg.removeAllListeners('pageerror');
@@ -120,17 +131,60 @@ for (const [vieja, nueva] of [
 });
 
 const cargar = async () => (await import(path.join(RAIZ, 'combinatoria', 'contenido', 'catalogo.js'))).LIBROS.filter((l) => l.fila === 'teoria');
-t('Teoría de Números: cada parada abre sus cuatro pestañas sin errores ni fórmulas rotas', async (b, pg) => {
-  for (const l of await cargar()) for (const { id } of l.paradas) for (const pestana of ['', '#entiende', '#toca', '#demuestra']) {
-    const errores = await abrir(pg, `${BASE_ARS}concepto.html?c=${id}${pestana}`);
+t('cada parada de todos los libros abre sus cuatro pestañas sin errores ni fórmulas rotas', async (b) => {
+  const ids = (await import(path.join(RAIZ, 'combinatoria', 'contenido', 'catalogo.js'))).LIBROS.flatMap((l) => (l.paradas ?? []).map((p) => p.id));
+  await enParalelo(b, ids.flatMap((id) => ['', '#entiende', '#toca', '#demuestra'].map((p) => id + p)), async (pg, ruta) => {
+    const errores = await abrir(pg, `${BASE_ARS}concepto.html?c=${ruta}`);
     await pg.waitForSelector('.app');
-    if (pestana === '#entiende') await pg.evaluate(() => window.pagina?.leerTodo?.());
+    if (ruta.endsWith('#entiende')) await pg.evaluate(() => window.pagina?.leerTodo?.());
     await pg.waitForTimeout(250);
     const rotos = await katexRotos(pg);
-    afirmar(!rotos.length, `${id}${pestana}: KaTeX ${rotos.join(' | ')}`);
-    afirmar(!errores.length, `${id}${pestana}: ${errores.join(' | ')}`);
-    await pg.goto('about:blank');
-  }
+    afirmar(!rotos.length, `KaTeX ${rotos.join(' | ')}`);
+    afirmar(!errores.length, errores.join(' | '));
+  });
+});
+
+t('película: el viaje a un capítulo se corta al arrastrar la barra, al pausar y al entrar en «Tócalo»', async (b, pg) => {
+  await abrir(pg, `${BASE_ARS}concepto.html?c=7-5-variacion#mira`);
+  await pg.waitForSelector('.pelicula .peli-marca');
+  const estado = () => pg.evaluate(() => { const { tl, st } = window.pagina.peli; return { p: tl.progress(), pausada: tl.paused(), modo: st.modo }; });
+  await pg.click('.peli-marca:nth-child(3)'); await pg.waitForTimeout(150);
+  await pg.$eval('.peli-tiempo', (r) => { r.value = 900; r.dispatchEvent(new Event('input')); });
+  await pg.waitForTimeout(1300);
+  const barra = await estado();
+  afirmar(Math.abs(barra.p - 0.9) < 0.002 && barra.pausada, `la barra se soltó al 90 % y la película está al ${Math.round(barra.p * 100)} %`);
+  await pg.click('.peli-marca:nth-child(2)'); await pg.waitForTimeout(150);
+  await pg.click('.peli-play'); const parada = await estado(); await pg.waitForTimeout(1300);
+  const luego = await estado();
+  afirmar(luego.pausada && Math.abs(luego.p - parada.p) < 0.002, `en pausa, y pasó del ${Math.round(parada.p * 100)} % al ${Math.round(luego.p * 100)} %`);
+  await pg.click('.peli-marca:nth-child(2)'); await pg.waitForTimeout(150);
+  await pg.evaluate(() => window.pagina.irA(2)); await pg.waitForTimeout(1300);
+  const toca = await estado();
+  afirmar(toca.modo === 'tocar' && toca.p === 1 && !(await pg.evaluate(() => window.pagina.peli.tl.isActive())), `en «Tócalo» la película se movió al ${Math.round(toca.p * 100)} %`);
+});
+// en dos mitades, para poder lanzarlas a la vez (cada una con su PUERTO)
+for (const mitad of [1, 2]) t(`películas, mitad ${mitad}: capítulos, leyenda que cambia, barra arrastrable y «Tócalo» sin errores`, async (b) => {
+  const todas = (await import(path.join(RAIZ, 'combinatoria', 'contenido', 'catalogo.js'))).LIBROS.flatMap((l) => (l.paradas ?? []).map((p) => p.id));
+  const ids = todas.filter((_, i) => i % 2 === mitad - 1);
+  let peliculas = 0;
+  await enParalelo(b, ids, async (pg, id) => {
+    const errores = await abrir(pg, `${BASE_ARS}concepto.html?c=${id}#mira`);
+    await pg.waitForSelector('.pelicula .peli-marca'); peliculas++;
+    const marcas = await pg.$$eval('.peli-marca', (x) => x.length);
+    afirmar(marcas >= 3, `${marcas} capítulos`);
+    const ley1 = await pg.textContent('.peli-leyenda');
+    await pg.click('.peli-marca:nth-child(3)');
+    await pg.waitForFunction((antes) => { const l = document.querySelector('.peli-leyenda').textContent; return l !== antes && l.trim().length > 10; }, ley1).catch(() => afirmar(false, 'la leyenda no cambia de capítulo'));
+    await pg.$eval('.peli-tiempo', (r) => { r.value = 1000; r.dispatchEvent(new Event('input')); });
+    afirmar(await pg.evaluate(() => window.pagina.peli.tl.progress()) > 0.99, 'la barra no lleva al final');
+    await pg.evaluate(() => window.pagina.irA(2)); await pg.waitForTimeout(500);
+    const cv = await pg.$('.pelicula canvas'); const r = await cv.boundingBox();
+    for (const [fx, fy] of [[0.5, 0.5], [0.3, 0.4], [0.7, 0.6]]) { await pg.mouse.move(r.x + r.width * fx, r.y + r.height * fy); await pg.mouse.down(); await pg.mouse.move(r.x + r.width * fx + 30, r.y + r.height * fy + 10); await pg.mouse.up(); }
+    for (const bt of await pg.$$('.peli-panel button')) await bt.click({ timeout: 1500 }).catch(() => {});
+    await pg.waitForTimeout(600);
+    afirmar(!errores.length, errores.join(' | '));
+  });
+  afirmar(peliculas === ids.length && todas.length >= 81, `${peliculas} películas para ${ids.length} paradas`);
 });
 
 t('Teoría de Números: las cinco clases prácticas muestran todos sus ejercicios sin errores', async (b, pg) => {

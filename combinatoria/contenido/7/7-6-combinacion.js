@@ -4,6 +4,7 @@ import { ev, mix } from '../../motor/tiempo.js';
 import { combinaciones, factorial, permutaciones, subconjuntos, variaciones } from '../../nucleo/cuentas.js';
 import { candidato, elegidos, silla } from './7-5-variacion.js';
 import RETOS from './retos.js';
+import pelicula from './7-6-combinacion.pelicula.js';
 
 const R = String.raw;
 const L = 'abcdefghij';
@@ -48,80 +49,7 @@ export default {
   origen: 'La demostración de la Conferencia 7, hecha visible: contar las variaciones y quitar los órdenes repetidos.',
   pregunta: 'De los 10 candidatos hay que elegir un comité de 3, pero <em>sin cargos</em>: solo importa quién entra. ¿Cuántos comités distintos hay?',
   puente: 'Ya tienes las tres. En la próxima parada las usarás en un problema donde no se ve a primera vista que el orden no importa: los rectángulos de un tablero.',
-  escena: {
-    id: 'combinacion', W: 1100, H: 620,
-    entradas: [
-      { id: 'n', etiqueta: 'candidatos $n$', min: 3, max: 10, valor: 10 },
-      { id: 'k', etiqueta: 'tamaño $k$', min: 1, max: 3, valor: 3, maxDe: (e) => Math.min(3, e.n) },
-    ],
-    pasos: [
-      { dur: 3200, texto: 'Venimos de las variaciones: <span class="o">720 comités con cargos</span>, uno por punto. El brillante es <span class="v">d</span> presidente, <span class="v">a</span> tesorero, <span class="v">h</span> secretario.' },
-      { dur: 3000, texto: 'Cada grupito tiene <em>las mismas tres personas</em> en sus $3! = 6$ órdenes. Abajo a la izquierda, los 6 del grupito de <span class="v">a, d, h</span>. Pasa el ratón por otros grupitos.' },
-      { dur: 2400, texto: 'Ahora <span class="r">se borran los cargos</span>. Ya no hay presidente ni tesorero: solo un comité.' },
-      { dur: 4200, texto: 'Sin cargos, los 6 puntos de un grupito son <em>el mismo comité</em>, y se funden en uno. <span class="o">720 ÷ 3! = 120</span>. Eso es una <b>combinación</b>.' },
-      { dur: 2800, texto: 'Por eso la combinación es la variación dividida entre los órdenes de cada grupo: $\\binom{n}{k} = \\frac{V^n_k}{k!} = \\frac{n!}{k!\\,(n-k)!}$.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const n = e.n, k = Math.min(e.k, n), G = rejilla(n, k), P = [], ele = elegidos(n, k);
-      const objetivo = G.grupos.findIndex((perms) => perms[0].join() === [...ele].sort((a, b) => a - b).join());
-      const ordenObj = G.grupos[objetivo].findIndex((o) => o.join() === ele.join());
-      const borra = ev(q(2), 0, 0.6), hueco = ev(q(3), 0, 0.3), funde = ev(q(3), 0.35, 0.8);
-      // sillas que se convierten en un comité
-      for (let i = 0; i < k; i++) {
-        const s = silla(k, i);
-        P.push(caja(s.x - s.w / 2, s.y - 30, s.w, 60, { color: CIAN, alfa: 1 - borra }));
-        P.push(texto(s.x, s.y - 46, (k === 3 ? CARGOS[i] : `Puesto ${i + 1}`).toUpperCase(), { tam: 12, color: CIAN, espaciado: 1.2, alfa: 1 - borra, brillo: 6 }));
-        if (borra > 0 && borra < 1) P.push(linea([s.x - 40, s.y - 46], [s.x + 40, s.y - 46], { color: ROSA, ancho: 1.8, alfa: Math.sin(borra * Math.PI), hasta: ev(borra, 0, 0.5) }));
-      }
-      const s0 = silla(k, 0), s1 = silla(k, k - 1);
-      P.push(caja(s0.x - s0.w / 2, 90, s1.x + s1.w / 2 - (s0.x - s0.w / 2), 60, { color: ORO, relleno: ORO, alfa: borra }));
-      P.push(texto(760, 74, 'COMITÉ · SIN CARGOS', { tam: 12, color: ORO, espaciado: 1.2, alfa: borra, brillo: 6 }));
-      // candidatos: los elegidos ya están sentados
-      for (let j = 0; j < n; j++) {
-        const i = ele.indexOf(j);
-        const [x, y] = i >= 0 ? [silla(k, i).x, 120] : candidato(n, j);
-        P.push(orbe(x, y, L[j], { color: i >= 0 ? mezcla(VIOLETA, ORO, borra) : VIOLETA, alfa: i >= 0 ? 1 : 0.8 }));
-      }
-      // la rejilla
-      const raton = paso >= 1 ? grupoBajoRaton(G, e.raton, hueco) : -1;
-      for (let g = 0; g < G.C; g++) {
-        const [cx, cy] = centro(G, g, hueco), esObj = g === objetivo, marcado = g === raton || (esObj && paso === 1);
-        G.grupos[g].forEach((_, j) => {
-          const idx = g * G.grupos[g].length + j, tot = G.C * G.grupos[g].length;
-          const ap = paso === 0 ? ev(q(0), (idx / tot) * 0.55, (idx / tot) * 0.55 + 0.15) : 1;
-          let [x, y] = posicion(G, g, j, hueco);
-          x = mix(x, cx, funde); y = mix(y, cy, funde);
-          const brilla = esObj && j === ordenObj && funde < 1;
-          const r = mix(G.d * 0.22, G.d * 0.4, funde);
-          if (funde > 0.98 && j > 0) return;
-          P.push(luz(x, y, { r: brilla ? Math.max(r, G.d * 0.36) : r, color: brilla ? ORO : marcado ? mezcla(VIOLETA, ORO, 0.6) : mezcla(VIOLETA, ORO, funde), alfa: ap * 0.95, brillo: brilla ? 14 : funde * 6 + (marcado ? 6 : 0) }));
-        });
-        if (marcado && paso >= 1) {
-          const w = G.cw * G.d + 6, hgt = G.ch * G.d + 6;
-          P.push(caja(cx - w / 2, cy - hgt / 2, w, hgt, { color: ORO, radio: 5, ancho: 1.2, brillo: 6, alfaRelleno: 0, alfa: 0.9 }));
-        }
-      }
-      P.push(texto(790, 600, `${variaciones(n, k)} comités con cargos`, { tam: 14, color: GRIS, alfa: (paso === 0 ? ev(q(0), 0.6, 1) : 1) * (1 - funde) }));
-      P.push(texto(790, 600, `${combinaciones(n, k)} comités`, { tam: 14, color: ORO, alfa: funde }));
-      // los órdenes del grupito elegido (o del que está bajo el ratón) a la izquierda, que se funden en un conjunto
-      const gMostrar = raton >= 0 ? raton : objetivo;
-      const palabras = G.grupos[gMostrar].map((o) => o.map((x) => L[x]).join(''));
-      const apL = paso === 0 ? 0 : paso === 1 ? ev(q(1), 0.2, 0.6) : 1;
-      const xs = palabras.map((_, i) => 250 + (i - (palabras.length - 1) / 2) * 62);
-      palabras.forEach((w, i) => P.push(texto(mix(xs[i], 250, funde), 560, w, { tam: 20, mono: true, color: mezcla(VIOLETA, ORO, funde), alfa: apL * (1 - ev(funde, 0.85, 1)), brillo: 6 })));
-      const conjunto = `{${G.grupos[gMostrar][0].map((x) => L[x]).join(', ')}}`;
-      P.push(texto(250, 560, conjunto, { tam: 24, color: ORO, alfa: ev(funde, 0.85, 1), brillo: 14 }));
-      P.push(texto(250, 590, raton >= 0 && raton !== objetivo ? 'el grupito bajo el ratón' : '', { tam: 13, color: GRIS, alfa: apL }));
-      // la cuenta
-      const t = paso <= 2 ? R`V^{${n}}_{${k}} = ${variaciones(n, k)}`
-        : paso === 3 ? R`${variaciones(n, k)} \div ${k}! = ${combinaciones(n, k)}`
-          : R`\binom{${n}}{${k}} = \frac{${n}!}{${k}!\,${n - k}!} = ${combinaciones(n, k)}`;
-      P.push(tex(760, 222, t, { clave: `cuenta${paso <= 2 ? 0 : paso}`, tam: 26, color: ORO, brillo: 10, alfa: paso === 3 ? Math.max(0.001, ev(q(3), 0.5, 0.8)) : paso === 4 ? Math.max(0.001, ev(q(4), 0, 0.4)) : 1 }));
-      if (paso === 3 && q(3) < 0.5) P.push(tex(760, 222, R`V^{${n}}_{${k}} = ${variaciones(n, k)}`, { clave: 'cuenta0', tam: 26, color: ORO, brillo: 10, alfa: 1 - ev(q(3), 0.3, 0.5) }));
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Cambia $n$ y $k$: cada grupito tiene siempre $k!$ puntos, y tras la fusión queda un punto por grupito.</li><li>Pasa el ratón por un grupito: abajo a la izquierda aparecen sus órdenes, o su conjunto si ya se fundió.</li><li>Con $k = 1$ no hay nada que fundir: elegir uno es lo mismo con cargo o sin él.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Una combinación es <b>elegir k de n, sin orden</b>: un grupo, un comité, un subconjunto. Se cuenta con un truco: primero se cuentan las variaciones, que sí tienen orden, y después se divide entre las veces que cada grupo aparece repetido, que son sus k! órdenes.' },
     { tipo: 'ejemplo', texto: 'Elegir un comité de 3 entre los 10 candidatos:', tabla: [['Con cargos (variaciones)', '720'], ['Órdenes de cada trío', '3! = 6'], ['Sin cargos (combinaciones)', '720 ÷ 6 = 120']], cierre: 'Cada comité {a, d, h} aparecía 6 veces entre las 720: dah, dha, adh, ahd, hda y had.' },

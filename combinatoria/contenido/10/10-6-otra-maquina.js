@@ -5,6 +5,7 @@ import { cintaEditable, editarEntrada, grafo, maquinaEnMarcha, tabla } from '../
 import { ejecutar } from '../../nucleo/turing.js';
 import { EJERCICIO_LITERAL as F, EJERCICIO_CORREGIDO as C, CEROS_UNOS_TABLA as T } from './maquinas.js';
 import RETOS from './retos.js';
+import pelicula from './10-6-otra-maquina.pelicula.js';
 
 const DUR = 560;
 const dur = (M, w) => (ejecutar(M, w).reglas.length + 2) * DUR;
@@ -20,52 +21,7 @@ export default {
   origen: 'El ejercicio de la Conferencia 9 (versión 2): «identifica el lenguaje que acepta esta máquina», una segunda máquina para 0ⁿ1ⁿ que tacha desde el centro.',
   pregunta: 'La conferencia propone otra máquina y dice que también acepta $0^n1^n$: «busca el 1 más a la izquierda y el 0 más a la derecha y los va tachando». ¿Funciona tal como está dibujada?',
   puente: 'Hasta ahora la máquina acepta cuando se traba en un estado final. ¿Es la única forma de definir «aceptar»? La próxima parada compara dos criterios.',
-  escena: {
-    id: 'otra-maquina', W: 1100, H: 620,
-    estadoInicial: () => ({ entrada: '0011' }),
-    alClic(e, pos, { paso }) { return paso === 5 ? (editarEntrada(e, pos, { alfabeto: '01' }) ? true : false) : false; },
-    pasos: [
-      { dur: () => dur(F, '0011'), texto: 'La figura, <em>tal como está dibujada</em>, con <span class="v">0011</span>. $q_0$ salta los 0 y tacha el primer 1… y pasa a $q_1$ moviéndose a la izquierda, sobre un 0. Pero $q_1$ no tiene regla para 0: <span class="rj">se traba y rechaza</span> una cadena que debería aceptar.' },
-      { dur: 4200, texto: 'Las flechas que fallan, en <span class="r">rosa</span>. Tras tachar el 1 hay que ir a buscar el 0 <em>a la izquierda</em>, y eso lo hace $q_2$, no $q_1$. Y la comprobación final ($q_3$) tiene que mirar <em>hacia la izquierda</em>, donde quedarían los 0 sin pareja.' },
-      { dur: 3400, texto: 'La máquina corregida: cambian tres flechas y se añade una, para la cadena vacía. Ahora sí hace lo que dice el texto: tacha el primer 1 y el último 0, alternando, hacia afuera desde el centro.' },
-      { dur: () => dur(C, '000111'), texto: 'En marcha con <span class="v">000111</span>. Mira cómo crece el bloque de X desde el medio: $q_2$ va a la izquierda a por un 0, $q_1$ a la derecha a por un 1. Cuando no quedan 1, $q_3$ comprueba que a la izquierda solo haya X.' },
-      { dur: () => dur(C, '0101'), texto: 'Y con <span class="v">0101</span>: tacha el primer 1 y el 0 de su izquierda, y después $q_1$ se encuentra un 0 donde esperaba un 1. Se traba: <span class="rj">rechaza</span>. Esta máquina sí comprueba el orden, a diferencia de la tabla de la parada anterior.' },
-      { dur: 1800, texto: 'Escribe tu cadena con clics. Debajo, la respuesta de la figura literal, de la corregida y de la tabla de la parada anterior.' },
-      { dur: (e) => dur(C, e.estado.entrada), texto: 'Tu cadena, en la máquina corregida.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const P = [];
-      if (paso === 0) { maquinaEnMarcha(P, F, '0011', q(0) * ejecutar(F, '0011').reglas.length, { tablaOp: TAB }); return P; }
-      if (paso === 1) {
-        const b = 0.5 + 0.5 * Math.sin(q(1) * Math.PI * 6);
-        grafo(P, F, { marcadas: CAMBIOS_F, colorMarca: ROSA, brilloMarca: 0.6 + 0.4 * b, apagar: ev(q(1), 0, 0.3) });
-        tabla(P, F, { activa: null, alfa: 0.8, ...TAB });
-        P.push(texto(550, 110, 'LA FIGURA DE LA CONFERENCIA', { tam: 13, color: ROSA, espaciado: 1.5 }));
-        P.push(texto(550, 150, 'q0 —1:X:−1→ q1 cae sobre un 0, y q1 no sabe qué hacer con un 0', { tam: 15, color: TEXTO, alfa: ev(q(1), 0.2, 0.5) }));
-        P.push(texto(550, 600, 'q1 y q3 comprueban hacia la derecha, pero los 0 que sobran estarían a la izquierda', { tam: 15, color: TEXTO, alfa: ev(q(1), 0.5, 0.8) }));
-        return P;
-      }
-      if (paso === 2) {
-        grafo(P, C, { marcadas: CAMBIOS_C, colorMarca: ORO, brilloMarca: ev(q(2), 0.2, 0.7), apagar: 0.3 });
-        tabla(P, C, { activa: null, ...TAB });
-        P.push(texto(550, 110, 'LA MÁQUINA CORREGIDA', { tam: 13, color: ORO, espaciado: 1.5 }));
-        P.push(texto(550, 150, 'q0 —1:X:−1→ q2   ·   q1 —$:$:−1→ q3   ·   q3 —X:X:−1→ q3   ·   nueva: q0 —$:$:−1→ q3', { tam: 15, color: ORO, alfa: ev(q(2), 0.4, 0.8) }));
-        return P;
-      }
-      if (paso === 3 || paso === 4) { const w = paso === 3 ? '000111' : '0101'; maquinaEnMarcha(P, C, w, q(paso) * ejecutar(C, w).reglas.length, { tablaOp: TAB }); return P; }
-      if (paso === 5) {
-        const w = e.estado.entrada;
-        cintaEditable(P, C, w); grafo(P, C, { alfa: 0.45 }); tabla(P, C, { alfa: 0.45, ...TAB });
-        const res = (M) => (ejecutar(M, w).fin === 'acepta' ? 'acepta' : 'rechaza');
-        P.push(texto(550, 572, `figura literal: ${res(F)}   ·   corregida: ${res(C)}   ·   tabla anterior: ${res(T)}`, { tam: 15, color: GRIS }));
-        P.push(texto(550, 600, en0n1n(w) ? `«${w || 'ε'}» es de la forma 0ⁿ1ⁿ` : `«${w}» no es de la forma 0ⁿ1ⁿ`, { tam: 15, color: en0n1n(w) ? ORO : TEXTO }));
-        return P;
-      }
-      maquinaEnMarcha(P, C, e.estado.entrada, q(6) * ejecutar(C, e.estado.entrada).reglas.length, { tablaOp: TAB });
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>En el paso 6, prueba 0011 y 1: la figura literal rechaza la primera (que está en el lenguaje) y acepta la segunda (que no).</li><li>Prueba 0101 y 001011: la tabla de la parada anterior las acepta; esta máquina corregida, no.</li><li>Mientras corre, observa que las X crecen desde el centro hacia los lados.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Un mismo lenguaje admite muchas máquinas, igual que un problema admite muchos algoritmos. Esta tacha de otra forma: el primer 1 y el 0 que tiene justo a su izquierda, y así hacia afuera. El bloque de X crece desde el centro, y una cadena como 0101 lo rompe enseguida.' },
     { tipo: 'ejemplo', texto: 'La máquina corregida con 0011:', tabla: [['q0 salta los 0, tacha el primer 1', '0 0 X 1'], ['q2 va a la izquierda, tacha el 0', '0 X X 1'], ['q1 va a la derecha, tacha el 1', '0 X X X'], ['q2 va a la izquierda, tacha el 0', 'X X X X'], ['q1 llega al blanco; q3 comprueba a la izquierda', 'acepta']], cierre: 'Con 001, q1 llega al blanco y q3, hacia la izquierda, encuentra un 0: se traba, rechaza.' },

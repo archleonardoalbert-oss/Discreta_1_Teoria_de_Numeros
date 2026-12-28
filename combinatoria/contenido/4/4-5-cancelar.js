@@ -4,6 +4,7 @@ import { ev, mix } from '../../motor/tiempo.js';
 import { mcd, mod } from '../../nucleo/aritmetica.js';
 import { deParada } from '../tn/parada.js';
 import RETOS from './retos.js';
+import pelicula from './4-5-cancelar.pelicula.js';
 
 const R = String.raw;
 const D = deParada('4-5-cancelar');
@@ -33,27 +34,7 @@ export default {
   origen: 'El teorema de cancelación de la Conferencia 4 (ca ≡ cb (n) ⇒ a ≡ b (n/d), d = (c, n)), sus corolarios para (c, n) = 1 y p primo, y las propiedades fuertes.',
   pregunta: '$2 \\cdot 1 \\equiv 2 \\cdot 4 \\pmod 6$, porque 2 y 8 caen en la misma hora. ¿Se puede «tachar el 2» y decir que $1 \\equiv 4 \\pmod 6$?',
   puente: 'Si la multiplicación por $a$ es una baraja, se puede comparar el producto de antes y el de después. Es la idea del pequeño teorema de Fermat.',
-  escena: {
-    id: 'cancelar', W: 1100, H: 620,
-    entradas: [{ id: 'n', etiqueta: 'horas $n$', min: 2, max: 12, valor: 6 }, { id: 'c', etiqueta: '$c$', min: 1, max: 11, valor: 2 }],
-    pasos: [
-      { dur: 3000, texto: 'Arriba, las horas $x$ del reloj de $n$. Abajo, a dónde van al multiplicarlas por $c$.' },
-      { dur: 5200, texto: 'Si $(c, n) = 1$, cada hora llega a un sitio distinto: es una <span class="o">baraja</span>. Entonces de $cx$ se puede volver a $x$ sin dudas: <b>se puede cancelar</b>. Si $(c, n) = d > 1$, las horas <span class="r">chocan</span> de $d$ en $d$: de $ca \\equiv cb$ no se puede saber si $a \\equiv b$.' },
-      { dur: 4400, texto: 'El caso de la pregunta: $2 \\cdot 1$ y $2 \\cdot 4$ chocan en la hora 2. $1 \\not\\equiv 4 \\pmod 6$, pero <span class="o">$1 \\equiv 4 \\pmod 3$</span>: se puede cancelar dividiendo también el módulo entre $d = (2, 6) = 2$.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const P = [];
-      const [n, c] = paso === 2 ? [6, 2] : [e.n, Math.min(e.c, e.n - 1) || 1], d = mcd(c, n);
-      const k = filas(P, c, n, paso === 0 ? 0 : paso === 1 ? q(1) : 1, { alfa: ev(q(0), 0, 0.4) });
-      if (paso === 1 && q(1) > 0.9) P.push(tex(550, 540, d === 1 ? R`(${c}, ${n}) = 1:\ \text{baraja, se cancela}` : R`(${c}, ${n}) = ${d}:\ \text{choques de } ${d} \text{ en } ${d}`, { clave: `b${c}${n}`, tam: 24, color: d === 1 ? ORO : ROJO, brillo: 8 }));
-      if (paso === 2) {
-        P.push(texto(550, 90, '1 y 4 van a parar a la hora 2', { tam: 18, color: ROJO, alfa: ev(q(2), 0.1, 0.4) }));
-        P.push(tex(550, 540, R`2\cdot 1 \equiv 2 \cdot 4 \pmod 6 \;\Rightarrow\; 1 \equiv 4 \pmod{\tfrac{6}{2}}`, { clave: 'c614', tam: 26, color: ORO, brillo: 10, alfa: Math.max(0.001, ev(q(2), 0.4, 0.8)) }));
-      }
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Con $n$ primo, cualquier $c$ entre 1 y $n - 1$ da una baraja.</li><li>Con $n = 12$, prueba $c = 5$ (baraja) y $c = 4$ (choques de 4 en 4).</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Multiplicar por $c$ en el reloj de $n$ es una baraja (no se pierde información) cuando $(c, n) = 1$, y entonces se puede cancelar $c$. Si comparten un factor $d$, varias horas van al mismo sitio, y solo se puede cancelar dividiendo el módulo entre $d$.' },
     { tipo: 'ejemplo', texto: 'Módulo 6:', tabla: [['× 5', '0 5 4 3 2 1: baraja'], ['× 2', '0 2 4 0 2 4: choques de 2'], ['2 · 1 ≡ 2 · 4', 'pero 1 ≢ 4 (mod 6)'], ['Cancelando bien', '1 ≡ 4 (mod 3)']], cierre: 'Con $p$ primo y $p \\nmid c$, siempre se puede cancelar.' },
