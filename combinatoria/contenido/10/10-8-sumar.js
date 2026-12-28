@@ -5,6 +5,7 @@ import { maquinaEnMarcha } from '../../motor/cinta.js';
 import { contenido, ejecutar } from '../../nucleo/turing.js';
 import { SUMA_UNO, SUMA_XY } from './maquinas.js';
 import RETOS from './retos.js';
+import pelicula from './10-8-sumar.pelicula.js';
 
 const R = String.raw;
 const DUR = 620;
@@ -17,58 +18,7 @@ export default {
   origen: 'Las máquinas 3 y 4 de la Conferencia 9 (versión 1): f(x) = x + 1 y f(x, y) = x + y, con los números escritos como palotes.',
   pregunta: 'Una máquina de Turing también puede <em>calcular</em>: lo que deja escrito en la cinta al terminar es la respuesta. ¿Cómo se suma con una máquina que solo cambia un símbolo cada vez?',
   puente: 'Sumar en unario es casi no hacer nada. El ejercicio que la conferencia deja abierto exige mover información de un extremo al otro: rotar una cadena.',
-  escena: {
-    id: 'sumar', W: 1100, H: 620,
-    entradas: [
-      { id: 'x', etiqueta: '$x$', min: 0, max: 6, valor: 3 },
-      { id: 'y', etiqueta: '$y$ (pasos 4 a 6)', min: 0, max: 4, valor: 2 },
-    ],
-    pasos: [
-      { dur: 3600, texto: 'Para calcular con una máquina hay que escribir los números en la cinta. La conferencia usa <b>unario</b>: el número $x$ son $x$ unos seguidos, como palotes. $3 = 111$.' },
-      { dur: (e) => (ejecutar(SUMA_UNO, uno(e)).reglas.length + 2) * DUR, texto: '$f(x) = x + 1$: en $q_0$ avanza sobre los unos sin tocarlos y, en el primer blanco, <span class="o">escribe un 1</span> y se detiene en $q_1$.' },
-      { dur: 3000, texto: 'La respuesta es lo que queda en la cinta: cuenta los unos. Había $x$, ahora hay <span class="o">$x + 1$</span>.' },
-      { dur: 3600, texto: 'Para $f(x, y) = x + y$ la entrada son dos números: $x$ unos, un <span class="r">0 como separador</span> y $y$ unos. $3 + 2$ se escribe 111 0 11.' },
-      { dur: (e) => (ejecutar(SUMA_XY, dos(e)).reglas.length + 2) * DUR, texto: 'El truco: convierte el separador en un 1 (ahora hay $x + y + 1$ unos, todos juntos), va hasta el final y <span class="r">borra el último</span>. Quedan $x + y$.' },
-      { dur: 3000, texto: 'Mueve $x$ y $y$ con los deslizadores y repite. ¿Funciona si $y = 0$? ¿Y si los dos son 0?' },
-    ],
-    primitivas({ q, paso, e }) {
-      const P = [];
-      if (paso === 0) {
-        [[3, '111'], [5, '11111'], [0, '(nada)']].forEach(([n, u], i) => {
-          const y = 180 + i * 120, a = ev(q(0), i * 0.25, i * 0.25 + 0.35);
-          P.push(texto(300, y, String(n), { tam: 40, color: ORO, alfa: a, brillo: 8 }));
-          P.push(texto(380, y, '=', { tam: 28, color: GRIS, alfa: a }));
-          for (let k = 0; k < n; k++) P.push(luz(450 + k * 48, y, { r: 9, color: VIOLETA, alfa: a, brillo: 12 }));
-          P.push(texto(450 + Math.max(n, 1) * 48 + 60, y, u, { tam: 22, mono: true, color: VIOLETA, alfa: a, ancla: 'l' }));
-        });
-        P.push(texto(550, 560, 'Escribir x ocupa x casillas: es lento, pero muy fácil de manipular.', { tam: 15, color: GRIS, alfa: ev(q(0), 0.8, 1) }));
-        return P;
-      }
-      if (paso === 1 || paso === 2) {
-        const w = uno(e), ins = maquinaEnMarcha(P, SUMA_UNO, w, paso === 1 ? q(1) * ejecutar(SUMA_UNO, w).reglas.length : 1e9, { tablaOp: TAB });
-        if (paso === 2) {
-          const n = contenido(ins.conf.cintas[0], '*').length, a = ev(q(2), 0.2, 0.6);
-          P.push(tex(550, 250, R`f(${e.x}) = ${e.x} + 1 = ${n}`, { clave: `r1${e.x}`, tam: 30, color: ORO, brillo: 10, alfa: Math.max(0.001, a) }));
-        }
-        return P;
-      }
-      if (paso === 3) {
-        const w = dos({ x: 3, y: 2 });
-        maquinaEnMarcha(P, SUMA_XY, w, 0, { alfa: ev(q(3), 0, 0.4), tablaOp: TAB, conGrafo: false, conTabla: false });
-        P.push(texto(550 - 1.5 * 54 - 54, 190, 'x = 3', { tam: 18, color: VIOLETA, alfa: ev(q(3), 0.3, 0.6) }));
-        P.push(texto(550 + 0 * 54, 190, 'separador', { tam: 16, color: ROSA, alfa: ev(q(3), 0.5, 0.8) }));
-        P.push(texto(550 + 1.5 * 54 + 27, 190, 'y = 2', { tam: 18, color: VIOLETA, alfa: ev(q(3), 0.6, 0.9) }));
-        return P;
-      }
-      const w = dos(e), ins = maquinaEnMarcha(P, SUMA_XY, w, paso === 4 ? q(4) * ejecutar(SUMA_XY, w).reglas.length : 1e9, { tablaOp: TAB });
-      if (ins.terminado) {
-        const n = contenido(ins.conf.cintas[0], '*').length, a = paso === 4 ? ev(q(4), 0.9, 1) : 1;
-        P.push(tex(550, 250, R`f(${e.x}, ${e.y}) = ${e.x} + ${e.y} = ${n}`, { clave: `r2${e.x}${e.y}`, tam: 30, color: ORO, brillo: 10, alfa: Math.max(0.001, a) }));
-      }
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Cambia $x$ y vuelve a ejecutar: la máquina da siempre $x + 1$ pasos y escribe un 1 al final.</li><li>Con $y = 0$, el separador convertido en 1 es justo el que se borra al final.</li><li>Fíjate en que ninguna de las dos máquinas «sabe» sumar: solo mueven palotes. En unario, sumar es pegar.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Una máquina calcula una función cuando, al detenerse, deja la respuesta escrita en la cinta. En unario las cuentas se vuelven manipulaciones de palotes: sumar 1 es añadir un palote al final, y sumar dos números es pegarlos quitando el separador.' },
     { tipo: 'ejemplo', texto: 'La suma 3 + 2:', tabla: [['Entrada', '1 1 1 0 1 1'], ['Tras cambiar el 0 por 1', '1 1 1 1 1 1'], ['Tras borrar el último 1', '1 1 1 1 1'], ['Respuesta', '5 unos: 5']], cierre: 'Con 0 + 0 la entrada es solo «0»: se convierte en 1, se borra, y la cinta queda vacía: 0.' },

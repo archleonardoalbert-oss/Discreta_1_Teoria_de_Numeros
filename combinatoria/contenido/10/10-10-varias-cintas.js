@@ -5,6 +5,7 @@ import { cinta, cintaEditable, editarEntrada, grafo, maquinaEnMarcha } from '../
 import { ejecutar } from '../../nucleo/turing.js';
 import { PALINDROMO_LITERAL as L, PALINDROMO as F } from './maquinas.js';
 import RETOS from './retos.js';
+import pelicula from './10-10-varias-cintas.pelicula.js';
 
 const DUR = 560;
 const dur = (M, w) => (ejecutar(M, w).reglas.length + 2) * DUR;
@@ -39,61 +40,7 @@ export default {
   origen: 'Las variantes de la Conferencia 9 (versión 2): máquinas multicinta y no deterministas, y su ejemplo de los palíndromos con dos cintas.',
   pregunta: 'Si a una máquina le das dos cintas, o la dejas elegir entre varios caminos a la vez, ¿puede reconocer lenguajes que una máquina normal no puede?',
   puente: 'Has terminado el Libro X. El Libro XI cumple la promesa de esta conferencia: el problema de la parada.',
-  escena: {
-    id: 'varias-cintas', W: 1100, H: 620,
-    estadoInicial: () => ({ entrada: 'abba' }),
-    alClic(e, pos, { paso }) { return paso === 6 ? (editarEntrada(e, pos, { alfabeto: 'ab', maxLargo: 8 }) ? true : false) : false; },
-    pasos: [
-      { dur: 3600, texto: 'Una <b>máquina multicinta</b> tiene varias cintas, cada una con su propio cabezal. En cada paso lee un símbolo de cada cinta, escribe en cada una y mueve cada cabezal por separado.' },
-      { dur: () => dur(L, 'ab'), texto: 'La máquina de la conferencia para palíndromos: va al final de la cinta 1, copia la entrada <em>al revés</em> en la cinta 2 y luego compara. Con <span class="v">ab</span>, que no es palíndromo… <span class="rj">acepta</span>.' },
-      { dur: 4600, texto: '¿Por qué? La cinta 2 guarda la entrada al revés: <span class="v">ba</span>. La tabla la recorre de derecha a izquierda (−1), y leer al revés algo que ya está al revés da la entrada original. <span class="r">Compara la cadena consigo misma</span>: acepta todo.' },
-      { dur: () => dur(F, 'abba'), texto: 'La corrección: un estado nuevo, $q_1\'$, <span class="o">rebobina la cinta 2</span> hasta su principio, y la comparación avanza las dos cintas hacia la derecha (+1, +1). Ahora el primer símbolo se compara con el último. Con <span class="v">abba</span>: acepta.' },
-      { dur: () => dur(F, 'aab'), texto: 'Con <span class="v">aab</span>: compara a con b en la primera casilla, no hay regla y <span class="rj">rechaza</span>.' },
-      { dur: 5200, texto: 'Una <b>máquina no determinista</b> puede tener varias reglas para el mismo estado y símbolo: el cómputo se ramifica en un árbol. Acepta si <em>alguna</em> rama acepta. Una determinista puede recorrer el árbol nivel a nivel, así que <b>no ganan poder</b>: reconocen los mismos lenguajes.' },
-      { dur: 1800, texto: 'Escribe una cadena de a y b con clics; debajo ves qué responde cada versión de la máquina.' },
-      { dur: (e) => dur(F, e.estado.entrada), texto: 'Tu cadena en la máquina corregida.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const P = [];
-      if (paso === 0) {
-        const a = ev(q(0), 0, 0.4), u = ev(q(0), 0.4, 0.9);
-        cinta(P, { 0: 'a', 1: 'b', 2: 'b' }, { y: 150, centro: 1 + u, cab: 1 + u, blanco: '$', alfa: a, etiqueta: 'cinta 1', ancho: 900, x0: 590, cabArriba: false, estado: 'q' });
-        cinta(P, { 0: 'b' }, { y: 330, centro: 0, cab: -u, blanco: '$', alfa: a, etiqueta: 'cinta 2', ancho: 900, x0: 590, cabArriba: false });
-        P.push(texto(590, 520, 'un paso: (q, a, b) → (q′, escribe en 1, escribe en 2, mueve 1, mueve 2)', { tam: 16, color: GRIS, alfa: ev(q(0), 0.6, 1) }));
-        return P;
-      }
-      if (paso === 1) { maquinaEnMarcha(P, L, 'ab', q(1) * ejecutar(L, 'ab').reglas.length, OP); if (q(1) > 0.97) P.push(texto(550, 575, '¡ab no es un palíndromo!', { tam: 18, color: ROJO, brillo: 10 })); return P; }
-      if (paso === 2) {
-        const a = ev(q(2), 0, 0.3);
-        cinta(P, { 0: 'a', 1: 'b' }, { y: 150, centro: 1, blanco: '$', alfa: a, etiqueta: 'cinta 1', ancho: 900, x0: 590 });
-        cinta(P, { [-1]: 'b', 0: 'a' }, { y: 330, centro: 1, blanco: '$', alfa: a, etiqueta: 'cinta 2', ancho: 900, x0: 590 });
-        const u1 = ev(q(2), 0.3, 0.6), u2 = ev(q(2), 0.6, 0.9);
-        P.push(trazo([[590 - 54 - 20, 210], [590 + 0 + 20, 210]], { color: CIAN, ancho: 2, alfa: u1, hasta: u1 }));
-        P.push(texto(590 - 27, 235, 'la cinta 1 se lee →', { tam: 14, color: CIAN, alfa: u1 }));
-        P.push(trazo([[590 - 54 + 20, 390], [590 - 108 - 20, 390]], { color: ROSA, ancho: 2, alfa: u1, hasta: u1 }));
-        P.push(texto(590 - 81, 415, 'la cinta 2 se lee ←: «a b»', { tam: 14, color: ROSA, alfa: u1 }));
-        P.push(texto(550, 510, 'a = a, b = b: siempre coinciden, sea o no palíndromo', { tam: 17, color: ROJO, alfa: u2, brillo: 6 }));
-        return P;
-      }
-      if (paso === 3 || paso === 4) {
-        const w = paso === 3 ? 'abba' : 'aab';
-        maquinaEnMarcha(P, F, w, q(paso) * ejecutar(F, w).reglas.length, { ...OP, grafoOp: { tam: 12, marcadas: paso === 3 ? ["q1|$|$", "q1'|a|$", "q1'|b|$", 'q2|a|a', 'q2|b|b'] : [], colorMarca: ORO, brilloMarca: 0.5 } });
-        return P;
-      }
-      if (paso === 5) { arbol(P, q(5), 1); P.push(texto(550, 590, 'una determinista recorre el árbol nivel a nivel: tarda más, pero llega a la misma respuesta', { tam: 15, color: GRIS, alfa: ev(q(5), 0.85, 1) })); return P; }
-      if (paso === 6) {
-        const w = e.estado.entrada;
-        cintaEditable(P, F, w); grafo(P, F, { alfa: 0.45, tam: 12 });
-        const res = (M) => (ejecutar(M, w).fin === 'acepta' ? 'acepta' : 'rechaza');
-        P.push(texto(550, 572, `la tabla de la conferencia: ${res(L)}   ·   la corregida: ${res(F)}`, { tam: 16, color: res(L) === res(F) ? GRIS : ROJO }));
-        P.push(texto(550, 600, esPal(w) ? `«${w || 'ε'}» es un palíndromo` : `«${w}» no es un palíndromo`, { tam: 15, color: esPal(w) ? ORO : TEXTO }));
-        return P;
-      }
-      maquinaEnMarcha(P, F, e.estado.entrada, q(7) * ejecutar(F, e.estado.entrada).reglas.length, OP);
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>En el paso 7, cualquier cadena que no sea palíndromo hace discrepar a las dos versiones: la de la conferencia acepta todo.</li><li>Mientras corre, mira los dos cabezales: en la copia se mueven en direcciones opuestas; en la comparación corregida, en la misma.</li><li>En el paso 6, la rama de oro es la que acepta: basta una.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Dar más cintas o permitir elegir hace las máquinas más cómodas de diseñar, pero no más poderosas: todo lo que hacen se puede simular con una sola cinta y sin elecciones, aunque con más pasos. Es un primer indicio de la tesis de Church-Turing (Libro XI).' },
     { tipo: 'ejemplo', texto: 'La máquina corregida con abba:', tabla: [['Ir al final de la cinta 1', 'q0'], ['Copiar al revés en la cinta 2', 'q1: cinta 2 = a b b a'], ['Rebobinar la cinta 2', "q1'"], ['Comparar casilla a casilla, las dos hacia la derecha', 'q2: a=a, b=b, b=b, a=a'], ['Blanco en las dos', 'q3: acepta']], cierre: 'Con aab, la cinta 2 queda b a a, y q2 compara a con b: se traba.' },

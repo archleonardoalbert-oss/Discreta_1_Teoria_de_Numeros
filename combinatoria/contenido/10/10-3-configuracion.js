@@ -5,6 +5,7 @@ import { cinta, colorSimbolo } from '../../motor/cinta.js';
 import { ejecutar } from '../../nucleo/turing.js';
 import { TERMINA_A as M } from './maquinas.js';
 import RETOS from './retos.js';
+import pelicula from './10-3-configuracion.pelicula.js';
 
 const R = String.raw;
 export const CADENAS = ['abba', 'abab', 'ba', 'b', ''];
@@ -27,59 +28,7 @@ export default {
   origen: 'Configuración, el paso ⊢, el ⊢* de «después de un número finito de pasos» y la definición de aceptar, de la Conferencia 9.',
   pregunta: 'Si paras una máquina a mitad de cálculo y le sacas una foto, ¿qué datos necesitas apuntar para poder seguir exactamente desde ahí mañana?',
   puente: 'Ya sabes leer una ejecución entera. En la próxima parada, la máquina que reconoce las cadenas que terminan en a, en marcha, con su grafo y su tabla.',
-  escena: {
-    id: 'configuracion', W: 1100, H: 620,
-    entradas: [{ id: 'c', etiqueta: 'entrada (paso 4): abba · abab · ba · b · ε', min: 0, max: CADENAS.length - 1, valor: 0 }],
-    pasos: [
-      { dur: 3600, texto: 'Una foto de la máquina necesita tres datos: el <span class="c">estado</span> $q$, el <span class="v">contenido de la cinta</span> $c$ y la <span class="o">posición</span> $i$ del cabezal. Esa terna $(q, c, i)$ es una <b>configuración</b>.' },
-      { dur: 4200, texto: 'Un paso transforma una configuración en otra, y se escribe $\\vdash$. Si $\\delta(q, S_i) = (q\', S, D)$, se cambia $S_i$ por $S$, el estado pasa a $q\'$ y la posición sube de $i$ a $i + 1$.' },
-      { dur: 7000, texto: 'Una ejecución entera es una cadena de pasos: $C_0 \\vdash C_1 \\vdash C_2 \\vdash \\cdots$. Apiladas, las fotos forman un <b>diagrama espacio-tiempo</b>: la cinta va a lo ancho y el tiempo hacia abajo.' },
-      { dur: 3600, texto: '$\\vdash^*$ significa «después de un número finito de pasos». La máquina <b>reconoce</b> $w$ si $(q_0, w, 1) \\vdash^* (q, S, i)$ con $q \\in F$ y sin regla para $\\delta(q, S_i)$: <span class="o">se traba en un estado final</span>.' },
-      { dur: 6000, texto: 'Elige la entrada con el deslizador y mira su diagrama. Si la última foto tiene un estado final, la cadena es aceptada; si no, rechazada.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const P = [];
-      if (paso === 0) {
-        const r = ejecutar(M, 'abba'), conf = r.confs[3], a = ev(q(0), 0, 0.4);
-        cinta(P, conf.cintas[0], { y: 220, centro: 2, cab: conf.cab[0], estado: conf.q, blanco: M.blanco, alfa: a, indices: true });
-        const ap = (i) => ev(q(0), 0.3 + i * 0.18, 0.5 + i * 0.18);
-        P.push(tex(550, 420, R`(\,{\color{#5fd4e8} q_0},\ {\color{#b48cff} abba},\ {\color{#f4d345} 4}\,)`, { clave: 'terna', tam: 40, color: TEXTO, alfa: Math.max(0.001, ev(q(0), 0.3, 0.6)) }));
-        [['estado q', CIAN, 380], ['contenido c', VIOLETA, 550], ['posición i', ORO, 710]].forEach(([t, c, x], i) => P.push(texto(x, 490, t, { tam: 15, color: c, alfa: ap(i) })));
-        P.push(texto(550, 560, 'Con estos tres datos se puede seguir la ejecución exactamente igual.', { tam: 15, color: GRIS, alfa: ev(q(0), 0.85, 1) }));
-      }
-      if (paso === 1) {
-        const r = ejecutar(M, 'abba'), c1 = r.confs[1], c2 = r.confs[2], u = ev(q(1), 0.3, 0.8);
-        fila(P, c1, 200, { x0: 400, resalta: true });
-        P.push(tex(550, 270, R`\vdash`, { clave: 'paso', tam: 34, color: ORO, alfa: Math.max(0.001, ev(q(1), 0.1, 0.3)) }));
-        fila(P, c2, 340, { x0: 400, alfa: u, resalta: true });
-        P.push(tex(550, 440, R`\delta(q_0, b) = (q_0, b, D):\quad (q_0,\ abba,\ 2) \vdash (q_0,\ abba,\ 3)`, { clave: 'ej', tam: 22, color: ORO, alfa: Math.max(0.001, ev(q(1), 0.5, 0.9)) }));
-        P.push(tex(550, 510, R`\delta(q, S_i) = (q', S, D) \;\Rightarrow\; (q, S_1 \ldots S_i \ldots S_n, i) \vdash (q', S_1 \ldots S \ldots S_n, i+1)`, { clave: 'gen', tam: 19, color: TEXTO, alfa: Math.max(0.001, ev(q(1), 0.7, 1)) }));
-      }
-      if (paso >= 2) {
-        const w = paso === 4 ? CADENAS[e.c] : 'abba', r = ejecutar(M, w), N = r.confs.length;
-        const dy = Math.min(48, 470 / N), vistos = paso === 2 || paso === 4 ? Math.max(1, Math.ceil(ev(q(paso), 0.05, 0.9) * N)) : N;
-        r.confs.slice(0, vistos).forEach((c, k) => {
-          const ult = k === N - 1 && vistos === N;
-          fila(P, c, 70 + k * dy, { alfa: k === vistos - 1 ? 1 : 0.8, final: ult ? r.fin : null, resalta: k === vistos - 1 && !ult, celda: 34, x0: 380 });
-          if (k > 0) P.push(texto(230, 70 + k * dy - dy / 2, '⊢', { tam: 15, color: GRIS }));
-          if (k < N - 1 && k < vistos - 1) {
-            const rg = r.reglas[k];
-            P.push(texto(670, 70 + k * dy + dy / 2, `δ(${rg.de}, ${rg.lee[0]}) = (${rg.q}, ${rg.escribe[0]}, ${{ [-1]: 'I', 1: 'D', 0: 'P' }[rg.mueve[0]]})`, { tam: 13, mono: true, color: GRIS, alfa: 0.9, ancla: 'l' }));
-          }
-        });
-        P.push(texto(380 + 3.5 * 34 - 34, 34, 'espacio →', { tam: 12, color: GRIS, espaciado: 1 }));
-        P.push(texto(140, 70 + Math.min(vistos, N) * dy / 2, 'tiempo ↓', { tam: 12, color: GRIS, espaciado: 1 }));
-        if (paso >= 3 && vistos === N) {
-          const ult = r.confs[N - 1], ok = r.fin === 'acepta', a = paso === 3 ? ev(q(3), 0.2, 0.6) : 1;
-          P.push(tex(730, 520, ok ? R`(q_0, ${w || '\varepsilon'}, 1) \vdash^* (${ult.q}, \ldots)` : R`(q_0, ${w || '\varepsilon'}, 1) \vdash^* (${ult.q}, \ldots)`, { clave: `fin${w}`, tam: 20, color: ok ? ORO : ROJO, alfa: Math.max(0.001, a) }));
-          P.push(texto(730, 560, ok ? `${ult.q} ∈ F y no hay regla: reconoce «${w}»` : `${ult.q} ∉ F: no reconoce «${w || 'ε'}»`, { tam: 16, color: ok ? ORO : ROJO, alfa: a, brillo: 6 }));
-          P.push(texto(730, 590, `${N - 1} pasos`, { tam: 14, color: GRIS, alfa: a }));
-        }
-      }
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>En el paso 5 cambia la entrada: el diagrama tiene una fila por paso, más la inicial.</li><li>Fíjate en que cada fila se obtiene de la anterior cambiando solo la casilla del cabezal, el estado y la posición.</li><li>Con la cadena vacía hay solo 2 fotos: la máquina lee el blanco, retrocede y se traba.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Una configuración es todo lo que hay que saber de la máquina en un instante: en qué estado está, qué hay escrito en la cinta y dónde está el cabezal. Una ejecución es la sucesión de configuraciones, cada una obtenida de la anterior con una regla.' },
     { tipo: 'ejemplo', texto: 'La máquina «termina en a» con la entrada ab:', tabla: [['C₀', '(q0, ab, posición 1)'], ['C₁', '(q0, ab, posición 2)'], ['C₂', '(q0, ab, posición 3): lee el blanco'], ['C₃', '(q1, ab, posición 2): lee b, sin regla']], cierre: '$C_0 \\vdash C_1 \\vdash C_2 \\vdash C_3$, y $C_3$ tiene un estado no final: no reconoce ab.' },

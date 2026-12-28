@@ -4,6 +4,7 @@ import { ev, mix } from '../../motor/tiempo.js';
 import { cinta, grafo, vista } from '../../motor/cinta.js';
 import { ejecutar } from '../../nucleo/turing.js';
 import RETOS from './retos.js';
+import pelicula from './10-7-aceptar.pelicula.js';
 
 const R = String.raw;
 /** Una máquina con los tres destinos: acepta si termina en a, rechaza la vacía y se queda corriendo si termina en b. */
@@ -41,48 +42,7 @@ export default {
   origen: 'Los tres destinos de una máquina, los criterios de aceptación por estado final y por parada, y las transformaciones entre ellos, de la Conferencia 9 (versión 2).',
   pregunta: 'Una máquina puede detenerse en un estado final, detenerse en uno que no lo es… o no detenerse nunca. ¿Cuándo decimos que «acepta»? ¿Y qué pasa con la que nunca para?',
   puente: 'Las máquinas no solo dicen sí o no: lo que dejan escrito en la cinta puede ser una respuesta. La próxima parada calcula sumas.',
-  escena: {
-    id: 'aceptar', W: 1100, H: 620,
-    pasos: [
-      { dur: 6500, texto: 'La misma máquina con tres entradas. Con <span class="v">ba</span> <span class="o">se detiene en un estado final</span>. Con la vacía <span class="rj">se detiene en uno que no lo es</span>. Con <span class="v">ab</span> entra en $q_3$ y corre a la derecha para siempre: <span class="r">no se detiene nunca</span>.' },
-      { dur: 3800, texto: '<b>Criterio de estado final</b>: acepta si se traba en un estado final. Si se traba en uno no final, <em>o si entra en un ciclo infinito</em>, la cadena se rechaza.' },
-      { dur: 4200, texto: '<b>Criterio de parada</b>: acepta si se detiene en algún momento, sin importar en qué estado. Con esta misma máquina, ahora también se aceptaría la vacía.' },
-      { dur: 5200, texto: 'De estado final a parada: donde la máquina se trababa en un estado <em>no final</em>, se añade una flecha a un estado nuevo $q_\\infty$ que <span class="r">da vueltas para siempre</span>. Así, «parar» pasa a significar exactamente «parar en un final».' },
-      { dur: 5200, texto: 'De parada a estado final: todos los puntos donde la máquina se traba se mandan a un estado nuevo $q_F$, el único final. Así, «llegar a un final» significa exactamente «parar». Los dos criterios reconocen los mismos lenguajes.' },
-      { dur: 4600, texto: 'Lo que <b>no</b> se puede garantizar: convertir una máquina que acepta por parada en otra que <em>se detenga siempre</em>, rechazando en un estado no final lo que no acepta. El carril de abajo sigue sin parar. De aquí sale el <b>problema de la parada</b>, la próxima conferencia.' },
-    ],
-    primitivas({ q, paso }) {
-      const P = [];
-      if (paso <= 2) {
-        const crit = paso === 2 ? 'parada' : 'final', t = paso === 0 ? q(0) : 1;
-        CARRILES.forEach(({ w, y }) => carril(P, TRES, w, y, t, { criterio: crit, alfa: paso === 0 ? 1 : 0.95 }));
-        grafo(P, TRES, { alfa: 0.9, tam: 12 });
-        if (paso >= 1) {
-          const a = ev(q(paso), 0.1, 0.5);
-          P.push(caja(640, 450, 420, 130, { color: paso === 1 ? CIAN : ORO, radio: 14, alfa: a, alfaRelleno: 0.05 }));
-          P.push(texto(850, 476, paso === 1 ? 'CRITERIO DE ESTADO FINAL' : 'CRITERIO DE PARADA', { tam: 13, color: paso === 1 ? CIAN : ORO, espaciado: 1.5, alfa: a }));
-          const filas = paso === 1 ? [['para en final', 'acepta', ORO], ['para en no final', 'rechaza', ROJO], ['no para', 'rechaza', ROJO]] : [['para en final', 'acepta', ORO], ['para en no final', 'acepta', ORO], ['no para', 'rechaza', ROJO]];
-          filas.forEach(([c, v, col], i) => { P.push(texto(700, 506 + i * 24, c, { tam: 14, color: TEXTO, alfa: a, ancla: 'l' })); P.push(texto(1000, 506 + i * 24, v, { tam: 14, color: col, alfa: a, ancla: 'r' })); });
-        }
-        return P;
-      }
-      if (paso === 3 || paso === 4) {
-        const M = paso === 3 ? A_PARADA : A_FINAL, crit = paso === 3 ? 'parada' : 'final';
-        const marcadas = paso === 3 ? ['q1|*', 'q∞|*'] : ['q1|*', 'q2|a'];
-        CARRILES.forEach(({ w, y }) => carril(P, M, w, y, ev(q(paso), 0.25, 1), { criterio: crit }));
-        grafo(P, M, { marcadas, colorMarca: paso === 3 ? ROSA : ORO, brilloMarca: ev(q(paso), 0, 0.3), tam: 12 });
-        P.push(texto(860, 560, paso === 3 ? 'nuevo: q∞, un ciclo sin salida' : 'nuevo: qF, el único estado final', { tam: 14, color: paso === 3 ? ROSA : ORO, alfa: ev(q(paso), 0.1, 0.3) }));
-        return P;
-      }
-      CARRILES.forEach(({ w, y }, i) => carril(P, TRES, w, y, 1, { criterio: 'parada', alfa: i === 2 ? 1 : 0.35 }));
-      const a = ev(q(5), 0.3, 0.7);
-      P.push(texto(820, 300, '¿se puede saber, de antemano,', { tam: 18, color: TEXTO, alfa: a }));
-      P.push(texto(820, 330, 'que este carril nunca va a parar?', { tam: 18, color: TEXTO, alfa: a }));
-      P.push(texto(820, 380, 'En general, no.', { tam: 22, color: ROSA, alfa: ev(q(5), 0.6, 0.9), brillo: 10 }));
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>En el paso 1, el carril de abajo nunca termina: el contador de pasos se detiene solo porque la escena deja de mirar, no porque la máquina pare.</li><li>En los pasos 4 y 5, las flechas nuevas aparecen resaltadas en el grafo de la derecha.</li><li>Compara el carril de la cadena vacía en los pasos 4 y 5: en uno se queda dando vueltas y en el otro acepta.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Con una entrada, a una máquina le pasa una de tres cosas: se detiene en un estado final, se detiene en uno no final, o no se detiene nunca. Los dos criterios de aceptación reparten esos tres destinos de forma distinta, pero cualquier máquina de un criterio se puede convertir en una del otro que acepte lo mismo.' },
     { tipo: 'ejemplo', texto: 'La máquina de la escena:', tabla: [['«ba»', 'para en q2 (final)'], ['«ε»', 'para en q1 (no final)'], ['«ab»', 'no para nunca (q3 avanza sin fin)']], cierre: 'Por estado final acepta solo «ba». Por parada aceptaría «ba» y «ε».' },

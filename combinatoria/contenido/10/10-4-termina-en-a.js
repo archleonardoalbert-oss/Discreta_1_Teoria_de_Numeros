@@ -5,6 +5,7 @@ import { cintaEditable, editarEntrada, grafo, maquinaEnMarcha, tabla } from '../
 import { ejecutar } from '../../nucleo/turing.js';
 import { TERMINA_A as M } from './maquinas.js';
 import RETOS from './retos.js';
+import pelicula from './10-4-termina-en-a.pelicula.js';
 
 const R = String.raw;
 const DUR_PASO = 1050;
@@ -16,41 +17,7 @@ export default {
   origen: 'La primera máquina de la Conferencia 9: reconoce las cadenas sobre {a, b} que terminan en a.',
   pregunta: 'Una máquina que solo puede mirar una casilla a la vez, ¿cómo sabe si una cadena termina en <span class="v">a</span>, si no sabe dónde termina?',
   puente: 'Esta máquina solo lee. La siguiente escribe: tacha símbolos para contar, y así reconoce $0^n1^n$, algo que sin escribir no se puede.',
-  escena: {
-    id: 'termina-a', W: 1100, H: 620,
-    estadoInicial: () => ({ entrada: 'abba' }),
-    alClic(e, pos, { paso }) { return paso === 3 ? (editarEntrada(e, pos, { alfabeto: M.alfabeto }) ? true : false) : false; },
-    pasos: [
-      { dur: 3600, texto: 'Arriba, la <span class="c">cinta</span> con la entrada <span class="v">abba</span> y, bajo ella, el <span class="o">cabezal</span> con su estado. Abajo, la misma máquina dos veces: como grafo (cada flecha es una regla) y como tabla.' },
-      { dur: () => durEjec('abba'), texto: 'En marcha. En $q_0$ avanza a la derecha sin tocar nada, lea a o b. Al pisar el blanco <span class="c">∗</span> sabe que se pasó: retrocede una casilla y pasa a $q_1$. En $q_1$, si lee a, entra en $q_2$.' },
-      { dur: () => durEjec('abab'), texto: 'Con <span class="v">abab</span>: retrocede hasta la última letra, pero es una b, y $q_1$ no tiene regla para b. La máquina <span class="rj">se traba en un estado que no es final</span>: rechaza.' },
-      { dur: 1800, texto: 'Ahora escribe tú la cadena: haz clic en una casilla para cambiar su letra, en <span class="o">+</span> para añadir una y en ⌫ para borrar la última. Luego pulsa ▶.' },
-      { dur: (e) => durEjec(e.estado.entrada), texto: 'Tu cadena, en marcha. La máquina acepta exactamente las que terminan en a. ¿Qué pasa con la cadena vacía?' },
-    ],
-    primitivas({ q, paso, e }) {
-      const P = [], tablaOp = { x: 760, y: 250, ancho: 300, alto: 160 };
-      if (paso === 0) {
-        const a = ev(q(0), 0, 0.5);
-        maquinaEnMarcha(P, M, 'abba', 0, { alfa: a, tablaOp });
-        P.push(texto(550, 30, 'CINTA', { tam: 12, color: CIAN, espaciado: 2, alfa: ev(q(0), 0.2, 0.5) }));
-        P.push(texto(380, 250, 'GRAFO DE ESTADOS', { tam: 12, color: GRIS, espaciado: 2, alfa: ev(q(0), 0.4, 0.7) }));
-        P.push(texto(910, 222, 'TABLA DE TRANSICIONES', { tam: 12, color: GRIS, espaciado: 2, alfa: ev(q(0), 0.5, 0.8) }));
-        return P;
-      }
-      if (paso === 3) {
-        cintaEditable(P, M, e.estado.entrada);
-        grafo(P, M, { alfa: 0.5 }); tabla(P, M, { alfa: 0.5, ...tablaOp });
-        const w = e.estado.entrada;
-        P.push(texto(550, 596, w.endsWith('a') ? `«${w}» termina en a: debería aceptarla` : `«${w || 'ε'}» no termina en a: debería rechazarla`, { tam: 16, color: w.endsWith('a') ? ORO : ROJO, alfa: 0.9 }));
-        return P;
-      }
-      const w = paso === 1 ? 'abba' : paso === 2 ? 'abab' : e.estado.entrada;
-      const ins = maquinaEnMarcha(P, M, w, q(paso) * ejecutar(M, w).reglas.length, { tablaOp });
-      P.push(texto(1060, 40, `paso ${ins.k}`, { tam: 14, color: GRIS, ancla: 'r' }));
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>En el paso 4 escribe cadenas con clics y ejecútalas en el paso 5. Prueba <span class="v">a</span>, <span class="v">b</span>, <span class="v">bbba</span> y la cadena vacía.</li><li>Mira la tabla mientras corre: cada paso enciende exactamente una fila, la de (estado actual, símbolo leído).</li><li>Fíjate en que la máquina nunca escribe nada distinto de lo que lee.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'La máquina no sabe dónde termina la cadena, pero puede averiguarlo: avanza hasta que lee un blanco. Entonces sabe que la última letra está justo a su izquierda, retrocede una casilla y la mira.' },
     { tipo: 'ejemplo', texto: 'Con la entrada <b>ab</b>:', tabla: [['(q0, ab, posición 0)', 'lee a: sigue a la derecha'], ['(q0, ab, posición 1)', 'lee b: sigue a la derecha'], ['(q0, ab, posición 2)', 'lee ∗: retrocede y pasa a q1'], ['(q1, ab, posición 1)', 'lee b: no hay regla, se traba en q1 → rechaza']], cierre: 'Con <b>ba</b>, en q1 leería a, pasaría a q2 y se trabaría allí: q2 es final, acepta.' },
