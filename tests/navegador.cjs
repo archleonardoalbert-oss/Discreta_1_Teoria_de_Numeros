@@ -162,6 +162,21 @@ t('película: el viaje a un capítulo se corta al arrastrar la barra, al pausar 
   const toca = await estado();
   afirmar(toca.modo === 'tocar' && toca.p === 1 && !(await pg.evaluate(() => window.pagina.peli.tl.isActive())), `en «Tócalo» la película se movió al ${Math.round(toca.p * 100)} %`);
 });
+t('película: el botón de un capítulo no se mueve al pulsarlo, y un clic lento también cuenta', async (b, pg) => {
+  await abrir(pg, `${BASE_ARS}concepto.html?c=5-4-chino#mira`);
+  await pg.waitForSelector('.pelicula .peli-marca');
+  for (const i of [3, 1, 4, 2]) {
+    const r = await (await pg.$$('.peli-marca'))[i].boundingBox();
+    await pg.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await pg.waitForTimeout(250);
+    const x0 = await pg.$$eval('.peli-marca', (x, k) => x[k].getBoundingClientRect().x, i);
+    await pg.mouse.down(); await pg.waitForTimeout(350);
+    const x1 = await pg.$$eval('.peli-marca', (x, k) => x[k].getBoundingClientRect().x, i);
+    await pg.mouse.up(); await pg.waitForTimeout(1200);
+    afirmar(Math.abs(x1 - x0) < 3, `el botón ${i + 1} se desplaza ${Math.round(x1 - x0)} px al pulsarlo`);
+    const cap = await pg.evaluate(() => { const { tl, capitulos } = window.pagina.peli; return capitulos.filter(([, s]) => tl.time() >= s).length - 1; });
+    afirmar(cap === i, `se pulsó el capítulo ${i + 1} y está en el ${cap + 1}`);
+  }
+});
 // en dos mitades, para poder lanzarlas a la vez (cada una con su PUERTO)
 for (const mitad of [1, 2]) t(`películas, mitad ${mitad}: capítulos, leyenda que cambia, barra arrastrable y «Tócalo» sin errores`, async (b) => {
   const todas = (await import(path.join(RAIZ, 'combinatoria', 'contenido', 'catalogo.js'))).LIBROS.flatMap((l) => (l.paradas ?? []).map((p) => p.id));

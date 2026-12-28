@@ -789,7 +789,7 @@ button.secundario { background: none; border-color: var(--borde-2); color: var(-
 .peli-carril { position: relative; padding-top: 26px; min-width: 0; }
 .peli-carril input { width: 100%; margin: 0; }
 .peli-marcas { position: absolute; left: 0; right: 0; top: 0; height: 24px; }
-.peli-marca { position: absolute; top: 0; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 0 !important; background: none !important; border: 0 !important; }
+.peli-marca { position: absolute; top: 0; translate: -50% 0; display: flex; align-items: center; gap: 6px; padding: 0 !important; background: none !important; border: 0 !important; }
 .peli-marca span { width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; font: 600 11px/1 var(--mono, monospace); color: var(--tenue); border: 1px solid var(--borde-2); background: #0c0f20; transition: border-color .2s, color .2s; }
 .peli-marca em { display: none; font: 12px/1 var(--mono, monospace); font-style: normal; color: var(--oro); white-space: nowrap; background: #0a0c18; padding: 2px 5px; border-radius: 4px; }
 .peli-marca.vista span { color: var(--texto-2); border-color: #5fd4e866; }

@@ -5,7 +5,7 @@
 **Una biblioteca visual e interactiva para estudiar Matemática Discreta**
 Teoría de Números · Combinatoria · Máquinas de Turing y decidibilidad
 
-![Versión](https://img.shields.io/badge/versión-5.0.0-f4d345?style=flat-square)
+![Versión](https://img.shields.io/badge/versión-5.0.1-f4d345?style=flat-square)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-5fd4e8?style=flat-square)
 ![Sin conexión](https://img.shields.io/badge/funciona-sin%20internet-b48cff?style=flat-square)
 ![Pruebas](https://img.shields.io/badge/pruebas-409%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
@@ -56,13 +56,13 @@ dejaste**: la misma parada y la misma etapa, el mismo ejercicio o la misma pregu
 
 ### Con el ejecutable (recomendado)
 
-En la carpeta [`Ejecutables/`](Ejecutables) está la versión 5.0.0, con toda la web dentro:
+En la carpeta [`Ejecutables/`](Ejecutables) está la versión 5.0.1, con toda la web dentro:
 
 | Sistema | Archivo |
 |---|---|
-| Windows 10 u 11 (64 bits) | `curso_DiscretaI_y_computabilidad_v5.0.0.exe` |
-| Linux x86-64, cualquier distribución | `curso_DiscretaI_y_computabilidad_v5.0.0_linux` |
-| macOS 11 o posterior (Intel y Apple Silicon) | `curso_DiscretaI_y_computabilidad_v5.0.0_mac.dmg` |
+| Windows 10 u 11 (64 bits) | `curso_DiscretaI_y_computabilidad_v5.0.1.exe` |
+| Linux x86-64, cualquier distribución | `curso_DiscretaI_y_computabilidad_v5.0.1_linux` |
+| macOS 11 o posterior (Intel y Apple Silicon) | `curso_DiscretaI_y_computabilidad_v5.0.1_mac.dmg` |
 
 Un doble clic abre el navegador con la biblioteca, en los tres sistemas. El programa sirve las páginas solo a tu propio equipo
 (puerto 8840 o siguientes) y se cierra solo unos minutos después de cerrar la última pestaña. El progreso
@@ -71,7 +71,7 @@ de los retos se guarda en el navegador.
 - **Windows:** la primera vez aparece «Windows protegió su PC», porque el programa no está firmado. Pulsa
   «Más información» y luego «Ejecutar de todas formas».
 - **Linux:** si el doble clic no hace nada, dale permiso de ejecución con
-  `chmod +x curso_DiscretaI_y_computabilidad_v5.0.0_linux`.
+  `chmod +x curso_DiscretaI_y_computabilidad_v5.0.1_linux`.
 - **macOS:** abre el `.dmg` y haz doble clic en la app (o arrástrala a Aplicaciones). La primera vez macOS
   avisa de que no puede comprobar el desarrollador: pulsa «Aceptar», ve a *Ajustes del Sistema → Privacidad
   y seguridad* y elige «Abrir igualmente». En macOS 14 o anterior basta con clic derecho → Abrir.
@@ -242,6 +242,23 @@ Cada libro reúne las ideas de una conferencia en **paradas**. Cada parada se re
 | **Demuéstralo** | Cinco retos por parada para comprobar que la idea se entendió: varios casos, elige, verdadero o falso, ¿dónde falla? y demuestra. |
 | **Lo siguiente** | El puente hacia la próxima parada. |
 
+<div align="center">
+<img src="docs/videos/miralo.avif" alt="Vídeo de «Míralo»: la película del Teorema Chino avanza, se rebobina con la barra y salta a otro capítulo" width="860">
+<br>
+<sub><b>Míralo.</b> La película se rebobina con la barra y salta de capítulo con un clic.</sub>
+</div>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/videos/tocalo-permutar.avif" alt="Vídeo de «Tócalo»: se arrastran las letras de abcd hasta dcba y el camino se ilumina en un sólido de 24 vértices"></td>
+<td width="50%"><img src="docs/videos/tocalo-islas.avif" alt="Vídeo de «Tócalo»: se tienden puentes entre islas; el primero se cae y los otros tres resuelven el reto"></td>
+</tr>
+<tr>
+<td><b>Tócalo: permutaciones.</b> El reto es ir de <i>abcd</i> a <i>dcba</i> con los menos intercambios posibles. Cada intercambio recorre una arista del sólido.</td>
+<td><b>Tócalo: reducciones.</b> Un puente de PARADA a un problema decidible se derrumba. Los que llegan a las islas grises demuestran que también son indecidibles.</td>
+</tr>
+</table>
+
 ### Los retos de cada parada
 
 Los retos están pensados para repasar y confirmar, no para adivinar:
@@ -253,6 +270,12 @@ Los retos están pensados para repasar y confirmar, no para adivinar:
 | **Verdadero o falso** | Un bloque de afirmaciones parecidas entre sí; cada una muestra su porqué al corregir. |
 | **¿Dónde falla?** | Un razonamiento con un paso equivocado que hay que señalar. |
 | **Demuestra** | Una demostración con su solución modelo, paso a paso y con el porqué de cada paso. |
+
+<div align="center">
+<img src="docs/videos/retos.avif" alt="Vídeo de los retos: un caso mal contestado impide aprobar, se corrige, y después se busca el paso erróneo de una demostración" width="860">
+<br>
+<sub>Con un caso mal no se aprueba. Después, «¿Dónde falla?»: hay que encontrar el paso equivocado.</sub>
+</div>
 
 Cada respuesta de «varios casos» se contrasta en las pruebas con una fuerza bruta independiente.
 
@@ -370,10 +393,10 @@ motor/                     portada y redirección de los enlaces antiguos
 vendor/                    GSAP, KaTeX y fuentes, para funcionar sin conexión
 fuentes/                   PDF de las conferencias y clases prácticas de Teoría de Números
 empaquetar/                lanzador en Go y script de los ejecutables
-herramientas/              revisión automática de las películas y renderizado de páginas a PNG
+herramientas/              revisión de las películas, capturas y vídeos de este documento
 tests/                     pruebas unitarias (node:test) y de navegador (Chromium)
 Ejecutables/               versiones compiladas para Windows, Linux y macOS
-docs/capturas/             imágenes de este documento
+docs/                      imágenes y vídeos de este documento
 ```
 
 Una **película** es una línea de tiempo de GSAP que anima un objeto de estado, y una función `pintar` que dibuja
@@ -408,7 +431,7 @@ Comprueban, entre otras cosas:
 ### Ejecutables
 
 ```sh
-PYTHON_DMG=python-con-pycdlib empaquetar/construir.sh 5.0.0   # Go 1.22+, rsvg-convert, llvm-lipo, rcodesign
+PYTHON_DMG=python-con-pycdlib empaquetar/construir.sh 5.0.1   # Go 1.22+, rsvg-convert, llvm-lipo, rcodesign
 ```
 
 Genera el `.exe` de Windows, el binario de Linux y el `.dmg` de macOS (app universal, firmada ad-hoc), con la web dentro. Sirven solo en `127.0.0.1` y usan los
