@@ -3,6 +3,7 @@ import { caja, linea, luz, orbe, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import { combinaciones } from '../../nucleo/cuentas.js';
 import RETOS from './retos.js';
+import pelicula from './9-3-exactamente.pelicula.js';
 
 const R = String.raw;
 const M = 6;
@@ -19,69 +20,7 @@ export default {
   origen: 'La notación Sₖ, las dos formas del principio, y la generalización de la Conferencia 9: cuántos cumplen exactamente R propiedades (y al menos R).',
   pregunta: 'Inclusión-exclusión cuenta los que cumplen <em>al menos una</em> propiedad. ¿Se pueden contar los que cumplen <em>exactamente dos</em>? ¿Con qué signos?',
   puente: 'La conferencia aplica esta fórmula a un ejemplo con caminos en una cuadrícula. Es la próxima parada.',
-  escena: {
-    id: 'exactamente', W: 1100, H: 620,
-    entradas: [
-      { id: 't', etiqueta: 'propiedades de $x$: $t$', min: 0, max: 6, valor: 4 },
-      { id: 'R', etiqueta: '$R$', min: 0, max: 6, valor: 2 },
-    ],
-    pasos: [
-      { dur: 3400, texto: 'Hay $m = 6$ propiedades. Se sigue a un elemento $x$ que cumple $t$ de ellas. En $S_j$ (la suma de los $N$ de todas las elecciones de $j$ propiedades), $x$ se cuenta <span class="v">$\\binom{t}{j}$</span> veces: una por cada $j$ de sus propiedades.' },
-      { dur: 3400, texto: 'La fórmula $N(R) = S_R - \\binom{R+1}{1}S_{R+1} + \\binom{R+2}{2}S_{R+2} - \\cdots$ multiplica cada $S_j$ por el coeficiente <span class="c">$(-1)^{j-R}\\binom{j}{R}$</span>.' },
-      { dur: 3800, texto: 'Así que $x$ aporta la suma de los productos. Si $t < R$, todo es 0. Si $t = R$, solo queda $1 \\cdot 1 = $ <span class="o">1</span>. ¿Y si $t > R$?' },
-      { dur: 4800, texto: 'El paso clave es combinatorio: elegir $j$ de las $t$ propiedades y marcar $R$ de esas es lo mismo que marcar primero $R$ y completar con $j - R$ de las otras $t - R$. <span class="o">$\\binom{j}{R}\\binom{t}{j} = \\binom{t}{R}\\binom{t-R}{j-R}$</span>.' },
-      { dur: 3600, texto: 'Sale factor común $\\binom{t}{R}$ y queda una suma alternada de la fila $t - R$, que vale 0. <b>Solo cuentan los que cumplen exactamente $R$.</b>' },
-    ],
-    primitivas({ q, paso, e }) {
-      const t = e.t, Rr = e.R, P = [], ap0 = ev(q(0), 0, 0.4);
-      // las propiedades de x
-      for (let i = 0; i < M; i++) {
-        const on = i < t, x = 330 + i * 80;
-        P.push(caja(x - 30, 60, 60, 34, { color: on ? CIAN : GRIS, radio: 10, alfa: ap0 * (on ? 1 : 0.5), alfaRelleno: on ? 0.1 : 0.02, brillo: on ? 10 : 0 }));
-        P.push(texto(x, 77, `P${i + 1}`, { tam: 15, color: on ? CIAN : GRIS, alfa: ap0 }));
-        if (on) P.push(linea([200, 77], [x - 30, 77], { color: CIAN, ancho: 0.8, alfa: ap0 * 0.25 }));
-      }
-      P.push(orbe(160, 77, 'x', { color: ORO, alfa: ap0, brillo: 20 }));
-      P.push(texto(160, 115, `cumple ${t}`, { tam: 13, color: GRIS, alfa: ap0 }));
-      // la tabla
-      const filas = [{ y: 215, nombre: 'veces en Sⱼ', col: VIOLETA, desde: 0 }, { y: 280, nombre: 'coeficiente', col: CIAN, desde: 1 }, { y: 345, nombre: 'producto', col: ORO, desde: 2 }];
-      for (let j = 0; j <= M; j++) P.push(tex(colX(j), 160, R`S_{${j}}`, { clave: `S${j}`, tam: 20, color: TEXTO, alfa: Math.max(0.001, ap0) }));
-      let suma = 0;
-      filas.forEach((f, r) => {
-        if (paso < f.desde) return;
-        const a = paso === f.desde ? ev(q(paso), 0.1, 0.6) : 1;
-        P.push(texto(140, f.y, f.nombre, { tam: 14, color: f.col, alfa: a, ancla: 'l' }));
-        for (let j = 0; j <= M; j++) {
-          const v = combinaciones(t, j), c = j < Rr ? 0 : (-1) ** (j - Rr) * combinaciones(j, Rr), val = r === 0 ? v : r === 1 ? c : c * v;
-          if (r === 2) suma += val;
-          const aj = a * ev(a, j / (M + 1) * 0.5, j / (M + 1) * 0.5 + 0.5);
-          P.push(texto(colX(j), f.y, j < Rr && r > 0 ? '·' : String(val), { tam: 20, color: val === 0 ? GRIS : val < 0 ? ROSA : f.col, alfa: aj, brillo: val !== 0 ? 6 : 0 }));
-        }
-      });
-      if (paso >= 2) P.push(texto(1060, 345, `= ${suma}`, { tam: 24, color: ORO, alfa: ev(q(2), 0.6, 1), brillo: 10, ancla: 'r' }));
-      if (paso >= 2) P.push(caja(colX(Rr) - 40, 190, (M - Rr) * 108 + 80, 180, { color: CIAN, radio: 12, alfa: 0.35, brillo: 0, alfaRelleno: 0.02, ancho: 1 }));
-      // la identidad combinatoria
-      if (paso >= 3) {
-        const a = Math.max(0.001, ev(q(3), 0.1, 0.5)), j = Math.min(M, Math.max(Rr, Math.min(t, Rr + 1)));
-        P.push(tex(550, 440, R`\binom{j}{R}\binom{t}{j} = \binom{t}{R}\binom{t-R}{j-R}`, { clave: 'id', tam: 26, color: ORO, brillo: 8, alfa: a }));
-        P.push(texto(300, 495, 'elige j de las t, marca R de ellas', { tam: 15, color: VIOLETA, alfa: a }));
-        P.push(texto(800, 495, 'marca R de las t, completa con j − R del resto', { tam: 15, color: CIAN, alfa: a }));
-        // un ejemplo con puntos: t propiedades, j elegidas, R marcadas
-        if (t > 0) for (let i = 0; i < t; i++) {
-          const elegida = i < j, marcada = i < Rr, x1 = 300 + (i - (t - 1) / 2) * 26, x2 = 800 + (i - (t - 1) / 2) * 26;
-          const u1 = ev(q(3), 0.3, 0.6), u2 = ev(q(3), 0.6, 0.9);
-          P.push(luz(x1, 525, { r: elegida ? 6 : 3, color: marcada && u2 > 0.5 ? ORO : elegida ? VIOLETA : GRIS, alfa: a, brillo: elegida ? 8 : 0 }));
-          P.push(luz(x2, 525, { r: elegida ? 6 : 3, color: marcada ? ORO : elegida && u2 > 0.5 ? VIOLETA : GRIS, alfa: a * (marcada || u1 > 0.5 ? 1 : 0.7), brillo: elegida ? 8 : 0 }));
-        }
-      }
-      if (paso === 4) {
-        const a = Math.max(0.001, ev(q(4), 0.2, 0.7));
-        P.push(tex(550, 585, t > Rr ? R`\binom{${t}}{${Rr}} \sum_{k=0}^{${t - Rr}} (-1)^k \binom{${t - Rr}}{k} = \binom{${t}}{${Rr}} \cdot 0 = 0` : t === Rr ? R`t = R:\ \ x\ \text{se cuenta}\ \binom{${t}}{${Rr}}\binom{0}{0} = 1\ \text{vez}` : R`t < R:\ \ x\ \text{no está en ningún}\ S_j\ \text{con}\ j \ge R`, { clave: `fin${Math.sign(t - Rr)}`, tam: 23, color: ORO, brillo: 8, alfa: a }));
-      }
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Pon $t = R$: en el paso 3 la fila de productos solo tiene un 1.</li><li>Pon $t > R$: los productos tienen signos alternados y suman 0. Prueba $t = 6$, $R = 1$.</li><li>Pon $t < R$: el elemento no aparece en ningún $S_j$ con $j \\ge R$, así que todo es 0.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Hasta ahora, inclusión-exclusión contaba dos cosas: los que cumplen <em>al menos una</em> propiedad y los que no cumplen <em>ninguna</em>. Aquí se pregunta algo más fino: ¿cuántos cumplen <b>exactamente</b> $R$ propiedades?, ¿y <b>al menos</b> $R$? Para eso hace falta una notación nueva, $N_{i,j,\\ldots}$ y $S_k$, que se construye paso a paso con un ejemplo.' },
     { tipo: 'nota', etiqueta: 'El ejemplo de toda la parada', titulo: 'Los números del 1 al 30', texto: 'El universo es $U = \\{1, 2, \\ldots, 30\\}$ y hay $m = 3$ propiedades: <br>$P_1$: ser múltiplo de 2 · $P_2$: ser múltiplo de 3 · $P_3$: ser múltiplo de 5. <br>Por ejemplo, el 12 cumple $P_1$ y $P_2$ (dos propiedades), el 7 no cumple ninguna y el 30 cumple las tres.' },

@@ -2,6 +2,7 @@ import { CIAN, GRIS, ORO, VIOLETA, ROSA, mezcla } from '../../motor/colores.js';
 import { caja, circulo, linea, luz, tex, texto } from '../../motor/primitivas.js';
 import { ev, mix } from '../../motor/tiempo.js';
 import RETOS from './retos.js';
+import pelicula from './9-1-fiesta.pelicula.js';
 
 const R = String.raw;
 export const D = { x: 420, y: 320, r: 150 }, E = { x: 670, y: 320, r: 210 };
@@ -31,46 +32,7 @@ export default {
   origen: 'El principio de inclusión-exclusión de la Conferencia 9, con su ejemplo: los 200 estudiantes y la fiesta.',
   pregunta: 'De 200 estudiantes, 50 toman Discreta, 140 Economía y 24 las dos. Solo van a la fiesta los que no tienen examen mañana, es decir, los que no están en ninguno. ¿Cuántos van?',
   puente: 'Con dos conjuntos se ve a simple vista. ¿Y con tres, o con $n$? La próxima parada demuestra la fórmula general mirando a un solo elemento.',
-  escena: {
-    id: 'fiesta', W: 1100, H: 620,
-    entradas: [{ id: 'ambos', etiqueta: 'toman las dos', min: 0, max: 50, valor: 24 }],
-    pasos: [
-      { dur: 3000, texto: 'Los 200 estudiantes. Cada punto es uno.' },
-      { dur: 4200, texto: 'Se colocan en el diagrama: <span class="v">Discreta</span> ($A_1$, 50) y <span class="c">Economía</span> ($A_2$, 140). Los 24 que toman las dos quedan en la intersección.' },
-      { dur: 3800, texto: 'Si sumas $|A_1| + |A_2| = 50 + 140 = 190$, los de la intersección se cuentan <span class="r">dos veces</span>: una por cada curso.' },
-      { dur: 3400, texto: 'Se resta la intersección una vez: <span class="o">$|A_1 \\cup A_2| = 50 + 140 - 24 = 166$</span>. Ahora cada uno cuenta una sola vez.' },
-      { dur: 3600, texto: 'Los que no están en ninguno van a la fiesta: <span class="o">$200 - 166 = 34$</span>.' },
-    ],
-    primitivas({ q, paso, e }) {
-      const a = e.ambos, P = [], reg = regiones(a), union = 190 - a, fiesta = 200 - union;
-      const coloca = paso >= 1 ? ev(q(1), 0.1, 0.85) : 0, doble = paso === 2 ? ev(q(2), 0.2, 0.6) : 0, fiestaT = paso >= 4 ? ev(q(4), 0, 0.6) : 0;
-      // caja del universo y conjuntos
-      P.push(caja(U.x0, U.y0, U.x1 - U.x0, U.y1 - U.y0, { color: GRIS, radio: 16, alfa: 0.5, brillo: 0, alfaRelleno: 0.02 }));
-      P.push(texto(U.x0 + 20, U.y0 - 16, 'U · 200 estudiantes', { tam: 14, color: GRIS, ancla: 'l' }));
-      P.push(circulo(D.x, D.y, D.r, { color: VIOLETA, ancho: 2, alfa: coloca, brillo: 10 }));
-      P.push(circulo(E.x, E.y, E.r, { color: CIAN, ancho: 2, alfa: coloca, brillo: 10 }));
-      P.push(texto(D.x - 70, D.y - D.r - 18, `A₁ · Discreta (${50})`, { tam: 15, color: VIOLETA, alfa: coloca }));
-      P.push(texto(E.x + 80, E.y - E.r - 14 < U.y0 + 14 ? U.y0 + 22 : E.y - E.r - 14, `A₂ · Economía (${140})`, { tam: 15, color: CIAN, alfa: coloca }));
-      // los puntos: de una rejilla de 20 × 10 a su región
-      let idx = 0;
-      reg.forEach((pts, r) => pts.forEach(([x, y]) => {
-        const i = idx++, [gx, gy] = [U.x0 + 60 + (i % 20) * 45, U.y0 + 50 + Math.floor(i / 20) * 40];
-        const ap = ev(q(0), (i / 200) * 0.6, (i / 200) * 0.6 + 0.25);
-        const col = paso === 0 ? VIOLETA : r === 3 ? mezcla(GRIS, ORO, fiestaT) : COLOR[r];
-        const px = mix(gx, x, coloca), py = mix(gy, y, coloca) + (r === 3 && fiestaT > 0 ? Math.sin(fiestaT * Math.PI * 4 + i) * 3 * fiestaT : 0);
-        P.push(luz(px, py, { r: r === 3 ? mix(3.6, 4.6, fiestaT) : 3.6, color: col, alfa: ap * (paso === 4 && r !== 3 ? 1 - 0.55 * fiestaT : 1), brillo: r === 3 ? 6 + 10 * fiestaT : 6 }));
-        if (r === 1 && doble > 0) P.push(circulo(px, py, 7, { color: ROSA, ancho: 1.2, alfa: doble * (paso === 2 ? 1 : 0) }));
-      }));
-      if (paso === 2) P.push(texto((D.x + D.r + E.x - E.r) / 2, D.y + 120, '× 2', { tam: 22, color: ROSA, alfa: doble, brillo: 10 }));
-      if (paso >= 1) P.push(texto((D.x + D.r + E.x - E.r) / 2, 150, `ambos: ${a}`, { tam: 14, color: mezcla(VIOLETA, CIAN, 0.5), alfa: coloca }));
-      if (paso >= 1) P.push(texto(900, 548, `ninguno: ${fiesta}`, { tam: 14, color: paso >= 4 ? ORO : GRIS, alfa: coloca }));
-      // las cuentas
-      const t = paso <= 1 ? null : paso === 2 ? R`|A_1| + |A_2| = 50 + 140 = 190` : paso === 3 ? R`|A_1 \cup A_2| = |A_1| + |A_2| - |A_1 \cap A_2| = 50 + 140 - ${a} = ${union}` : R`200 - |A_1 \cup A_2| = 200 - ${union} = ${fiesta}\ \text{van a la fiesta}`;
-      if (t) P.push(tex(550, 580, t, { clave: `c${paso}`, tam: 23, color: paso === 2 ? ROSA : ORO, brillo: 8, alfa: Math.max(0.001, ev(q(paso), 0.3, 0.8)) }));
-      return P;
-    },
-  },
-  manipulacion: '<ul><li>Mueve «toman las dos»: si nadie toma las dos, no hay nada que restar y $|A_1 \\cup A_2| = 190$.</li><li>Cuantos más toman las dos, más estudiantes quedan libres para la fiesta. ¿Por qué? Porque los dos cursos se «solapan» más.</li><li>Fíjate en el paso 3: los anillos rosas son los que se contaron dos veces.</li></ul>',
+  pelicula,
   entender: [
     { tipo: 'idea', texto: 'Para contar los elementos de una unión, suma los tamaños de los conjuntos. Pero los que están en varios se cuentan de más, así que se restan las intersecciones de dos. Con eso, los que están en tres se han restado de más, y se suman las intersecciones de tres… Se alterna: incluir, excluir, incluir.' },
     { tipo: 'ejemplo', texto: 'Los 200 estudiantes de la conferencia:', tabla: [['$|A_1| + |A_2|$', '50 + 140 = 190'], ['Menos los contados dos veces', '− 24'], ['$|A_1 \\cup A_2|$', '166'], ['Van a la fiesta', '200 − 166 = 34']], cierre: 'Comprobación por regiones: 26 solo Discreta, 24 las dos, 116 solo Economía, 34 ninguna. Suman 200.' },
