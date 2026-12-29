@@ -7,6 +7,7 @@ import { buscarParada } from '../contenido/catalogo.js';
 import { crearProgreso } from './progreso.js';
 import { montarEscena } from './escena.js';
 import { montarSolucion } from './solucion.js';
+import { escenaEnGrande } from './grande.js';
 import { validarExamen } from './validar-examen.js';
 import { h, pintarTex, tituloEstelar } from './concepto.js';
 
@@ -40,6 +41,7 @@ function vistaEscena(def, rotulo, color) {
   const marco = h('div', { className: 'marco-lienzo' }, encaje);
   marco.style.setProperty('--ratio', String(def.W / def.H));
   const el = h('div', { className: 'vista-escena' }, h('p', { className: 'rotulo-escena' }, html('span', rotulo), seg.cuenta), marco, textos, h('div', { className: 'pie-escena' }, controles, seg.tramos));
+  escenaEnGrande(el);
   let montada = false;
   return { el, montar() { if (montada) return; montada = true; montarEscena(zona, def, { textos, controles, teclado: false, alCambiar: (api) => seg.fijar(api.estado().paso) }); } };
 }
@@ -123,7 +125,7 @@ function mesaPregunta(p, total, { registrar }) {
     for (const [k, b] of Object.entries(botones)) { b.classList.toggle('actual', k === id); b.setAttribute('aria-selected', String(k === id)); }
     for (const [k, el] of Object.entries(hojas)) el.hidden = k !== id;
     const v = vistas[id];
-    if (der.firstChild !== v.el) der.replaceChildren(v.el);
+    if (der.firstChild !== v.el) { der.replaceChildren(v.el); pintarTex(v.el); }
     if (id === 'solucion') { sol.mostrar(); registrar(1); }
     if (mesa.isConnected) v.montar();
   }
@@ -178,6 +180,7 @@ export async function montarExamen(raiz, id, { progreso = crearProgreso(), ultim
   };
   const abrir = (i, { conHistoria = true } = {}) => {
     if (i < 0 || i >= total) return;
+    const desdeHoja = actual < 0;
     actual = i;
     fijarMarcas();
     transicion(() => {
@@ -188,20 +191,23 @@ export async function montarExamen(raiz, id, { progreso = crearProgreso(), ultim
       foco.hidden = false; document.body.classList.add('enfocado');
       m.alMostrar();
     });
-    if (conHistoria) history.replaceState(null, '', `${location.pathname}${location.search}#p${ex.preguntas[i].numero}`);
+    const url = `${location.pathname}${location.search}#p${ex.preguntas[i].numero}`;
+    // el primer salto de la hoja a una pregunta deja huella, para que el «atrás» del teléfono vuelva a la hoja
+    if (conHistoria && desdeHoja) history.pushState({ foco: true }, '', url); else if (conHistoria) history.replaceState(history.state, '', url);
     ultimo.registrar({ url: `examen.html?e=${ex.id}#p${ex.preguntas[i].numero}`, titulo: meta.titulo, detalle: ex.preguntas[i].opcional ? 'Pregunta opcional' : `Pregunta ${ex.preguntas[i].numero}` });
   };
-  const salir = () => {
+  const salir = ({ yaAtras = false } = {}) => {
     if (actual < 0) return;
     const i = actual; actual = -1;
     fijarMarcas();
     transicion(() => { foco.hidden = true; document.body.classList.remove('enfocado'); });
-    history.replaceState(null, '', `${location.pathname}${location.search}`);
+    if (!yaAtras && history.state?.foco) history.back(); else history.replaceState(null, '', `${location.pathname}${location.search}`);
     items[i].li.focus({ preventScroll: true });
   };
   items.forEach(({ li }, i) => { li.addEventListener('click', () => abrir(i)); li.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrir(i); } }); });
-  volver.addEventListener('click', salir);
-  teclas.querySelector('.foco-cerrar').addEventListener('click', salir);
+  volver.addEventListener('click', () => salir());
+  addEventListener('popstate', (ev) => { if (actual >= 0 && !ev.state?.foco && !/^#p\d+$/.test(location.hash)) salir({ yaAtras: true }); });
+  teclas.querySelector('.foco-cerrar').addEventListener('click', () => salir());
   document.addEventListener('keydown', (ev) => {
     if (actual < 0 || /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
     if (ev.key === 'Escape') salir();

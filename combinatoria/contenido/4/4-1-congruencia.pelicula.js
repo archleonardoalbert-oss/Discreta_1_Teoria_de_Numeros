@@ -1,6 +1,6 @@
 // Película 4-1 · Congruencia: la recta se enrolla en una espiral de n radios. Los números con el mismo resto quedan
 // en el mismo radio: eso es la congruencia. Con n = 7 los radios son los días de la semana.
-import { COL, TAU, rgba, mezcla, clamp, lerp, suave, mod, brillo, cuenta, rotulo, rotuloColores, globo } from '../../motor/pinceles.js';
+import { COL, TAU, rgba, mezcla, clamp, lerp, suave, mod, brillo, cuenta, rotulo, rotuloColores, globo, letra } from '../../motor/pinceles.js';
 
 const N = 64, CX = 500, CY = 318, R0 = 60;
 const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'], INI = 'LMXJVSD';
@@ -53,7 +53,7 @@ export default {
       .to({}, { duration: 2.2 })
       .addLabel('Congruencia')
       .to(st, { camX: -170, zoom: 0.84, duration: 1.4, ease: 'power3.inOut' }, 'Congruencia')
-      .to(st, { eq: 1, duration: 1.6, ease: 'power2.out' }, 'Congruencia+=0.6')
+      .to(st, { eq: 1, duration: 1.2, ease: 'power2.out' }, 'Congruencia+=1.05')
       .to({}, { duration: 2.4 });
   },
   pintar(ctx, st, t, dt, P) {
@@ -71,7 +71,7 @@ export default {
       // nombre del radio, por fuera
       const a = st.radios * nitido, cs = Math.cos(th), lx = CX + (rMax + 12) * cs, ly = CY + (rMax + 12) * Math.sin(th) + 5 + 8 * Math.sin(th);
       const col = es ? mezcla(COL.cian, COL.oro, st.claseA) : COL.cian, al = cs > 0.3 ? 'left' : cs < -0.3 ? 'right' : 'center';
-      rotulo(ctx, semana ? `${h} · ${DIAS[h]}` : h, lx, ly, col, semana ? 13 : 15, al, 600, a);
+      rotulo(ctx, semana ? `${h} · ${letra(13, 'dia') > 13 ? DIAS[h].slice(0, 3) : DIAS[h]}` : h, /* en el teléfono, «mié»: así la letra puede crecer */ lx, ly, col, semana ? 13 : 15, al, 700, a);
     }
     // el hilo de la recta
     const alfaN = (i) => clamp((st.intro * 1.3 - i / N) * 5);

@@ -8,7 +8,7 @@ Teoría de Números · Combinatoria · Máquinas de Turing y decidibilidad
 ![Versión](https://img.shields.io/badge/versión-5.0.1-f4d345?style=flat-square)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-5fd4e8?style=flat-square)
 ![Sin conexión](https://img.shields.io/badge/funciona-sin%20internet-b48cff?style=flat-square)
-![Pruebas](https://img.shields.io/badge/pruebas-414%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
+![Pruebas](https://img.shields.io/badge/pruebas-446%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
 
 <img src="docs/capturas/portada.webp" alt="Portada: el reloj de restos rodea el título, y el curso se presenta en cuatro capítulos" width="860">
 
@@ -29,6 +29,7 @@ dejaste**: la misma parada y la misma etapa, el mismo ejercicio o la misma pregu
 | **24 exámenes reales** de 2006-07 a 2026-27 | pistas que guían, solución paso a paso y, donde ayuda, visualización y animación |
 | **Taller de máquinas de Turing** | 43 retos de dificultad 1 a 5: dibujas la máquina, la ves ejecutarse paso a paso y se comprueba sola |
 | **Rigor verificable** | cada cuenta de los ejemplos y soluciones está comprobada por código |
+| **También en el teléfono** | de pie o apaisado, con el dedo: películas a pantalla completa, retos, exámenes y taller |
 | **Sin instalación** | un ejecutable para Windows, Linux o macOS; no necesita internet |
 
 > [!NOTE]
@@ -389,6 +390,8 @@ combinatoria/              el motor de todos los libros
   maquina.html             el taller: editor, ejecución paso a paso y comprobación
   motor/pelicula.js        el motor de las películas: capítulos, línea de tiempo y «Tócalo»
   motor/                   pinceles, escenas en Canvas 2D + KaTeX, etapas, retos, prácticas, progreso
+  motor/letra-movil.js     hasta dónde puede crecer cada rótulo de una película en un teléfono (lo genera letra-movil.cjs)
+  css/movil.css            todo lo que cambia en teléfonos y tabletas; en un ordenador no actúa
   nucleo/                  aritmética (mcd, Bézout, Teorema Chino, φ) y simulador de Turing
   contenido/catalogo.js    los libros, su capítulo y sus paradas
   contenido/<n>/           una parada por archivo y su película (.pelicula.js); practica.js y, en 7–9, animaciones.js
@@ -416,9 +419,10 @@ número produce siempre el mismo dibujo, y las pruebas pueden recorrer cada esce
 ### Pruebas
 
 ```sh
-node --test tests/*.test.mjs      # 414 pruebas, solo necesita Node.js 18 o posterior
+node --test tests/*.test.mjs      # 446 pruebas, solo necesita Node.js 18 o posterior
 sh tests/navegador.sh             # portada, paradas, películas, prácticas, exámenes y taller en Chromium
 node herramientas/revisar-pelicula.cjs 1-1-buen-orden   # textos que se pisan o se salen, y fotos de cada capítulo
+node herramientas/letra-movil.cjs --comprobar   # rótulos que se pisan en las 81 películas a tamaño de teléfono
 node herramientas/barrido-formato.cjs   # cada parada y página en Chromium, en busca de fórmulas sin renderizar
 ```
 

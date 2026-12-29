@@ -1,4 +1,6 @@
 // Una parada de la constelación: se recorre por etapas, una cada vez, con un solo botón que dice qué viene ahora.
+import { dibujarFormulas } from './formulas.js';
+import { campoNumero, admiteNegativos } from './campo-numero.js';
 import { LIBROS, buscarParada, tema } from '../contenido/catalogo.js';
 import { crearProgreso, notaReto } from './progreso.js';
 import { crearUltimo } from './ultimo.js';
@@ -17,14 +19,21 @@ export const h = (tag, props = {}, ...hijos) => {
 };
 const html = (tag, t, clase) => h(tag, { innerHTML: t ?? '', className: clase });
 const OPCIONES_TEX = { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], ...OPCIONES_KATEX, macros: { ...OPCIONES_KATEX.macros } };
-export const pintarTex = (el) => window.renderMathInElement?.(el, OPCIONES_TEX);
+export const pintarTex = (el) => dibujarFormulas(el, OPCIONES_TEX);
 const katex = (t, display = false) => (window.katex ? window.katex.renderToString(t, { displayMode: display, ...OPCIONES_KATEX, macros: { ...OPCIONES_KATEX.macros } }) : t);
 const coma = (v) => v.toFixed(2).replace('.', ',');
 
 /** Título que se enciende letra a letra, como estrellas que aparecen. */
 export function tituloEstelar(t, tag = 'h1') {
   const el = h(tag, { className: 'estelar', ariaLabel: t });
-  [...t].forEach((c, i) => { const s = h('span', { textContent: c === ' ' ? '\u00a0' : c, ariaHidden: 'true' }); s.style.setProperty('--i', String(i)); el.append(s); });
+  // cada letra es una estrella, pero las líneas solo se parten entre palabras
+  let i = 0;
+  t.split(' ').forEach((palabra, k) => {
+    if (k) { el.append(' '); i++; }
+    const w = h('i', { ariaHidden: 'true' });
+    for (const c of palabra) { const s = h('span', { textContent: c }); s.style.setProperty('--i', String(i++)); w.append(s); }
+    el.append(w);
+  });
   return el;
 }
 
@@ -88,7 +97,7 @@ export function zonaPistas(pistas) {
 }
 
 /** Lee un número escrito con puntos o espacios de millar: «80 730», «80.730» o «80730». */
-export const leerEntero = (s) => { const t = String(s).trim().replace(/[\s.]/g, '').replace(',', '.'); return t === '' || Number.isNaN(+t) ? null : +t; };
+export const leerEntero = (s) => { const t = String(s).trim().replace(/[\s.]/g, '').replace(',', '.').replace('−', '-'); return t === '' || Number.isNaN(+t) ? null : +t; };
 
 /** Una copia barajada (Fisher–Yates): el orden de las opciones cambia en cada visita. */
 const barajar = (xs, rng = Math.random) => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -114,12 +123,13 @@ export function tarjetaReto(reto, { registrar, notaInicial, rng = Math.random })
   if (reto.tipo === 'casos') {
     // varios casos nuevos en cada tanda: solo se aprueba si los aciertas todos
     let filas = [];
+    const negativos = admiteNegativos(reto.caso);
     const tanda = () => {
       filas = Array.from({ length: reto.n ?? 4 }, () => {
-        const c = reto.caso(rng), entrada = h('input', { type: 'text', inputMode: 'numeric', autocomplete: 'off', placeholder: '?', ariaLabel: 'tu respuesta' });
+        const c = reto.caso(rng), { entrada, el: campo } = campoNumero({ negativos, placeholder: '?', ariaLabel: 'tu respuesta' });
         const estado = h('span', { className: 'caso-estado', ariaHidden: 'true' });
-        entrada.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') comprobar(); });
-        return { c, entrada, estado, el: h('li', { className: 'caso' }, html('span', c.dato, 'caso-dato'), entrada, estado) };
+        entrada.addEventListener('keydown', (ev) => { if (ev.key !== 'Enter') return; const vacia = filas.find((f) => f.entrada !== entrada && !f.entrada.value.trim()); if (vacia && entrada.value.trim()) vacia.entrada.focus(); else comprobar(); });
+        return { c, entrada, estado, el: h('li', { className: 'caso' }, html('span', c.dato, 'caso-dato'), campo, estado) };
       });
       cuerpo.replaceChildren(h('ol', { className: 'casos' }, filas.map((f) => f.el)));
       pintarTex(cuerpo); decir('');
@@ -283,7 +293,7 @@ export async function montarConcepto(raiz, id, { progreso = crearProgreso(), ult
   raiz.replaceChildren(app);
 
   // una parada tiene película (nueva) o escena por pasos (antigua)
-  const peli = c.pelicula ? montarPelicula(c.pelicula, { alCambiar: () => refrescarPie() }) : null;
+  const peli = c.pelicula ? montarPelicula(c.pelicula, { id: c.id, alCambiar: () => refrescarPie(), alSeguir: () => adelante(), alVolver: () => retroceder() }) : null;
   const escena = peli ? null : montarEscena(zona, c.escena, { textos, controles, teclado: false, alCambiar: () => refrescarPie() });
   const miraAlFinal = () => (peli ? peli.enUltimo() && peli.tl.progress() >= 1 : escena.estado().paso >= c.escena.pasos.length - 1);
 
@@ -292,7 +302,7 @@ export async function montarConcepto(raiz, id, { progreso = crearProgreso(), ult
   let iReto = 0;
   function pintarPestanas() {
     pestanas.replaceChildren(...c.retos.map((r, i) => {
-      const b = h('button', { type: 'button', textContent: `Reto ${i + 1}`, className: `${i === iReto ? 'actual' : ''} ${progreso.nota(c.id, r.id) > 0 ? 'hecho' : ''}` });
+      const b = h('button', { type: 'button', innerHTML: `<span class="no-movil">Reto </span>${i + 1}`, className: `${i === iReto ? 'actual' : ''} ${progreso.nota(c.id, r.id) > 0 ? 'hecho' : ''}` });
       b.addEventListener('click', () => mostrarReto(i));
       return b;
     }));
@@ -339,29 +349,36 @@ export async function montarConcepto(raiz, id, { progreso = crearProgreso(), ult
   ETAPAS.forEach((e, i) => { const b = h('button', { type: 'button', textContent: e.nombre }); b.addEventListener('click', () => irA(i)); raiel.append(h('li', {}, b)); });
   function refrescarPie() {
     const e = ETAPAS[etapa], ultimo = miraAlFinal();
-    let t = e.seguir;
+    let t = e.seguir ?? textoDestino;
     if (e.id === 'mira' && !ultimo) t = peli ? (peli.enUltimo() ? 'Ver hasta el final' : 'Siguiente capítulo') : 'Siguiente paso';
     if (e.id === 'entiende' && iLatido < latidos.length - 1) t = 'Seguir';
     if (e.id === 'demuestra' && iReto < c.retos.length - 1) t = 'Siguiente reto';
-    seguir.textContent = `${t} →`;
-    seguir.hidden = !e.seguir;
+    seguir.textContent = `${t} →`; peli?.ponerSeguir(`${t} →`);
+    seguir.classList.toggle('solo-movil', !e.seguir); // al final, en el ordenador el botón ya está en el centro de la página
     atras.hidden = etapa === 0;
     if (e.id === 'entiende') centro.textContent = `${iLatido + 1} / ${latidos.length}`;
   }
+  const ponerUrl = () => history.replaceState(history.state, '', `${location.pathname}?c=${c.id}#${ETAPAS[etapa].id}`);
+  addEventListener('popstate', ponerUrl); // salir de la vista en grande vuelve atrás en el historial: la etapa sigue siendo la misma
+  const centrarEtapa = (behavior = 'instant') => { const li = raiel.children[etapa]; raiel.scrollTo?.({ left: li.offsetLeft - raiel.offsetLeft - (raiel.clientWidth - li.offsetWidth) / 2, behavior }); };
+  document.fonts?.ready.then(() => centrarEtapa()); addEventListener('resize', () => centrarEtapa());
   function aplicarEtapa() {
     const e = ETAPAS[etapa];
     for (const [k, s] of Object.entries(secciones)) s.hidden = k !== e.id;
     [...raiel.children].forEach((li, k) => { li.className = k < etapa ? 'pasada' : k === etapa ? 'actual' : 'futura'; });
     app.dataset.etapa = e.id;
+centrarEtapa('smooth');
+    app.querySelector('.escenario').scrollTop = 0;
     centro.replaceChildren();
-    if (e.id === 'mira' && peli) { huecoMira.replaceChildren(peli.nodo); peli.mirar(); }
-    if (e.id === 'toca' && peli) { huecoToca.replaceChildren(peli.nodo); panelToca.append(peli.panel); peli.tocar(); }
+    if (e.id === 'mira' && peli) { huecoMira.replaceChildren(peli.nodo); peli.mirar(); peli.ajustarVista(); }
+    if (e.id === 'toca' && peli) { huecoToca.replaceChildren(peli.nodo); peli.tocar(); peli.alojarPanel(panelToca); peli.ajustarVista(); }
     if (e.id === 'mira' && !peli) { huecoMira.replaceChildren(encaje, textos); centro.append(escena.barra); }
     if (e.id === 'toca' && !peli) { huecoToca.replaceChildren(encaje); panelToca.append(controles); controles.append(escena.barra, escena.mandos); escena.reposo(); }
+    if (e.id !== 'mira' && e.id !== 'toca') peli?.salirDeGrande();
     if (e.id === 'demuestra') mostrarReto(iReto);
     if (e.id === 'entiende' && iLatido < 0) mostrarLatido(0);
     if (e.id === 'llegada') { const g = progreso.grado(c.id, c.retos); nota.textContent = `Tu nota aquí: ${coma(g)}. ${g < 0.7 ? 'Puedes seguir y volver a los retos cuando quieras: nada se bloquea.' : 'Lo tienes.'}`; }
-    history.replaceState(null, '', `${location.pathname}?c=${c.id}#${e.id}`);
+    ponerUrl();
     // para que la portada te devuelva aquí, a esta misma etapa
     ultimo.registrar({ url: `concepto.html?c=${c.id}#${e.id}`, titulo: c.titulo, detalle: `Libro ${libro.romano} · ${e.nombre}` });
     if (e.id === 'llegada') ultimo.terminar(c.id);

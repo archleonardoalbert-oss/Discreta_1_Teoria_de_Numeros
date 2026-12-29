@@ -121,7 +121,7 @@ Dada una expresión de cotejo $E$ y una cadena binaria $w$, escribimos $E|w$ par
     },
     {
       id: 'p6', numero: 6,
-      enunciado: 'La conjetura de Goldbach afirma que todo entero par mayor que 2 es suma de dos números primos. Sea $C = \\{n \\mid n \\in \\mathbb{N},\\ n \\ge 4,\\ n \\text{ es par, y no existen primos } p, q \\text{ tales que } p + q = n\\}$ el conjunto de sus contraejemplos y sea $P$ el problema que consiste en, dado $n$ en $\\mathbb{N}$, determinar si $n$ pertenece a $C$. Determine si $P$ es semidecidible o no. Demuéstrelo.',
+      enunciado: 'La conjetura de Goldbach afirma que todo entero par mayor que 2 es suma de dos números primos. Sea $C = \\{n \\mid n \\in \\mathbb{N},\\ n \\ge 4,\\ n \\text{ es par, }\\allowbreak\\text{y no existen primos }\\allowbreak p, q \\text{ tales que } p + q = n\\}$ el conjunto de sus contraejemplos y sea $P$ el problema que consiste en, dado $n$ en $\\mathbb{N}$, determinar si $n$ pertenece a $C$. Determine si $P$ es semidecidible o no. Demuéstrelo.',
       conceptos: ['11-4-decidir', '11-1-church-turing'],
       pistas: [
         `Repasa la diferencia entre ${enlace('11-4-decidir', 'reconocer y decidir')} (Libro XI) y la ${enlace('11-1-church-turing', 'tesis de Church-Turing')}.`,

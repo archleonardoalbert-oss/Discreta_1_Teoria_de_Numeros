@@ -43,12 +43,12 @@ export default {
       comprobar: { pregunta: '¿Cuánto vale $D_5 = D(5, 5, 0)$?', respuesta: 44 },
       solucion: [
         { texto: 'Si $j$ posiciones concretas son puntos fijos, las otras $r - j$ se llenan con elementos distintos de los $n - j$ que quedan: $V^{n-j}_{r-j} = \\frac{(n-j)!}{(n-r)!}$. Así $S_j = \\binom{r}{j}\\frac{(n-j)!}{(n-r)!}$.', porque: 'Variaciones; hay $\\binom{r}{j}$ formas de elegir las posiciones.' },
-        { texto: '(a) Por el teorema de «exactamente $R$»: $D(n, r, k) = \\sum_{j=0}^{r-k} (-1)^j \\binom{k+j}{j} \\binom{r}{k+j} \\frac{(n-k-j)!}{(n-r)!} = \\binom{r}{k}\\sum_{j=0}^{r-k} (-1)^j \\binom{r-k}{j}\\frac{(n-k-j)!}{(n-r)!}$.', porque: 'La segunda forma usa $\\binom{k+j}{j}\\binom{r}{k+j} = \\binom{r}{k}\\binom{r-k}{j}$, la identidad de «marcar dentro de un grupo».' },
+        { texto: '(a) Por el teorema de «exactamente $R$»: $D(n, r, k) = \\sum_{j=0}^{r-k} (-1)^j \\binom{k+j}{j} \\binom{r}{k+j}\\allowbreak \\frac{(n-k-j)!}{(n-r)!} = \\binom{r}{k}\\sum_{j=0}^{r-k} (-1)^j \\binom{r-k}{j}\\allowbreak \\frac{(n-k-j)!}{(n-r)!}$.', porque: 'La segunda forma usa $\\binom{k+j}{j}\\binom{r}{k+j} = \\binom{r}{k}\\binom{r-k}{j}$, la identidad de «marcar dentro de un grupo».' },
         { texto: '(b) Se eligen las $k$ posiciones fijas: $\\binom{r}{k}$. Quedan $r - k$ posiciones para llenar con los $n - k$ valores no usados, sin más puntos fijos. Cada posición libre $i$ tiene prohibido exactamente su valor $i$, que está entre los disponibles. Renombrando, es una $(r-k)$-permutación de $n - k$ elementos sin puntos fijos.', porque: 'Biyección por renombrado: posiciones libres y valores prohibidos se emparejan igual que en $\\mathbb{N}_{n-k}$. Coincide con (a).' },
         { texto: '(c) En un desarreglo, $a_n = i$ con $i \\ne n$: $n - 1$ opciones. Si además $a_i = n$ (intercambian), el resto es un desarreglo de los otros $n - 2$: $D_{n-2}$.', porque: 'Las posiciones y valores restantes son los mismos $n - 2$.' },
         { texto: 'Si $a_i \\ne n$: quita la posición $n$ y pon el valor $n$ como «el prohibido» de la posición $i$. Queda un desarreglo de $n - 1$ elementos: $D_{n-1}$. Por tanto $D_n = (n-1)(D_{n-1} + D_{n-2})$.', porque: 'Principio de la suma en los dos casos y del producto con las $n - 1$ opciones de $i$. Con $D_1 = 0$, $D_2 = 1$: $D_3 = 2$, $D_4 = 9$, $D_5 = 44$.' },
       ],
-      respuesta: '$D(n, r, k) = \\binom{r}{k}\\sum_{j=0}^{r-k} (-1)^j \\binom{r-k}{j}\\frac{(n-k-j)!}{(n-r)!}$',
+      respuesta: '$D(n, r, k) = \\binom{r}{k}\\sum_{j=0}^{r-k} (-1)^j \\binom{r-k}{j}\\allowbreak \\frac{(n-k-j)!}{(n-r)!}$',
       tecnica: 'Puntos fijos = propiedades por posición. Para recurrencias de desarreglos, sigue al último elemento y separa según si hay intercambio.',
     },
     {

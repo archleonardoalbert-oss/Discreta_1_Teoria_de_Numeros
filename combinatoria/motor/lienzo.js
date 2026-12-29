@@ -1,3 +1,4 @@
+import { fraccion } from './dedo.js';
 import { OPCIONES_KATEX } from './macros.js';
 // El lienzo de una escena: el cielo y las luces en Canvas 2D, y encima una capa de fórmulas KaTeX. Las dos usan las
 // mismas coordenadas lógicas W × H y se dibujan a la resolución real del dispositivo: nada se reescala.
@@ -16,7 +17,7 @@ function estrellas(W, H, n = 150) {
 export function crearLienzo(contenedor, { W, H }) {
   const raiz = document.createElement('div');
   raiz.className = 'lienzo';
-  raiz.style.cssText = `position:relative;width:100%;aspect-ratio:${W}/${H};overflow:hidden;touch-action:none;`;
+  raiz.style.cssText = `position:relative;width:100%;aspect-ratio:${W}/${H};overflow:hidden;touch-action:pan-y;`;
   const cv = document.createElement('canvas');
   cv.style.cssText = CUBRIR;
   const g = cv.getContext('2d');
@@ -29,8 +30,8 @@ export function crearLienzo(contenedor, { W, H }) {
   const formulas = new Map();
 
   function preparar() {
-    const r = raiz.getBoundingClientRect(), dpr = devicePixelRatio || 1;
-    const pw = Math.max(1, Math.round(r.width * dpr)), ph = Math.max(1, Math.round(r.height * dpr));
+    const dpr = devicePixelRatio || 1;
+    const pw = Math.max(1, Math.round(raiz.clientWidth * dpr)), ph = Math.max(1, Math.round(raiz.clientHeight * dpr));
     if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
     k = pw / W;
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -104,7 +105,7 @@ export function crearLienzo(contenedor, { W, H }) {
   }
 
   function rotular(lista) {
-    const escalaCss = raiz.getBoundingClientRect().width / W;
+    const escalaCss = raiz.clientWidth / W; // sin contar giros: la vista en grande del teléfono gira la escena
     for (const r of lista) {
       const clave = r.clave ?? r.t;
       let e = formulas.get(clave);
@@ -133,6 +134,23 @@ export function crearLienzo(contenedor, { W, H }) {
     generacion++;
   }
 
+  /** Tamaño de una etiqueta («texto» o «tex») en unidades del lienzo, sin dibujarla. */
+  const medidas = new Map(), regla = document.createElement('div');
+  regla.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;line-height:1;font-size:40px;pointer-events:none;';
+  function medir(q) {
+    const tam = q.tam ?? (q.tipo === 'tex' ? 20 : 16), k = q.tipo === 'tex' ? `$${q.t}` : `${q.peso ?? 400}${q.mono ? 'm' : ''}${q.cursiva ? 'i' : ''}${q.espaciado ?? 0}|${q.t}`;
+    let m = medidas.get(k);
+    if (!m && q.tipo === 'tex') {
+      raiz.append(regla); if (window.katex) window.katex.render(q.t, regla, { ...OPCIONES_KATEX, macros: { ...OPCIONES_KATEX.macros } }); else regla.textContent = q.t;
+      m = [regla.offsetWidth / 40, Math.max(1, regla.offsetHeight / 40)]; regla.remove();
+    } else if (!m) {
+      g.save(); g.font = `${q.cursiva ? 'italic ' : ''}${q.peso ?? 400} 40px ${q.mono ? '"JetBrains Mono", monospace' : FUENTE}`; if (q.espaciado) g.letterSpacing = `${(q.espaciado * 40) / tam}px`;
+      m = [g.measureText(q.t).width / 40, 1]; g.restore();
+    }
+    medidas.set(k, m);
+    return [m[0] * tam, m[1] * tam];
+  }
+
   new ResizeObserver(() => fnTamano?.()).observe(raiz);
 
   /** Bucle que solo corre con la escena a la vista. */
@@ -152,8 +170,9 @@ export function crearLienzo(contenedor, { W, H }) {
   }
 
   return {
-    W, H, raiz, dibujar, animar,
+    W, H, raiz, dibujar, animar, medir,
+    escala: () => raiz.clientWidth / W,
     alTamano: (fn) => { fnTamano = fn; },
-    pos(ev) { const r = raiz.getBoundingClientRect(); return [((ev.clientX - r.left) * W) / r.width, ((ev.clientY - r.top) * H) / r.height]; },
+    pos(ev) { const r = raiz.getBoundingClientRect(), [u, v] = fraccion((ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height, !!raiz.closest('.girada')); return [u * W, v * H]; },
   };
 }

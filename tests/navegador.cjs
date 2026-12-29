@@ -345,6 +345,8 @@ t('examen: sin animación la derecha enseña la respuesta', async (b, pg) => {
   await pg.waitForSelector(`${F} .mesa-der .respuesta-grande`);
   afirmar(!(await pg.$(`${F} .mesa-der canvas`)), 'no debía haber lienzo');
   afirmar(!errores.length, errores.join(' | '));
+  await abrir(pg, `${BASE_ARS}examen.html?e=ejercicios-extra#p2`); await pg.click('[data-pestana=solucion]'); await pg.waitForTimeout(500);
+  const crudo = await pg.$eval('.respuesta-grande', (e) => e.innerText); afirmar(!crudo.includes('$') && await pg.$('.respuesta-grande .katex'), `la fórmula sale sin dibujar: ${crudo.slice(0, 40)}`);
 });
 
 t('examen: cada pregunta conserva su estado', async (b, pg) => {
@@ -733,6 +735,238 @@ t('retos: elegir baraja las opciones, V/F en bloque y ¿dónde falla?', async (b
 });
 
 // ---------------------------------------------------------------- ejecución
+
+// ---------------------------------------------------------------- en el teléfono
+
+/** Una página como la ve un teléfono: táctil, con su tamaño y su densidad. */
+const enTelefono = async (b, ruta, fn, { w = 390, h = 844, ...mas } = {}) => {
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, ...mas }), pg = await ctx.newPage(); pg.setDefaultTimeout(8000);
+  try { const errores = await abrir(pg, ruta); await fn(pg); afirmar(!errores.length, errores[0]); } finally { await ctx.close(); }
+};
+const caja = (pg, sel) => pg.$eval(sel, (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, r: r.right, b: r.bottom }; });
+const PARADA = `${BASE_ARS}concepto.html?c=5-4-chino`;
+
+t('teléfono: en cada etapa de una parada nada se sale de lo ancho y los botones de avanzar están siempre a la vista', async (b) => {
+  for (const [w, h] of [[360, 640], [390, 844], [430, 932]]) for (const etapa of ['pregunta', 'mira', 'toca', 'entiende', 'demuestra', 'llegada'])
+    await enTelefono(b, `${PARADA}#${etapa}`, async (pg) => {
+      await pg.waitForTimeout(400);
+      const r = await pg.evaluate(() => { const s = document.querySelector('.escenario'); return { ancho: document.documentElement.scrollWidth, dentro: s.scrollWidth - s.clientWidth, alto: document.documentElement.scrollHeight }; });
+      afirmar(r.ancho <= w && r.dentro <= 0, `${w} ${etapa}: sobra ancho (${r.ancho}, ${r.dentro})`);
+      afirmar(r.alto <= h, `${w} ${etapa}: la página entera se desplaza (${r.alto} > ${h})`);
+      if (etapa !== 'llegada') { const c = await caja(pg, '.pie-etapa .boton-seguir'); afirmar(c.b <= h && c.h >= 44 && c.h <= 64, `${w} ${etapa}: el botón de seguir mide ${Math.round(c.h)} y acaba en ${Math.round(c.b)}`); }
+    }, { w, h });
+});
+
+t('teléfono: las pestañas de las etapas van en una línea y la actual queda a la vista', async (b) => {
+  for (const etapa of ['pregunta', 'entiende', 'llegada']) await enTelefono(b, `${PARADA}#${etapa}`, async (pg) => {
+    await pg.waitForTimeout(600);
+    const c = await caja(pg, '.etapas .actual button'), alto = await pg.$eval('.etapas', (e) => e.getBoundingClientRect().height);
+    afirmar(c.x >= 0 && c.r <= 390, `${etapa}: la pestaña actual va de ${Math.round(c.x)} a ${Math.round(c.r)}`); afirmar(alto <= 50 && c.h >= 40, `${etapa}: alto ${alto}, pestaña ${c.h}`);
+  });
+});
+
+t('teléfono: la película ocupa todo el ancho, su letra crece y deslizar el dedo por encima no la para', async (b) => {
+  await enTelefono(b, `${PARADA}#mira`, async (pg) => {
+    await pg.waitForFunction(() => window.pagina?.peli?.tl.isActive());
+    const c = await caja(pg, '.peli-lienzo canvas'); afirmar(c.w >= 388, `ancho ${c.w}`);
+    const l = await pg.evaluate(async () => { const p = await import('/combinatoria/motor/pinceles.js'); await new Promise((r) => requestAnimationFrame(r)); return p.letra(14, 'zz'); });
+    afirmar(l > 20, `una letra de 14 se pinta a ${l}`);
+    const cdp = await pg.context().newCDPSession(pg), dedo = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 195, y }] });
+    await dedo('touchStart', c.y + 150); for (let i = 1; i < 8; i++) await dedo('touchMove', c.y + 150 - 12 * i); await dedo('touchEnd');
+    await pg.waitForTimeout(150); afirmar(await pg.evaluate(() => window.pagina.peli.tl.isActive()), 'deslizar la ha parado');
+    await pg.touchscreen.tap(195, c.y + 100); await pg.waitForTimeout(150); afirmar(!(await pg.evaluate(() => window.pagina.peli.tl.isActive())), 'un toque no la para');
+  });
+});
+
+t('teléfono: «En grande» gira la película a pantalla completa, el dedo sigue acertando y se sale con un toque', async (b) => {
+  await enTelefono(b, `${PARADA}#toca`, async (pg) => {
+    await pg.waitForSelector('.peli-lienzo canvas'); await pg.waitForTimeout(500);
+    const antes = await caja(pg, '.peli-lienzo canvas');
+    await pg.click('.peli-grande'); await pg.waitForTimeout(400);
+    const c = await caja(pg, '.peli-lienzo canvas'); afirmar(c.w * c.h > 2.2 * antes.w * antes.h, `solo pasa de ${Math.round(antes.w)}×${Math.round(antes.h)} a ${Math.round(c.w)}×${Math.round(c.h)}`);
+    // girada un cuarto de vuelta: la esquina superior izquierda de la película es la superior derecha de la pantalla
+    const p = await pg.evaluate(([x, y]) => window.pagina.peli.P.punto({ clientX: x, clientY: y }), [c.r, c.y]); afirmar(Math.hypot(...p) < 5, `esquina en ${p}`);
+    const q = await pg.evaluate(([x, y]) => window.pagina.peli.P.punto({ clientX: x, clientY: y }), [c.x, c.b]); afirmar(Math.abs(q[0] - 1000) < 5 && Math.abs(q[1] - 620) < 5, `esquina opuesta en ${q}`);
+    for (const s of ['.peli-leyenda', '.peli-cerrar', '.peli-panel']) { const k = await caja(pg, s); afirmar(k.w > 0 && k.x >= -1 && k.r <= 391 && k.y >= -1 && k.b <= 845, `${s} fuera de la pantalla`); }
+    await pg.click('.peli-cerrar'); await pg.waitForTimeout(300);
+    const d = await caja(pg, '.peli-lienzo canvas'); afirmar(Math.abs(d.w - antes.w) < 2, 'no vuelve a su sitio'); afirmar(await pg.$('.toca-panel .peli-panel'), 'el panel no vuelve a su sitio');
+  });
+});
+
+t('teléfono: un toque que cae cerca también acierta, y no hace falta «pasar por encima» antes', async (b) => {
+  await enTelefono(b, `${BASE_ARS}concepto.html?c=9-7-conocidos#toca`, async (pg) => {
+    await pg.waitForTimeout(900);
+    const c = await caja(pg, '.peli-lienzo canvas'), centro = await pg.evaluate(() => { const q = Object.entries(window.pagina.peli.st).find(([, v]) => Array.isArray(v) && v.length === 6 && Array.isArray(v[0]) && v[0].length === 2 && v[0][0] > 50); return q ? q[1][0] : null; });
+    const [x, y] = centro ?? await pg.evaluate(async () => { const { P, st } = window.pagina.peli, D = (await import('/combinatoria/contenido/9/9-7-conocidos.pelicula.js')).default; for (let x = 100; x < 900; x += 6) for (let y = 60; y < 600; y += 6) { D.tocar.abajo(x, y, st, P); if (st.sel >= 0) { st.sel = -1; st.arr = null; return [x, y]; } } return null; });
+    // el primer punto que acierta está en el borde de la persona: 14 px reales más allá solo acierta el imán
+    await pg.touchscreen.tap(c.x + (x - 14 / 0.39) * 0.39, c.y + y * 0.39); await pg.waitForTimeout(100);
+    afirmar(await pg.evaluate(() => window.pagina.peli.st.sel >= 0), 'el toque cercano no selecciona a nadie');
+  });
+  await enTelefono(b, `${BASE_ARS}concepto.html?c=4-1-congruencia#toca`, async (pg) => {
+    await pg.waitForTimeout(900);
+    const c = await caja(pg, '.peli-lienzo canvas'), antes = await pg.evaluate(() => window.pagina.peli.st.clase);
+    for (const [fx, fy] of [[0.45, 0.4], [0.5, 0.62], [0.38, 0.55]]) { await pg.touchscreen.tap(c.x + c.w * fx, c.y + c.h * fy); await pg.waitForTimeout(150); if (await pg.evaluate(() => window.pagina.peli.st.clase) !== antes) return; }
+    afirmar(false, 'tocar un número no cambia la clase');
+  });
+});
+
+t('teléfono: la constelación del libro va de arriba abajo, se lee y cada parada es un blanco grande', async (b) => {
+  for (const [l, w] of [[5, 360], [8, 390], [11, 430]]) await enTelefono(b, `${BASE_ARS}libro.html?l=${l}`, async (pg) => {
+    await pg.waitForSelector('.constelacion .estrella');
+    const r = await pg.evaluate(() => { const k = document.querySelector('.constelacion').getScreenCTM().a; return { ancho: document.documentElement.scrollWidth, letra: [...document.querySelectorAll('.estrella text')].filter((t) => !t.matches('.num')).map((t) => parseFloat(getComputedStyle(t).fontSize) * k),
+      cajas: [...document.querySelectorAll('.estrella')].map((e) => { const q = e.getBoundingClientRect(); return [q.left, q.right, q.height]; }), n: document.querySelectorAll('.estrella').length }; });
+    afirmar(r.ancho <= w, `libro ${l}: sobra ancho`); afirmar(Math.min(...r.letra) >= 13, `libro ${l}: letra de ${Math.min(...r.letra).toFixed(1)} px`);
+    afirmar(r.cajas.every(([a, z, h]) => a >= 0 && z <= w && h >= 48), `libro ${l}: ${JSON.stringify(r.cajas.find(([a, z, h]) => a < 0 || z > w || h < 48))}`);
+  }, { w });
+});
+
+const MAQUINA = `${BASE_ARS}maquina.html?r=termina-a`;
+/** Los botones a la vista: ninguno fuera de la pantalla, ninguno más bajo que un dedo y ninguno pisando a otro. */
+const mandosSanos = (pg, raizSel = 'body') => pg.evaluate((raizSel) => {
+  const W = innerWidth, H = innerHeight, malos = [];
+  // lo que queda más abajo dentro de una zona que se desplaza no está fuera: se llega deslizando
+  const enOtraAltura = (e, r) => { for (let p = e.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight) { const q = p.getBoundingClientRect(); return r.bottom > Math.min(q.bottom, H) || r.y < q.y; } return false; };
+  const v = [...document.querySelector(raizSel).querySelectorAll('button, a, input, summary')].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((e) => ({ e, r: e.getBoundingClientRect(), n: (e.textContent || e.placeholder || e.className).trim().slice(0, 22) }))
+    .filter(({ e, r }) => { const x = r.x + r.width / 2, y = r.y + r.height / 2, d = document.elementFromPoint(x, y); return r.width && !enOtraAltura(e, r) && (x < 0 || x > W || !d || e.contains(d) || d.contains(e)); });
+  for (const { r, n } of v) { if (r.x < -1 || r.right > W + 1 || r.y < -1 || r.bottom > H + 1) malos.push(`fuera: ${n}`); if (r.height < 40 || r.width < 40) malos.push(`pequeño: ${n} ${Math.round(r.width)}×${Math.round(r.height)}`); }
+  for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) { const a = v[i], b = v[j]; if (a.e.contains(b.e) || b.e.contains(a.e)) continue; if (Math.min(a.r.right, b.r.right) - Math.max(a.r.x, b.r.x) > 2 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.y, b.r.y) > 2) malos.push(`se pisan: ${a.n} / ${b.n}`); }
+  return malos;
+}, raizSel);
+
+t('teléfono: en el taller se construye y ejecuta una máquina entera solo con toques, sin teclado', async (b) => {
+  await enTelefono(b, MAQUINA, async (pg) => {
+    await pg.tap('.vacio-grafo .b-oro'); await pg.tap('.construir-grafo [data-accion=nuevo-estado]');
+    const enlazar = async (de, a, lee, escribe = null, m = 1) => {
+      await pg.tap('.construir-grafo [data-accion=nueva-transicion]'); await pg.waitForSelector('.aviso-enlace:not([hidden])');
+      await pg.tap(`.nodo[data-estado=${de}]`); await pg.tap(`.nodo[data-estado=${a}]`); await pg.waitForSelector('.form-regla:not([hidden])');
+      afirmar(await pg.evaluate(() => !/INPUT/.test(document.activeElement.tagName)), 'se abre el teclado sin pedirlo');
+      await pg.tap(`.fichas-lee button[data-s="${lee}"]`); if (escribe) await pg.tap(`.fichas-escribe button[data-s="${escribe}"]`);
+      await pg.tap(`.mov[data-m="${m}"]`); await pg.tap('.form-regla .anadir');
+    };
+    await enlazar('q0', 'q0', 'a'); await pg.tap('.fichas-lee button[data-s=b]'); await pg.tap('.form-regla .anadir'); await pg.tap('.form-regla .cerrar-hoja');
+    await enlazar('q0', 'q1', '□', 'b', -1); await pg.tap('.form-regla .cerrar-hoja');
+    await pg.tap('.nodo[data-estado=q1]'); await pg.tap('.menu-estado [data-accion=final]');
+    const txt = await pg.evaluate(() => window.pagina.texto());
+    for (const r of ['inicial: q0', 'finales: q1', 'q0, a -> q0, a, D', 'q0, b -> q0, b, D', 'q0, □ -> q1, b, I']) afirmar(txt.includes(r), `falta «${r}» en: ${txt.replaceAll('\n', ' / ')}`);
+    await pg.tap('.mandos-taller [data-a=fin]'); afirmar((await pg.evaluate(() => window.pagina.estado().fin)) === 'acepta', 'no acepta');
+    await pg.tap('.construir-grafo [data-accion=deshacer]'); afirmar(!(await pg.evaluate(() => window.pagina.texto())).includes('finales: q1'), 'deshacer no quita el final');
+  });
+});
+
+t('teléfono: en el taller ningún botón se pisa ni se sale, con cada panel abierto y en cada tamaño', async (b) => {
+  const REGLAS = 'inicial: q0\nfinales: q1\nq0, a -> q0, a, D\nq0, b -> q0, b, D\nq0, _ -> q2, _, I\nq2, a -> q1, a, P';
+  for (const [w, h] of [[360, 640], [390, 844], [430, 932], [667, 375], [844, 390], [932, 430]]) await enTelefono(b, MAQUINA, async (pg) => {
+    const mirar = async (que) => { await pg.waitForTimeout(350); const m = await mandosSanos(pg); afirmar(!m.length, `${w}×${h} ${que}: ${m.slice(0, 4).join(' · ')}`); };
+    await mirar('vacío'); await pg.evaluate((r) => window.pagina.cargarTexto(r), REGLAS); await mirar('con máquina');
+    const letra = await pg.evaluate(() => Math.min(...[...document.querySelectorAll('.grafo-taller .etiqueta, .grafo-taller .nombre')].map((e) => parseFloat(getComputedStyle(e).fontSize) * e.getScreenCTM().a))); afirmar(letra >= 11.5, `${w}×${h}: la letra del grafo mide ${letra.toFixed(1)}`);
+    for (const [abre, hoja] of [['[data-cajon=reto]', '.cajon-reto'], ['[data-cajon=reglas]', '.cajon-reglas'], ['[data-accion=mas]', '.herramientas-grafo']]) {
+      await pg.tap(abre); await pg.waitForTimeout(400); const c = await caja(pg, hoja); afirmar(c.x >= 0 && c.r <= w && c.y >= 0 && c.b <= h + 1, `${w}×${h} ${hoja}: ${JSON.stringify(c)}`);
+      const m = await mandosSanos(pg, hoja); afirmar(!m.length, `${w}×${h} ${hoja}: ${m.slice(0, 4).join(' · ')}`); await pg.tap(`${hoja} .cerrar-hoja`); afirmar(!(await pg.isVisible(hoja)), `${hoja} no se cierra`);
+    }
+    await pg.tap('.nodo[data-estado=q2]'); await pg.waitForTimeout(350); const m = await mandosSanos(pg, '.menu-estado'); afirmar(!m.length, `${w}×${h} menú: ${m.join(' · ')}`);
+    await pg.tap('.menu-estado [data-accion=desde-aqui]'); await pg.tap('.nodo[data-estado=q0]'); await pg.waitForTimeout(350); const f = await mandosSanos(pg, '.form-regla'); afirmar(!f.length, `${w}×${h} regla: ${f.slice(0, 4).join(' · ')}`);
+  }, { w, h });
+});
+
+t('teléfono: el grafo del taller se acerca pellizcando, se mueve arrastrando y un estado se lleva con el dedo', async (b) => {
+  await enTelefono(b, MAQUINA, async (pg) => {
+    await pg.evaluate(() => window.pagina.cargarTexto('inicial: q0\nfinales: q1\nq0, a -> q1, a, D')); await pg.waitForTimeout(300);
+    const cdp = await pg.context().newCDPSession(pg), T = (type, ...p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p.map(([x, y], id) => ({ x, y, id })) });
+    const z = await caja(pg, '.grafo-taller'), cx = z.x + z.w / 2, cy = z.y + z.h / 2, vista = () => pg.evaluate(() => ({ ...window.pagina._interno.grafo.vista })), v0 = await vista();
+    await T('touchStart', [40, z.y + 40]); await T('touchStart', [40, z.y + 40], [100, z.y + 40]); for (let i = 1; i <= 6; i++) await T('touchMove', [40, z.y + 40], [100 + 12 * i, z.y + 40]); await T('touchEnd');
+    const v1 = await vista(); afirmar(v1.w < v0.w * 0.7, `pellizcar no acerca: ${v0.w} → ${v1.w}`); afirmar(Object.keys(await pg.evaluate(() => window.pagina._interno.pos())).length === 2, 'pellizcar crea estados');
+    await pg.tap('[data-accion=mas]'); await pg.tap('[data-accion=encuadrar]'); await pg.waitForTimeout(400);
+    const n = await caja(pg, '.nodo[data-estado=q1]'), p0 = await pg.evaluate(() => window.pagina._interno.pos().q1), x = n.x + n.w / 2 + 14, y = n.y + n.h / 2;
+    await T('touchStart', [x, y]); for (let i = 1; i <= 6; i++) await T('touchMove', [x + 10 * i, y]); await T('touchEnd');
+    const p1 = await pg.evaluate(() => window.pagina._interno.pos().q1); afirmar(p1[0] > p0[0] + 25, `el estado no se movió: ${p0} → ${p1}`); afirmar(await pg.isHidden('.form-regla') && await pg.isHidden('.menu-estado'), 'arrastrar abre un panel');
+  });
+});
+
+t('teléfono: en «Tócalo» nada se amontona aunque no quepa: se desplaza', async (b) => {
+  await Promise.all(['5-4-chino', '7-4-permutacion', '9-7-conocidos', '4-1-congruencia', '10-3-maquina'].map(async (c) => enTelefono(b, `${BASE_ARS}concepto.html?c=${c}#toca`, async (pg) => {
+    await pg.waitForTimeout(700); if (!(await pg.$('.toca-panel'))) return;
+    const m = await pg.evaluate(() => { const C = ['.toca .encaje', '.toca .peli-leyenda', '.toca .peli-reto', '.toca-panel .peli-panel', '.toca-panel > .peli-grande'].map((s) => [s, document.querySelector(s)]).filter(([, e]) => e?.checkVisibility()).map(([s, e]) => [s, e.getBoundingClientRect()]); for (let i = 1; i < C.length; i++) if (C[i][1].height && C[i][1].y < C[i - 1][1].bottom - 1) return `${C[i][0]} empieza en ${Math.round(C[i][1].y)} y ${C[i - 1][0]} acaba en ${Math.round(C[i - 1][1].bottom)}`; return ''; });
+    afirmar(!m, `${c}: ${m}`);
+  }, { w: 360, h: 640 })));
+});
+
+t('teléfono: ningún punto ni coma se queda solo tras una fórmula', async (b) => {
+  await Promise.all(['concepto.html?c=5-4-chino#toca', 'concepto.html?c=5-4-chino#demuestra', 'practica.html?l=8', 'examen.html?e=ejercicios-extra'].map(async (u) => enTelefono(b, BASE_ARS + u, async (pg) => {
+    await pg.waitForTimeout(600); const m = await pg.$$eval('.katex', (E) => E.filter((e) => { if (e.closest('.katex-display')) return false; let s = e; while (!s.nextSibling && /^(SPAN|B|I|EM|STRONG)$/.test(s.parentElement?.tagName)) s = s.parentElement; return s.nextSibling?.nodeType === 3 && /^[.,;:)]/.test(s.nextSibling.data); }).map((e) => e.parentElement.textContent.slice(0, 40)));
+    afirmar(!m.length, `${u}: ${m[0]}`);
+  })));
+});
+
+t('teléfono: en un examen «atrás» cierra primero la vista en grande y luego vuelve a la hoja', async (b) => {
+  await enTelefono(b, `${BASE_ARS}examen.html?e=ejercicios-extra`, async (pg) => {
+    await pg.tap('.pregunta-hoja >> nth=0'); await pg.waitForSelector('.foco [data-pestana=solucion]'); await pg.tap('.foco [data-pestana=solucion]'); await pg.waitForTimeout(500);
+    const c = await caja(pg, '.foco .pie-escena'); afirmar(Math.abs(c.b - 844) < 2, `los mandos acaban en ${Math.round(c.b)}`); afirmar(c.h <= 100, `los mandos ocupan ${Math.round(c.h)} px: no caben en una fila`);
+    await pg.tap('.foco .peli-grande'); await pg.waitForTimeout(400); const g = await caja(pg, '.con-grande.grande'); afirmar(g.w >= 389 && g.h >= 843, `en grande mide ${g.w}×${g.h}`);
+    await pg.tap('.con-grande.grande [data-a=adelante]'); await pg.goBack(); await pg.waitForTimeout(300); afirmar(!(await pg.$('.con-grande.grande')) && await pg.isVisible('.foco'), 'atrás no cierra la vista en grande');
+    await pg.goBack(); await pg.waitForTimeout(500); afirmar(await pg.isHidden('.foco') && /examen\.html/.test(pg.url()), `atrás no vuelve a la hoja: ${pg.url()}`);
+  });
+});
+
+t('teléfono: ninguna pregunta de examen ni ejercicio de práctica ensancha la página, con pistas y solución abiertas', async (b) => {
+  const EX = require('fs').readdirSync(path.join(RAIZ, 'combinatoria/contenido/examenes')).filter((f) => /\.js$/.test(f) && !/indice|comun/.test(f)).map((f) => `examen.html?e=${f.slice(0, -3)}`), cola = [...EX, ...[1, 2, 3, 4, 5, 7, 8, 9].map((l) => `practica.html?l=${l}`)], malos = []; let vistas = 0;
+  await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { while (cola.length) { const u = cola.shift(); await enTelefono(b, BASE_ARS + u, async (pg) => {
+    await pg.waitForSelector('.pregunta-hoja, .pestanas-practica button');
+    const r = await pg.evaluate(async (W) => {
+      const espera = (ms) => new Promise((r) => setTimeout(r, ms)), malos = []; let n = 0;
+      const mira = (d) => { n++; if (innerWidth > W || (document.querySelector('.foco')?.scrollWidth ?? 0) > W) malos.push(`${d} → ${innerWidth}`); };
+      const pistas = (s) => { for (let k = 0; k < 6; k++) document.querySelectorAll(`${s} button`).forEach((x) => /pista/i.test(x.textContent) && !x.dataset.pestana && x.click()); };
+      if (document.querySelector('.pregunta-hoja')) { const N = document.querySelectorAll('.pregunta-hoja').length; document.querySelector('.pregunta-hoja').click(); await espera(300);
+        for (let i = 0; i < N; i++) { document.querySelectorAll('.foco-puntos .punto')[i].click(); await espera(120); for (const p of [...document.querySelectorAll('.foco [data-pestana]')].map((x) => x.dataset.pestana)) { document.querySelector(`.foco [data-pestana=${p}]`).click(); if (p === 'pistas') pistas('.foco'); await espera(120); mira(`pregunta ${i + 1}, ${p}`); } } }
+      else { const N = document.querySelectorAll('.pestanas-practica button').length; for (let i = 0; i < N; i++) { document.querySelectorAll('.pestanas-practica button')[i].click(); await espera(60); pistas('.ejercicio'); document.querySelectorAll('.ejercicio button').forEach((x) => /ver la solución/i.test(x.textContent) && x.click()); await espera(200); mira(`ejercicio ${i + 1}`); } }
+      return { n, malos };
+    }, 320);
+    vistas += r.n; malos.push(...r.malos.map((m) => `${u} ${m}`)); afirmar(r.n > 0, `${u}: no se miró nada`);
+  }, { w: 320, h: 568 }); } }));
+  afirmar(vistas > 300, `solo se miraron ${vistas} vistas`); afirmar(!malos.length, malos.slice(0, 5).join(' · '));
+});
+
+t('teléfono: donde la respuesta puede ser negativa hay un «±» (el teclado del iPhone no trae el signo), e Intro salta a la siguiente casilla', async (b) => {
+  await enTelefono(b, `${BASE_ARS}concepto.html?c=1-5-division#demuestra`, async (pg) => {
+    await pg.waitForSelector('.caso input'); const s = await caja(pg, '.caso .mas-menos'); afirmar(s.w >= 44 && s.h >= 44, `el «±» mide ${s.w}×${s.h}`);
+    await pg.tap('.caso input'); await pg.tap('.caso .mas-menos'); afirmar(await pg.evaluate(() => document.activeElement.matches('.caso input')), 'al tocar «±» se cierra el teclado');
+    await pg.keyboard.type('7'); afirmar(await pg.inputValue('.caso input') === '-7', `quedó «${await pg.inputValue('.caso input')}»`);
+    await pg.tap('.caso .mas-menos'); afirmar(await pg.inputValue('.caso input') === '7', 'un segundo toque no quita el signo');
+    await pg.keyboard.press('Enter'); afirmar(await pg.evaluate(() => [...document.querySelectorAll('.caso input')].indexOf(document.activeElement)) === 1, 'Intro no pasa a la segunda casilla');
+  });
+  await enTelefono(b, `${BASE_ARS}concepto.html?c=3-6-compuestos#demuestra`, async (pg) => { await pg.waitForSelector('.caso input'); afirmar(!(await pg.$('.mas-menos')), 'sobra el «±» donde nada es negativo'); });
+});
+
+t('teléfono: en ninguna página hay texto cortado por la derecha ni botones más bajos que un dedo', async (b) => {
+  const raiz = BASE_ARS.replace(/combinatoria\/$/, ''), P = [`${raiz}index.html`, ...['libro.html?l=5', 'libro.html?l=9', 'practica.html?l=5', 'practica.html?l=8', 'examenes.html', 'examen.html?e=ejercicios-extra', 'examen.html?e=final-2026-27', 'examen.html?e=tc3-2024', 'taller.html'].map((x) => BASE_ARS + x)];
+  await Promise.all([[360, 640], [430, 932], [844, 390]].map(async ([w, h]) => { for (const u of P) await enTelefono(b, u, async (pg) => {
+    await pg.waitForTimeout(500);
+    const malos = await pg.evaluate((W) => { // W es el ancho del teléfono: si algo no cabe, el navegador agranda innerWidth y no se notaría
+      const out = innerWidth > W ? [`la página se ensancha a ${innerWidth}`] : [], desliza = (e) => { for (let p = e; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX) && p !== document.body && p !== document.documentElement) return true; return false; };
+      if (document.documentElement.scrollWidth > W) out.push(`la página mide ${document.documentElement.scrollWidth}`);
+      for (const e of document.querySelectorAll('h1,h2,h3,p,li,a,button,b,small,input,.nombre,.linea')) {
+        const r = e.getBoundingClientRect(); if (!r.width || !e.checkVisibility() || e.closest('svg, .katex, [aria-hidden=true]') || desliza(e)) continue;
+        const t = (e.textContent || e.className).trim().slice(0, 20);
+        // el borde derecho de lo que se ve: los textos sueltos y cada fórmula (una fórmula larga dentro de su propia tira deslizable vale)
+        const bordes = [r.right], tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), g = document.createRange();
+        while (tw.nextNode()) if (!tw.currentNode.parentElement.closest('.katex')) { g.selectNodeContents(tw.currentNode); bordes.push(g.getBoundingClientRect().right); }
+        for (const f of e.querySelectorAll('.katex-html .katex-base')) if (!desliza(f)) bordes.push(f.getBoundingClientRect().right);
+        const d = Math.max(...bordes), c = e.closest('a, .ficha, .figura')?.getBoundingClientRect().right ?? W;
+        if (d > Math.min(W, c + 1) + 1) out.push(`cortado: ${t} (${Math.round(d)} > ${Math.round(Math.min(W, c))})`);
+        if (/^(A|BUTTON|INPUT)$/.test(e.tagName) && r.height < 40 && getComputedStyle(e).display !== 'inline') out.push(`bajo: ${t} ${Math.round(r.height)}`);
+      }
+      return out;
+    }, w);
+    afirmar(!malos.length, `${w}×${h} ${u.split('/').pop()}: ${malos.slice(0, 5).join(' · ')}`);
+  }, { w, h }); }));
+});
+
+t('teléfono apaisado: la película llena la pantalla sola, con su leyenda y sus controles al lado', async (b) => {
+  for (const [w, h] of [[667, 375], [844, 390]]) await enTelefono(b, `${PARADA}#mira`, async (pg) => {
+    await pg.waitForTimeout(500);
+    const c = await caja(pg, '.peli-lienzo canvas'); afirmar(c.h >= h * 0.75, `${w}×${h}: la película mide ${Math.round(c.w)}×${Math.round(c.h)}`);
+    for (const s of ['.peli-leyenda', '.peli-play', '.peli-tiempo']) { const k = await caja(pg, s); afirmar(k.w > 0 && k.r <= w + 1 && k.b <= h + 1 && k.x >= -1, `${s} no se ve entero (${JSON.stringify(k)})`); }
+  }, { w, h });
+});
 
 (async () => {
   const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });

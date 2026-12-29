@@ -1,6 +1,6 @@
 // Película 2-4 · Algoritmo de Euclides: cortar los cuadrados más grandes posibles, bucear en la espiral que dejan y
 // soltar la baldosa final, que cubre el suelo entero: es el mcd.
-import { COL, TAU, MONO, rgba, clamp, brillo, rotulo } from '../../motor/pinceles.js';
+import { COL, TAU, MONO, rgba, clamp, brillo, rotulo, letra } from '../../motor/pinceles.js';
 
 const VX = 24, VY = 40, VW = 650, VH = 520, VCX = VX + VW / 2, VCY = VY + VH / 2;
 function geometria(a, b) {
@@ -104,7 +104,7 @@ const def = {
       const a = clamp(st.filas - i); if (a <= 0) return;
       const y = 96 + i * 34, actual = i === Math.min(G.pasos.length - 1, Math.ceil(st.filas) - 1) && st.baldosa < .5;
       if (actual) { ctx.fillStyle = rgba(COL.oro, .07); ctx.fillRect(712, y - 22, 280, 32); }
-      ctx.globalAlpha = a; ctx.font = `600 15px ${MONO}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.globalAlpha = a; ctx.font = `600 ${letra(15, 'l600')}px ${MONO}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
       const partes = [[`${p.mayor}`, COL.texto], [' = ', COL.gris], [`${p.q}`, COL.texto], ['·', COL.gris], [`${p.menor}`, COL.cian], [' + ', COL.gris], [`${p.resto}`, p.resto === 0 ? COL.gris : COL.oro]];
       let x = 724; partes.forEach(([txt, c]) => { ctx.fillStyle = rgba(c); ctx.fillText(txt, x, y); x += ctx.measureText(txt).width; });
       ctx.globalAlpha = 1;

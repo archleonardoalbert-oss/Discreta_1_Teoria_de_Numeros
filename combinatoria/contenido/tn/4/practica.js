@@ -326,7 +326,7 @@ export default {
             resultado: R`$F_0 F_1 \cdots F_{n-1} = F_n - 2$, y por eso los números de Fermat son primos relativos dos a dos.`,
             ideas: [
               { idea: 'Calcular, conjeturar, demostrar', texto: R`Con cuatro valores se ve el patrón $F_0 \cdots F_{n-1} = F_n - 2$; luego la inducción lo confirma. No intentes demostrar sin haber visto la fórmula.` },
-              { idea: 'Producto de los anteriores + constante', texto: R`Si $X = (\text{producto de los anteriores}) + c$, todo divisor común de $X$ con un anterior divide a $c$. Es el mismo truco que en la infinitud de primos ($c = 1$).` },
+              { idea: 'Producto de los anteriores + constante', texto: R`Si $X =$ (producto de los anteriores) $+\ c$, todo divisor común de $X$ con un anterior divide a $c$. Es el mismo truco que en la infinitud de primos ($c = 1$).` },
               { idea: 'Diferencia de cuadrados en cadena', texto: R`$(x - 1)(x + 1) = x^2 - 1$ hace que el producto telescopie con exponentes $2^n$.` },
             ],
           },

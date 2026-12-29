@@ -1,8 +1,10 @@
 // Una escena es una función pura ({ paso, p, q, e }) → primitivas. El reloj solo decide p; todo lo que se ve se
 // deriva de ese estado, así que ◀ restaura exactamente y pulsar rápido no deja nada a medias.
+import { dibujarFormulas } from './formulas.js';
 import { clamp } from './tiempo.js';
 import { crearLienzo } from './lienzo.js';
 import { OPCIONES_KATEX } from './macros.js';
+import { crecerLetra, sinLasQueVuelan } from './letra-escena.js';
 
 export function primitivasDe(def, { paso, p, e }) {
   const q = (i) => (paso > i ? 1 : paso === i ? clamp(p, 0, 1) : 0);
@@ -30,9 +32,21 @@ export function montarEscena(contenedor, def, { textos = null, controles = null,
   const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fijado = (() => { const s = new URLSearchParams(location.search); return s.has('paso') ? { paso: +s.get('paso'), p: s.has('p') ? +s.get('p') : 1 } : null; })();
   let paso = fijado ? clamp(fijado.paso, 0, n - 1) : 0, p = fijado ? fijado.p : reducido ? 1 : 0, sucio = true;
-  document.fonts?.ready.then(() => { sucio = true; });
-
-  const pintar = () => lienzo.dibujar(primitivasDe(def, { paso, p, e }));
+  // en el teléfono las etiquetas crecen hasta leerse; se recalcula al cambiar de tamaño o de entradas
+  const movil = matchMedia('(max-width: 700px), (max-height: 500px) and (pointer: coarse)');
+  let crece = null, sinMedir = true;
+  document.fonts?.ready.then(() => { sinMedir = sucio = true; });
+  function medirLetra() {
+    sinMedir = false; crece = null;
+    if (!movil.matches || !lienzo.escala()) return;
+    const cuadros = []; for (let i = 0; i < n; i++) for (const f of [0, 0.25, 0.5, 0.75, 1]) cuadros.push(primitivasDe(def, { paso: i, p: f, e }));
+    crece = crecerLetra(sinLasQueVuelan(cuadros), { W: def.W, H: def.H, escala: lienzo.escala(), medir: lienzo.medir });
+  }
+  const pintar = () => {
+    if (sinMedir) medirLetra();
+    const prims = primitivasDe(def, { paso, p, e });
+    lienzo.dibujar(crece ? prims.map((q) => { if (q.tipo !== 'texto' && q.tipo !== 'tex') return q; const f = crece(q); return f > 1 ? { ...q, tam: (q.tam ?? (q.tipo === 'tex' ? 20 : 16)) * f } : q; }) : prims);
+  };
   // la duración de un paso puede depender de las entradas: una máquina larga tarda más en ejecutarse
   const duracion = (i) => { const d = def.pasos[i].dur; return Math.max(200, (typeof d === 'function' ? d(e) : d) ?? 1500); };
 
@@ -47,7 +61,7 @@ export function montarEscena(contenedor, def, { textos = null, controles = null,
       textos.append(el);
       lineas.push(el);
     });
-    window.renderMathInElement?.(textos, OPCIONES_TEX);
+    dibujarFormulas(textos, OPCIONES_TEX);
   }
 
   const destino = controles ?? contenedor;
@@ -81,7 +95,7 @@ export function montarEscena(contenedor, def, { textos = null, controles = null,
       e[d.id] = clamp(+inp.value, d.min, d.max);
       if (def.alCambiarEntrada) def.alCambiarEntrada(e, d.id);
       topes();
-      leer(); sucio = true; notificar();
+      leer(); sinMedir = sucio = true; notificar();
     });
     fila.append(nombre, inp, lectura);
     mandos.append(fila);
@@ -96,7 +110,7 @@ export function montarEscena(contenedor, def, { textos = null, controles = null,
     }
   }
   topes();
-  window.renderMathInElement?.(mandos, OPCIONES_TEX);
+  dibujarFormulas(mandos, OPCIONES_TEX);
 
   function refrescarUI() {
     contador.textContent = `${paso + 1} / ${n}`;
@@ -117,7 +131,7 @@ export function montarEscena(contenedor, def, { textos = null, controles = null,
   if (def.alClic) {
     raiz.style.cursor = 'pointer';
     // alClic devuelve true para redibujar, o 'repetir' para además volver a animar el paso (p. ej. al editar la cinta)
-    raiz.addEventListener('click', (ev) => { const r = def.alClic(e, lienzo.pos(ev), { paso, p }); if (r) { if (r === 'repetir') p = inicial(); topes(); sucio = true; notificar(); } });
+    raiz.addEventListener('click', (ev) => { const r = def.alClic(e, lienzo.pos(ev), { paso, p }); if (r) { if (r === 'repetir') p = inicial(); topes(); sinMedir = sucio = true; notificar(); } });
   }
 
   const teclado = (ev) => {
@@ -127,7 +141,7 @@ export function montarEscena(contenedor, def, { textos = null, controles = null,
   };
   if (usaTeclado) document.addEventListener('keydown', teclado);
 
-  lienzo.alTamano(() => { sucio = true; });
+  lienzo.alTamano(() => { sinMedir = sucio = true; });
   const parar = lienzo.animar((dt) => {
     if (!fijado && p < 1) { p = Math.min(1, p + (dt * 1000) / duracion(paso)); sucio = true; }
     if (sucio) { sucio = false; pintar(); }

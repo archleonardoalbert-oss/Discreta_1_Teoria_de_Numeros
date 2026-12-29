@@ -1,0 +1,12 @@
+{
+  "nombre": "discreta",
+  "titulo": "Discreta I y Computabilidad",
+  "descripcion": "Teoría de números, combinatoria y máquinas de Turing en 81 películas que se tocan, con retos, clases prácticas y exámenes reales.",
+  "ruta": "/discreta/",
+  "demo": {
+    "carpeta": ".",
+    "construir": null,
+    "incluir": ["index.html", "libro.html", "elemento.html", "ejercicio.html", "favicon.svg", "LICENSE", "css", "motor", "combinatoria", "vendor"],
+    "entrada": "index.html"
+  }
+}
