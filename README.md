@@ -8,7 +8,7 @@ Teoría de Números · Combinatoria · Máquinas de Turing y decidibilidad
 ![Versión](https://img.shields.io/badge/versión-5.0.1-f4d345?style=flat-square)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-5fd4e8?style=flat-square)
 ![Sin conexión](https://img.shields.io/badge/funciona-sin%20internet-b48cff?style=flat-square)
-![Pruebas](https://img.shields.io/badge/pruebas-446%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
+![Pruebas](https://img.shields.io/badge/pruebas-448%20unitarias%20%2B%20navegador-ff7eb6?style=flat-square)
 
 <img src="docs/capturas/portada.webp" alt="Portada: el reloj de restos rodea el título, y el curso se presenta en cuatro capítulos" width="860">
 
@@ -424,7 +424,7 @@ número produce siempre el mismo dibujo, y las pruebas pueden recorrer cada esce
 ### Pruebas
 
 ```sh
-node --test tests/*.test.mjs      # 446 pruebas, solo necesita Node.js 18 o posterior
+node --test tests/*.test.mjs      # 448 pruebas, solo necesita Node.js 18 o posterior
 sh tests/navegador.sh             # portada, paradas, películas, prácticas, exámenes y taller en Chromium
 node herramientas/revisar-pelicula.cjs 1-1-buen-orden   # textos que se pisan o se salen, y fotos de cada capítulo
 node herramientas/letra-movil.cjs --comprobar   # rótulos que se pisan en las 81 películas a tamaño de teléfono

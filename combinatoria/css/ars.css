@@ -808,4 +808,4 @@ button.secundario { background: none; border-color: var(--borde-2); color: var(-
 @media (max-width: 860px) { .peli-leyenda { font-size: 17px; } .peli-marca em { display: none !important; } }
 
 /* el punto, la coma o el paréntesis que toca a una fórmula viaja con ella (motor/formulas.js) */
-.katex .signo-pegado { font: 400 calc(1em / 1.21)/1 'Noto Serif', serif; color: inherit; white-space: pre; }
+.katex .signo-pegado { font: 400 calc(1em / 1.21)/1 'Lectura', Georgia, serif; color: inherit; white-space: pre; }

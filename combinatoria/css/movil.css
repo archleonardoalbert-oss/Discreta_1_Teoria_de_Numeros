@@ -284,7 +284,7 @@ button, a, input, select, summary, [role=button] { -webkit-tap-highlight-color: 
   .grafo-taller.enlazando .nodo .disco { stroke: var(--oro); stroke-dasharray: 5 5; } .grafo-taller.enlazando .nodo.sel .disco { stroke-dasharray: none; fill: #3a3112; }
 }
 /* el movimiento, con palabras: «I» y «D» solas no dicen nada en un botón grande */
-@media (pointer: coarse) { .mov::after { font-family: 'Noto Serif', serif; font-size: 14px; margin-left: 7px; opacity: .85; } .mov[data-m='-1']::after { content: 'izquierda'; } .mov[data-m='0']::after { content: 'quieto'; } .mov[data-m='1']::after { content: 'derecha'; } }
+@media (pointer: coarse) { .mov::after { font-family: 'Lectura', Georgia, serif; font-size: 14px; margin-left: 7px; opacity: .85; } .mov[data-m='-1']::after { content: 'izquierda'; } .mov[data-m='0']::after { content: 'quieto'; } .mov[data-m='1']::after { content: 'derecha'; } }
 
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   .pagina-taller { height: 100dvh; bottom: auto; grid-template-rows: calc(54px + var(--sup)) auto minmax(0, 1fr) calc(76px + var(--inf)); }
