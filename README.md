@@ -55,7 +55,12 @@ dejaste**: la misma parada y la misma etapa, el mismo ejercicio o la misma pregu
 
 ## Empezar en un minuto
 
-### Con el ejecutable (recomendado)
+### En la web, también desde el teléfono
+
+**[Abrir el curso](https://raven.raven-0.workers.dev/discreta/)**: no hay que instalar nada. El progreso se guarda en el navegador
+de cada dispositivo.
+
+### Con el ejecutable, para estudiar sin internet
 
 En la carpeta [`Ejecutables/`](Ejecutables) está la versión 5.0.1, con toda la web dentro:
 
