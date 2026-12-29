@@ -7,8 +7,10 @@ import { crearCinta } from './cinta.js';
 import { montarEditor } from './editor.js';
 import { crearComprobador } from './comprobador.js';
 import { h } from '../concepto.js';
+import { conDedo, vigilarTeclado } from '../dedo.js';
 
 const MOV = { [-1]: 'mueve a la izquierda', 1: 'mueve a la derecha', 0: 'se queda quieto' };
+const ATRAS = conDedo() ? '↶' : 'Ctrl+Z';
 const sim = (s) => (s === BLANCO ? '□' : s);
 const LIBRE = { id: 'libre', titulo: 'Taller libre', nivel: 0, tipo: 'libre', alfabeto: '', enunciado: 'Diseña la máquina que quieras y pruébala con cualquier entrada.', ejemplos: [], pistas: [] };
 const pips = (n) => h('span', { className: 'pips-taller', title: `dificultad ${n} de 5` }, ...[1, 2, 3, 4, 5].map((i) => h('i', { className: i <= n ? 'on' : '' })));
@@ -23,11 +25,12 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
 
   // ---------------------------------------------------------------- estado: la máquina y sus posiciones
   let M = { inicial: null, finales: [], reglas: [] }, pos = {};
+  const movil = matchMedia('(max-width: 700px), (max-height: 500px) and (pointer: coarse)'), dePie = () => movil.matches && innerHeight > innerWidth;
   const CLAVE = `taller-maquina-${reto.id}`;
   const foto = () => JSON.stringify({ texto: escribirTexto(M), pos });
   const deshacer = [], rehacer = [];
   const guardar = () => { if (!referencia) try { localStorage.setItem(CLAVE, foto()); } catch { /* sin almacén */ } };
-  const restaurar = (f) => { const d = JSON.parse(f); M = leerTexto(d.texto).maquina; pos = colocar(M, d.pos ?? {}); };
+  const restaurar = (f) => { const d = JSON.parse(f); M = leerTexto(d.texto).maquina; pos = colocar(M, d.pos ?? {}, { dePie: dePie() }); };
   /** El único sitio donde cambia la máquina: guarda, apila para deshacer y reinicia la ejecución. */
   function cambiar(fn, { soloPosiciones = false, deshacible = true } = {}) {
     const antes = soloPosiciones ? null : foto();
@@ -35,7 +38,7 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
     fn(m);
     M = m.M; pos = m.pos;
     for (const s of Object.keys(pos)) if (!pos[s]) delete pos[s];
-    pos = colocar(M, pos);
+    pos = colocar(M, pos, { dePie: dePie() });
     if (deshacible && antes) { deshacer.push(antes); if (deshacer.length > 200) deshacer.shift(); rehacer.length = 0; }
     guardar();
     if (soloPosiciones) pintar({ animar: false }); else reiniciar();
@@ -46,8 +49,8 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
   const rehacerUno = () => { if (!rehacer.length) return; deshacer.push(foto()); restaurar(rehacer.pop()); guardar(); reiniciar(); refrescarTexto(); };
 
   // ---------------------------------------------------------------- piezas de la página
-  const bReto = h('button', { type: 'button', className: 'b b-fantasma', textContent: '☰ Reto' });
-  const bReglas = h('button', { type: 'button', className: 'b b-fantasma', textContent: '≡ Reglas' });
+  const bReto = h('button', { type: 'button', className: 'b b-fantasma', innerHTML: '<span class="no-movil">☰ </span>Reto' });
+  const bReglas = h('button', { type: 'button', className: 'b b-fantasma', innerHTML: '<span class="no-movil">≡ </span>Reglas' });
   bReto.dataset.cajon = 'reto'; bReglas.dataset.cajon = 'reglas';
   const bComprobar = h('button', { type: 'button', className: 'b b-oro b-comprobar', textContent: '✓ Comprobar' });
   const hueco = h('span', { className: 'hueco' });
@@ -58,7 +61,7 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
     reto.tipo !== 'libre' ? h('span', { className: `chip-tipo t-${reto.tipo}`, textContent: reto.tipo }) : null,
     hueco, bReto, bReglas, reto.tipo !== 'libre' ? bComprobar : null);
 
-  const entrada = h('input', { className: 'entrada-taller', type: 'text', spellcheck: false, autocomplete: 'off', placeholder: reto.ejemplos[0]?.[0] || 'escribe la entrada', value: reto.ejemplos[0]?.[0] ?? '' });
+  const entrada = h('input', { className: 'entrada-taller', type: 'text', spellcheck: false, autocomplete: 'off', autocapitalize: 'off', enterKeyHint: 'done', placeholder: reto.ejemplos[0]?.[0] || 'escribe la entrada', value: reto.ejemplos[0]?.[0] ?? '' });
   const zonaCinta = h('div', { className: 'zona-cinta' });
   const cinta = crearCinta(zonaCinta);
   const frase = h('p', { className: 'frase-paso', ariaLive: 'polite' });
@@ -66,8 +69,14 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
   const escenaCinta = h('section', { className: 'escena-cinta' }, zonaCinta, frase);
   // en pantallas anchas la entrada sube a la barra y deja la altura para el grafo
   const anchas = matchMedia('(min-width: 900px)');
-  const colocarEntrada = () => { if (anchas.matches) barra.insertBefore(filaEntrada, hueco); else escenaCinta.prepend(filaEntrada); };
-  colocarEntrada(); anchas.addEventListener?.('change', colocarEntrada);
+  // en el teléfono la entrada, el reto y las reglas comparten una fila encima de la cinta, y arriba queda el título entero
+  const filaMovil = h('div', { className: 'fila-movil' });
+  const colocarEntrada = () => {
+    if (movil.matches) { filaMovil.replaceChildren(filaEntrada, bReto, bReglas); escenaCinta.prepend(filaMovil); return; }
+    filaMovil.remove(); hueco.after(bReto, bReglas);
+    if (anchas.matches) barra.insertBefore(filaEntrada, hueco); else escenaCinta.prepend(filaEntrada);
+  };
+  colocarEntrada(); for (const m of [anchas, movil]) m.addEventListener('change', colocarEntrada);
 
   let editor = null;
   const zonaGrafo = h('section', { className: 'zona-grafo' });
@@ -91,7 +100,12 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
     try { localStorage.setItem('taller-solo-grafo', plegada ? '1' : '0'); } catch { /* sin almacén */ }
     requestAnimationFrame(() => { grafo.vista.fija = false; pintar({ animar: false }); });
   });
-  zonaGrafo.append(h('div', { className: 'herramientas-grafo' }, bSoloGrafo, bOrdenar, bEncuadrar));
+  bEncuadrar.dataset.accion = 'encuadrar';
+  const deDedo = (accion, texto, nombre) => { const b = h('button', { type: 'button', className: 'herr-grafo solo-dedo', textContent: texto, ariaLabel: nombre }); b.dataset.accion = accion; return b; };
+  const bDeshacer = deDedo('deshacer', '↶', 'Deshacer'), bRehacer = deDedo('rehacer', '↷ Rehacer', 'Rehacer'), bMas = deDedo('mas', '⋯', 'Más opciones');
+  bDeshacer.addEventListener('click', () => deshacerUno()); bRehacer.addEventListener('click', () => rehacerUno());
+  const herramientas = h('div', { className: 'herramientas-grafo' }, h('p', { className: 'titulo-flotante solo-hoja', textContent: 'El grafo' }), bRehacer, bSoloGrafo, bOrdenar, bEncuadrar);
+  zonaGrafo.append(herramientas);
 
   const boton = (a, t, tit) => { const b = h('button', { type: 'button', className: `r-taller${a === 'play' ? ' play' : ''}`, textContent: t, title: tit }); b.dataset.a = a; return b; };
   const bInicio = boton('inicio', '⏮', 'Volver al principio'), bAtras = boton('atras', '◀', 'Un paso atrás (←)'), bPlay = boton('play', '▶', 'Ejecutar / pausa (espacio)'), bAdelante = boton('adelante', '▶❘', 'Un paso adelante (→)'), bFin = boton('fin', '⏭', 'Hasta el final');
@@ -103,6 +117,7 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
     contador,
     h('span', { className: 'botones-taller' }, bInicio, bAtras, bPlay, bAdelante, bFin),
     h('label', { className: 'vel-taller' }, h('span', { textContent: 'lento' }), velocidad, h('span', { textContent: 'rápido' })));
+  const vel = mandos.querySelector('.vel-taller');
 
   const cajonReto = h('aside', { className: 'cajon-taller cajon-reto', hidden: true },
     h('h2', { textContent: 'El reto' }),
@@ -112,7 +127,7 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
       h('b', { textContent: typeof s === 'boolean' ? (s ? 'acepta' : 'rechaza') : s === '' ? '(vacía)' : s })))) : null,
     h('div', { className: 'zona-pistas-taller' }));
   const listaReglas = h('ol', { className: 'reglas-taller' });
-  const areaTexto = h('textarea', { className: 'texto-reglas', spellcheck: false, placeholder: 'inicial: q0\nfinales: qf\nq0, 1 -> q1, X, D' });
+  const areaTexto = h('textarea', { className: 'texto-reglas', spellcheck: false, autocapitalize: 'off', autocomplete: 'off', placeholder: 'inicial: q0\nfinales: qf\nq0, 1 -> q1, X, D' });
   const erroresTexto = h('ul', { className: 'errores-texto' });
   const bCopiar = h('button', { type: 'button', className: 'b b-fantasma', textContent: 'Copiar el texto' });
   const pestana = (p, t) => { const b = h('button', { type: 'button', textContent: t }); b.dataset.p = p; return b; };
@@ -135,8 +150,18 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
   areaTexto.addEventListener('blur', () => { if (!erroresTexto.children.length) refrescarTexto(true); });
   bCopiar.addEventListener('click', () => { navigator.clipboard?.writeText(areaTexto.value); bCopiar.textContent = 'Copiado'; setTimeout(() => { bCopiar.textContent = 'Copiar el texto'; }, 1500); });
   elegirPestana('lista');
-  bReto.addEventListener('click', () => { cajonReto.hidden = !cajonReto.hidden; bReto.classList.toggle('actual', !cajonReto.hidden); });
-  bReglas.addEventListener('click', () => { cajonReglas.hidden = !cajonReglas.hidden; bReglas.classList.toggle('actual', !cajonReglas.hidden); });
+  // los cajones; en el teléfono son hojas que suben desde abajo, de una en una, con un velo detrás que las cierra
+  const velo = h('div', { className: 'velo-taller' });
+  const HOJAS = [[cajonReto, bReto], [cajonReglas, bReglas]];
+  const abiertas = () => HOJAS.some(([c]) => !c.hidden) || herramientas.classList.contains('abierta');
+  const poner = (cajon, b, si) => { cajon.hidden = !si; b.classList.toggle('actual', si); velo.classList.toggle('puesto', abiertas()); };
+  const cerrarHojas = () => { herramientas.classList.remove('abierta'); for (const [c, b] of HOJAS) poner(c, b, false); };
+  for (const [c, b] of HOJAS) b.addEventListener('click', () => { const si = c.hidden; if (movil.matches) { cerrarHojas(); editor?.cerrar(); } poner(c, b, si); });
+  bMas.addEventListener('click', () => { const si = !herramientas.classList.contains('abierta'); cerrarHojas(); editor?.cerrar(); herramientas.classList.toggle('abierta', si); velo.classList.toggle('puesto', abiertas()); });
+  velo.addEventListener('click', cerrarHojas);
+  herramientas.addEventListener('click', (ev) => { if (movil.matches && ev.target.closest('.herr-grafo') && !ev.target.closest('[data-accion=rehacer]')) cerrarHojas(); });
+  for (const hoja of [cajonReto, cajonReglas, herramientas]) { const x = h('button', { type: 'button', className: 'cerrar-hoja', textContent: '✕', ariaLabel: 'Cerrar' }); x.addEventListener('click', cerrarHojas); hoja.prepend(x); }
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && movil.matches) cerrarHojas(); });
 
   // pistas de una en una, la idea y la máquina de referencia (con aviso: sustituye la tuya, que vuelve con Ctrl+Z)
   const zonaPistas = cajonReto.querySelector('.zona-pistas-taller');
@@ -157,16 +182,16 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
       no.addEventListener('click', () => solucion.replaceChildren());
       ok.addEventListener('click', () => {
         cambiar((m) => { m.M = leerTexto(reto.referencia).maquina; m.pos = {}; });
-        grafo.vista.fija = false; pintar({ animar: false });
-        solucion.replaceChildren(h('h3', { textContent: 'La idea' }), h('p', { textContent: reto.idea }), h('p', { className: 'ayuda-texto', textContent: 'La máquina de referencia está cargada en el grafo. Ctrl+Z vuelve a la tuya.' }));
+        grafo.vista.fija = false; pintar({ animar: false }); if (movil.matches) cajonReto.scrollTop = cajonReto.scrollHeight;
+        solucion.replaceChildren(h('h3', { textContent: 'La idea' }), h('p', { textContent: reto.idea }), h('p', { className: 'ayuda-texto', textContent: `La máquina de referencia está cargada en el grafo. ${ATRAS} vuelve a la tuya.` }));
       });
-      solucion.replaceChildren(h('p', { className: 'aviso-solucion', textContent: 'Se cargará una máquina que resuelve el reto en lugar de la tuya. ¿Seguro? Puedes volver a la tuya con Ctrl+Z.' }), h('div', { className: 'acciones-panel' }, ok, no));
+      solucion.replaceChildren(h('p', { className: 'aviso-solucion', textContent: `Se cargará una máquina que resuelve el reto en lugar de la tuya. ¿Seguro? Puedes volver a la tuya con ${ATRAS}.` }), h('div', { className: 'acciones-panel' }, ok, no));
     });
     zonaPistas.append(h('h2', { textContent: 'Pistas' }), lista, bPista, h('div', { className: 'pie-solucion' }, bRef), solucion);
   }
   const comprobador = crearComprobador({ reto, texto: () => escribirTexto(M), verEntrada: (w) => { entrada.value = w; reiniciar(); } });
 
-  raiz.replaceChildren(h('main', { className: 'pagina-taller' }, barra, escenaCinta, zonaGrafo, mandos, cajonReto, cajonReglas, comprobador.el));
+  raiz.replaceChildren(h('main', { className: 'pagina-taller' }, barra, escenaCinta, zonaGrafo, mandos, velo, cajonReto, cajonReglas, comprobador.el));
 
   // ---------------------------------------------------------------- la ejecución
   let ej = null, temporizador = null;
@@ -241,6 +266,7 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
           : `<b>Rechaza</b>: se detuvo en <b>${r.traba.q}</b> leyendo <code>${sim(r.traba.lee)}</code>, que no tiene regla, y ${r.traba.q} no es final.`;
     }
     bAtras.disabled = bInicio.disabled = ej.k === 0;
+    bDeshacer.disabled = !deshacer.length; bRehacer.disabled = !rehacer.length;
     bAdelante.disabled = bFin.disabled = !!ej.problemas.length || (ej.hist && ej.k >= ej.hist.length);
     bPlay.disabled = !!ej.problemas.length;
     listaReglas.replaceChildren(...M.reglas.map((r, i) => h('li', { className: i === ri ? 'activo' : '' },
@@ -267,10 +293,19 @@ export async function montarMaquina(raiz, id, { referencia = false } = {}) {
   });
 
   // ---------------------------------------------------------------- el editor y el arranque
-  editor = montarEditor({ grafo, zona: zonaGrafo, M: () => M, pos: () => pos, cambiar, repintar: () => pintar({ animar: false }),
+  /** Los símbolos que se ofrecen como fichas: los del reto, los de la entrada y los que ya usa la máquina. */
+  const simbolos = () => [...new Set([...(reto.alfabeto || '01'), ...entrada.value, ...M.reglas.flatMap((r) => [r.lee, r.escribe])])].filter((c) => c !== BLANCO && c !== ' ' && c !== '□');
+  editor = montarEditor({ grafo, zona: zonaGrafo, M: () => M, pos: () => pos, simbolos, dePie, cambiar, repintar: () => pintar({ animar: false }),
     mover: (id, p) => { pos = { ...pos, [id]: p }; grafo.pintar(M, pos, { activo: ej?.q, errores: choques() }); } });
   bOrdenar.addEventListener('click', () => { grafo.vista.fija = false; cambiar((m) => { m.pos = {}; }); });
   bEncuadrar.addEventListener('click', () => { grafo.vista.fija = false; pintar({ animar: false }); });
+  zonaGrafo.querySelector('.construir-grafo').append(bDeshacer, bMas);
+  // la velocidad y la guía van en la hoja «⋯» del teléfono y en su sitio de siempre en lo demás
+  const bGuia = zonaGrafo.querySelector('[data-accion=guia]');
+  const repartir = () => { grafo.vista.movil = movil.matches; if (movil.matches) herramientas.append(bGuia, vel); else { cerrarHojas(); bDeshacer.before(bGuia); mandos.append(vel); } };
+  repartir(); movil.addEventListener('change', () => { repartir(); grafo.vista.fija = false; if (ej) pintar({ animar: false }); });
+  new ResizeObserver(() => { if (movil.matches && ej) grafo.encuadrar(pos, ej.q); }).observe(zonaGrafo);
+  vigilarTeclado();
   let guardada = null;
   if (!referencia) try { guardada = localStorage.getItem(CLAVE); } catch { /* sin almacén */ }
   if (referencia && reto.referencia) cambiar((m) => { m.M = leerTexto(reto.referencia).maquina; m.pos = {}; }, { deshacible: false });

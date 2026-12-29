@@ -3,6 +3,7 @@
 // resalta el paso que se está viendo. Empieza oculta; mostrar() la enseña y monta la animación la primera vez.
 // `texto` y `animacion` son sus dos partes, por si el llamador quiere colocarlas en sitios distintos.
 import { montarEscena } from './escena.js';
+import { escenaEnGrande } from './grande.js';
 import { h, pintarTex } from './concepto.js';
 
 const html = (tag, t, clase) => h(tag, { innerHTML: t ?? '', className: clase });
@@ -20,6 +21,7 @@ export function montarSolucion({ solucion, animacion = null, respuesta = null, t
     const pista = h('p', { className: 'pista-sincronia', textContent: 'Toca un paso de la solución para verlo; ◀ ▶ recorren la animación.' });
     texto = h('div', { className: 'sol-texto' }, lista, ...cola);
     animacionEl = h('div', { className: 'sol-animacion' }, encaje, leyenda, controles, pista);
+    escenaEnGrande(animacionEl);
     el = h('div', { className: 'solucion-ej solucion-sincronizada', hidden: true }, texto, animacionEl);
     const items = [...lista.children];
     montarAnimacion = () => {

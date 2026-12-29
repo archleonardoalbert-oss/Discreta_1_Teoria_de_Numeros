@@ -15,6 +15,21 @@ export const suave = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 export const cubica = (t) => { t = clamp(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
 export const mod = (a, n) => ((a % n) + n) % n;
 
+// En un teléfono el lienzo de 1000 unidades se ve a menos de la mitad: antes de pintar, la película fija aquí el tamaño
+// mínimo de letra (en unidades del lienzo) y los pinceles agrandan lo que quede por debajo. Cada clase de rótulo (tamaño,
+// alineación y peso) puede tener su tope, para que nada se pise: los calcula herramientas/letra-movil.cjs.
+const AUMENTO = 1.7;
+let minimo = 0, topes = null, clave = '';
+export const letraMinima = (u, t = null) => { minimo = u; topes = t; };
+export const claveLetra = () => clave;
+export function letra(tam, clase = '') {
+  clave = `${Math.round(tam)}${clase}`;
+  return tam >= minimo ? tam : Math.max(tam, Math.min(minimo, tam * AUMENTO, tope(Math.round(tam), clase)));
+}
+// Hay rótulos que crecen mientras se mueven: si un tamaño intermedio no tiene tope propio, vale el del vecino.
+const tope = (n, clase) => { if (topes) for (const d of [0, 1, -1, 2, -2]) { const t = topes[`${n + d}${clase}`]; if (t !== undefined) return t; } return Infinity; };
+const claseDe = (al, peso) => `${al[0]}${peso}`;
+
 /** Halo radial: la luz de la guía. Solo el oro debería brillar fuerte. */
 export function brillo(ctx, x, y, r, c, a) {
   if (a <= 0.002 || r <= 0) return;
@@ -32,7 +47,8 @@ export function cuenta(ctx, x, y, r, c, a = 1, nombre = '', luz = 0) {
   const s = String(nombre);
   if (s !== '' && r > 5.5) {
     ctx.fillStyle = rgba(c, a);
-    ctx.font = `600 ${Math.round(r * (s.length > 3 ? 0.62 : s.length > 2 ? 0.72 : 0.92))}px ${MONO}`;
+    const base = r * (s.length > 3 ? 0.62 : s.length > 2 ? 0.72 : 0.92), tope = r * (s.length > 3 ? 0.62 : s.length > 2 ? 0.98 : 1.2);
+    ctx.font = `600 ${Math.round(Math.min(Math.max(base, tope), letra(base, 'n')))}px ${MONO}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y + 0.5);
   }
 }
@@ -45,7 +61,8 @@ export function hueco(ctx, x, y, r, a = 1, c = COL.cian) {
 }
 
 /** Texto en el lienzo (siempre mono, como los números de la escena). */
-export function rotulo(ctx, txt, x, y, c = COL.gris, tam = 13, al = 'center', peso = 400, a = 1) {
+export function rotulo(ctx, txt, x, y, c = COL.gris, tam = 13, al = 'center', peso = 400, a = 1) { escribe(ctx, txt, x, y, c, letra(tam, claseDe(al, peso)), al, peso, a); }
+function escribe(ctx, txt, x, y, c, tam, al, peso, a = 1) {
   if (a <= 0.002) return;
   ctx.globalAlpha = clamp(a); ctx.fillStyle = rgba(c); ctx.font = `${peso} ${tam}px ${MONO}`;
   ctx.textAlign = al; ctx.textBaseline = 'alphabetic'; ctx.fillText(String(txt), x, y); ctx.globalAlpha = 1;
@@ -55,6 +72,7 @@ export function rotulo(ctx, txt, x, y, c = COL.gris, tam = 13, al = 'center', pe
  *  un subíndice. Devuelve el ancho. */
 export function rotuloColores(ctx, trozos, x, y, tam = 15, peso = 600, a = 1, al = 'left') {
   if (a <= 0.002) return 0;
+  tam = letra(tam, claseDe(al, peso));
   const fuente = (n) => { ctx.font = `${peso} ${n ? Math.round(tam * 0.7) : tam}px ${MONO}`; };
   const mide = ([t, , n]) => { fuente(n); return ctx.measureText(String(t)).width; };
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
@@ -68,11 +86,12 @@ export function rotuloColores(ctx, trozos, x, y, tam = 15, peso = 600, a = 1, al
 
 /** Una etiqueta flotante con fondo (para lo que señala el ratón). */
 export function globo(ctx, txt, x, y, W = 1000, c = COL.cian) {
-  ctx.font = `600 14px ${MONO}`;
+  const tam = letra(14);
+  ctx.font = `600 ${tam}px ${MONO}`;
   const w = ctx.measureText(txt).width + 18, bx = clamp(x - w / 2, 8, W - 8 - w);
   ctx.fillStyle = 'rgba(8,10,22,.92)'; ctx.strokeStyle = rgba(c, 0.6); ctx.lineWidth = 1;
   ctx.beginPath(); ctx.roundRect(bx, y - 18, w, 26, 7); ctx.fill(); ctx.stroke();
-  rotulo(ctx, txt, bx + w / 2, y, COL.texto, 14, 'center', 600);
+  escribe(ctx, txt, bx + w / 2, y, COL.texto, tam, 'center', 600);
 }
 
 /** Muelle con amortiguamiento crítico: llega sin rebote y conserva la velocidad si se interrumpe. v = { v: 0 }. */
@@ -97,8 +116,9 @@ export const aPasos = (v) => { const n = Math.floor(v), f = clamp((v - n - 0.25)
 /** Un número combinatorio escrito como en el papel: n sobre k entre paréntesis. (x, y) es el centro. Devuelve el ancho. */
 export function binomio(ctx, n, k, x, y, tam = 22, c = COL.oro, a = 1) {
   if (a <= 0.002) return 0;
+  tam = letra(tam, 'b');
   const w = Math.max(String(n).length, String(k).length) * tam * 0.6, h = tam * 1.25, xi = x - w / 2 - tam * 0.12, xd = x + w / 2 + tam * 0.12;
-  rotulo(ctx, n, x, y - tam * 0.18, c, tam, 'center', 600, a); rotulo(ctx, k, x, y + tam * 0.92, c, tam, 'center', 600, a);
+  escribe(ctx, n, x, y - tam * 0.18, c, tam, 'center', 600, a); escribe(ctx, k, x, y + tam * 0.92, c, tam, 'center', 600, a);
   ctx.strokeStyle = rgba(c, a); ctx.lineWidth = Math.max(1.4, tam * 0.08);
   for (const [px, s] of [[xi, -1], [xd, 1]]) { ctx.beginPath(); ctx.moveTo(px, y - h); ctx.quadraticCurveTo(px + s * tam * 0.42, y, px, y + h); ctx.stroke(); }
   return w + tam * 1.1;

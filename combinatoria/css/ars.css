@@ -28,6 +28,7 @@ input[type=range] { accent-color: var(--oro); flex: 1; min-width: 0; }
 
 /* el título se enciende letra a letra, como estrellas */
 .estelar { font-weight: 400; margin: 0; }
+.estelar i { font-style: normal; white-space: nowrap; }
 .estelar span { display: inline-block; animation: enciende 1.1s var(--salida) both; animation-delay: calc(var(--i) * 28ms); }
 @keyframes enciende { from { opacity: 0; filter: blur(6px) brightness(3); text-shadow: 0 0 18px var(--oro); } 60% { text-shadow: 0 0 14px #f4d34580; } to { opacity: 1; filter: none; text-shadow: none; } }
 
@@ -58,6 +59,7 @@ a.estacion:hover { transform: scale(1.7); text-decoration: none; }
 .pie-etapa .boton-seguir { justify-self: end; grid-column: 3; }
 .boton-seguir { display: inline-block; background: var(--oro); color: #0a0800; border: 0; border-radius: 10px; padding: 10px 22px; font-size: 18px; cursor: pointer; box-shadow: 0 0 22px #f4d34538; transition: background .15s, box-shadow .2s, transform .12s var(--salida); }
 .boton-seguir:hover:not(:disabled) { background: #ffe25a; box-shadow: 0 0 34px #f4d34570; text-decoration: none; }
+.solo-movil { display: none; }
 .boton-secundario { display: inline-block; border: 1px solid var(--borde-2); color: var(--texto); background: #10132a; border-radius: 10px; padding: 9px 20px; font-size: 17px; }
 .boton-secundario:hover { text-decoration: none; border-color: var(--cian); }
 .boton-atras { background: none; border-color: transparent; color: var(--tenue); font-size: 16px; }
@@ -693,7 +695,7 @@ body.cuerpo-taller { overflow: hidden; }
 .dibujo-guia svg { width: 120px; height: 80px; display: block; border-radius: 10px; background: #04050a; }
 .g-nodo { fill: #10132a; stroke: var(--violeta); stroke-width: 2; }
 .g-nodo.g-final { stroke: var(--verde-taller); }
-.g-arco { stroke: #8e98c8; stroke-width: 2; }
+.g-arco { fill: none; stroke: #8e98c8; stroke-width: 2; }
 .g-etq { fill: var(--texto); font-family: var(--mono); font-size: 11px; text-anchor: middle; }
 .g-puntero { fill: #fff; stroke: #000; stroke-width: 1; }
 .g-tecla { fill: #10132a; stroke: var(--borde-2); stroke-width: 1.5; }
@@ -750,6 +752,7 @@ body.cuerpo-taller { overflow: hidden; }
 .caso-dato { font-size: 18px; }
 .caso input { width: 100%; font-size: 17px; padding: 6px 10px; }
 .caso-estado { font-size: 18px; text-align: center; }
+.mas-menos { display: none; } .campo-numero { display: flex; gap: 6px; min-width: 0; }
 .caso.bien { border-color: #f4d34577; } .caso.bien .caso-estado { color: var(--oro); }
 .caso.mal { border-color: #ff5d5d77; } .caso.mal .caso-estado { color: var(--rojo); }
 .opciones { display: flex; flex-direction: column; gap: 8px; }
@@ -773,10 +776,12 @@ button.secundario { background: none; border-color: var(--borde-2); color: var(-
 @media (max-width: 640px) { .caso { grid-template-columns: minmax(0, 1fr) 6rem 1.2rem; } .vf-fila { flex-direction: column; align-items: flex-start; } }
 
 /* ============ películas: línea de tiempo con capítulos ============ */
+.peli-lado { flex: none; display: flex; flex-direction: column; min-width: 0; }
+.peli-cap, .peli-grande, .peli-cerrar, .peli-pasos { display: none; } /* solo en el teléfono: movil.css */
 .pelicula { display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; }
 .peli-lienzo { position: relative; }
-.peli-lienzo canvas { display: block; width: 100%; height: auto; aspect-ratio: var(--ratio, 1.6); cursor: pointer; touch-action: none; }
-.peli-lienzo canvas.tocable { cursor: grab; }
+.peli-lienzo canvas { display: block; width: 100%; height: auto; aspect-ratio: var(--ratio, 1.6); cursor: pointer; touch-action: pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.peli-lienzo canvas.tocable { cursor: grab; touch-action: none; }
 .peli-lienzo canvas.tocable:active { cursor: grabbing; }
 .peli-leyenda { flex: none; margin: 12px auto 0; max-width: 52rem; min-height: 2.9em; font-size: 20px; line-height: 1.45; text-align: center; text-wrap: balance; }
 .peli-leyenda.entra { animation: aparece .5s var(--salida) both; }
@@ -801,3 +806,6 @@ button.secundario { background: none; border-color: var(--borde-2); color: var(-
 .peli-panel .arrastra { color: var(--violeta); border-bottom: 2px dotted var(--violeta); cursor: ew-resize; font: 600 17px/1.3 var(--mono, monospace); padding: 0 2px; user-select: none; touch-action: none; }
 .peli-panel .fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; width: 100%; }
 @media (max-width: 860px) { .peli-leyenda { font-size: 17px; } .peli-marca em { display: none !important; } }
+
+/* el punto, la coma o el paréntesis que toca a una fórmula viaja con ella (motor/formulas.js) */
+.katex .signo-pegado { font: 400 calc(1em / 1.21)/1 'Noto Serif', serif; color: inherit; white-space: pre; }

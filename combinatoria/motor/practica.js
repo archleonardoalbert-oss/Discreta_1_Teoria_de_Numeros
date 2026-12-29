@@ -1,9 +1,11 @@
 // La clase práctica: un ejercicio cada vez. Primero lo intentas; las pistas van de menos a más (la primera recuerda
 // qué parada de la conferencia se usa), puedes comprobar un caso concreto y al final ves la solución paso a paso.
+import { campoNumero } from './campo-numero.js';
 import { crearUltimo } from './ultimo.js';
 import { LIBROS, buscarParada, tema } from '../contenido/catalogo.js';
 import { crearProgreso, notaReto } from './progreso.js';
 import { montarEscena } from './escena.js';
+import { escenaEnGrande } from './grande.js';
 import { montarSolucion } from './solucion.js';
 import { h, leerEntero, pintarTex, tituloEstelar, zonaPistas } from './concepto.js';
 
@@ -21,7 +23,7 @@ function tarjeta(ej, i, { progreso, clave }) {
   let fallos = 0;
   if (ej.comprobar) {
     const salida = h('p', { className: 'reto-salida', ariaLive: 'polite' });
-    const entrada = h('input', { type: 'text', inputMode: 'numeric', placeholder: 'tu número', autocomplete: 'off' });
+    const { entrada, el: campo } = campoNumero({ negativos: ej.comprobar.respuesta < 0, placeholder: 'tu número', enterKeyHint: 'done' });
     const b = h('button', { type: 'button', textContent: 'Comprobar' });
     const hacer = () => {
       const v = leerEntero(entrada.value);
@@ -32,20 +34,22 @@ function tarjeta(ej, i, { progreso, clave }) {
     };
     b.addEventListener('click', hacer);
     entrada.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') hacer(); });
-    caja.append(h('div', { className: 'comprobar' }, html('p', ej.comprobar.pregunta, 'comprobar-pregunta'), h('div', { className: 'reto-acciones' }, entrada, b), salida));
+    caja.append(h('div', { className: 'comprobar' }, html('p', ej.comprobar.pregunta, 'comprobar-pregunta'), h('div', { className: 'reto-acciones' }, campo, b), salida));
   }
   if (ej.escena) {
     const zona = h('div', { className: 'escena-lienzo' }), textos = h('div', { className: 'pasos-lista' }), controles = h('div', { className: 'escena-controles' });
     const encaje = h('div', { className: 'encaje encaje-practica' }, zona);
     encaje.style.setProperty('--ratio', String(ej.escena.W / ej.escena.H));
-    const det = h('details', { className: 'ver-escena' }, h('summary', { textContent: 'Verlo animado' }), encaje, controles, textos);
+    const agrandable = h('div', { className: 'escena-suelta' }, encaje, controles, textos);
+    escenaEnGrande(agrandable);
+    const det = h('details', { className: 'ver-escena' }, h('summary', { textContent: 'Verlo animado' }), agrandable);
     let montada = null;
     det.addEventListener('toggle', () => { if (det.open && !montada) montada = montarEscena(zona, ej.escena, { textos, controles, teclado: false }); });
     caja.append(det);
   }
   const sol = montarSolucion({ solucion: ej.solucion, animacion: ej.animacion, respuesta: ej.respuesta, tecnica: ej.tecnica, id: ej.id });
   const ver = h('button', { type: 'button', className: 'boton-secundario', textContent: ej.animacion ? 'Ver la solución animada, paso a paso' : 'Ver la solución paso a paso' });
-  ver.addEventListener('click', () => { ver.hidden = true; sol.mostrar(); if (!ej.comprobar) { progreso.registrar(clave, ej.id, 0.5); fijar(); } });
+  ver.addEventListener('click', () => { ver.hidden = true; sol.mostrar(); if (innerWidth <= 700) sol.el.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (!ej.comprobar) { progreso.registrar(clave, ej.id, 0.5); fijar(); } });
   caja.append(ver, sol.el);
   return caja;
 }

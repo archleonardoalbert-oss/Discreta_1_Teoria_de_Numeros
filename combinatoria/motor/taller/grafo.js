@@ -15,8 +15,11 @@ export function estadosDe(M, extra = []) {
   return [...s];
 }
 
-/** Coloca por capas desde el inicial (recorrido en anchura); lo que no se alcanza va a la última capa. */
-export function colocar(M, previas = {}) {
+/**
+ * Coloca por capas desde el inicial (recorrido en anchura); lo que no se alcanza va a la última capa.
+ * Las capas avanzan hacia la derecha o, en un teléfono de pie, hacia abajo.
+ */
+export function colocar(M, previas = {}, { dePie = false } = {}) {
   const pos = {}, estados = estadosDe(M, Object.keys(previas));
   const nivel = new Map(), orden = [];
   if (M.inicial) { nivel.set(M.inicial, 0); orden.push(M.inicial); }
@@ -25,18 +28,18 @@ export function colocar(M, previas = {}) {
   for (const s of estados) if (!nivel.has(s)) { nivel.set(s, ultimo + 1); orden.push(s); }
   const capas = new Map();
   for (const s of orden) { const n = nivel.get(s); if (!capas.has(n)) capas.set(n, []); capas.get(n).push(s); }
-  for (const [n, lista] of capas) lista.forEach((s, i) => { pos[s] = previas[s] ?? [160 + n * 210, 300 + (i - (lista.length - 1) / 2) * 150]; });
-  return relajar(M, pos, new Set(Object.keys(previas)));
+  for (const [n, lista] of capas) lista.forEach((s, i) => { const l = (i - (lista.length - 1) / 2) * 150; pos[s] = previas[s] ?? (dePie ? [300 + l, 160 + n * 170] : [160 + n * 210, 300 + l]); });
+  return relajar(M, pos, new Set(Object.keys(previas)), dePie ? 1 : 0);
 }
 
 /**
  * Reajuste por fuerzas a partir de las capas: los estados se repelen y cada flecha tira como un muelle de 200;
- * un tirón suave hacia la columna de su capa mantiene el sentido izquierda → derecha. Los fijados no se mueven.
+ * un tirón suave hacia su capa mantiene el sentido de avance (`eje`: 0 a la derecha, 1 hacia abajo). Los fijados no se mueven.
  */
-function relajar(M, pos, fijos) {
+function relajar(M, pos, fijos, eje) {
   const ids = Object.keys(pos).filter((s) => !fijos.has(s));
   if (ids.length < 5) return pos;
-  const base = Object.fromEntries(ids.map((s) => [s, pos[s][0]]));
+  const base = Object.fromEntries(ids.map((s) => [s, pos[s][eje]]));
   const aristas = [...new Set(M.reglas.filter((r) => r.q !== r.a).map((r) => [r.q, r.a].sort().join('\u0000')))].map((k) => k.split('\u0000'));
   const todos = Object.keys(pos);
   for (let it = 0; it < 260; it++) {
@@ -51,7 +54,7 @@ function relajar(M, pos, fijos) {
     }
     const t = 1 - it / 260;
     for (const s of ids) {
-      f[s][0] += (base[s] - pos[s][0]) * 0.05;
+      f[s][eje] += (base[s] - pos[s][eje]) * 0.05;
       const lim = 24 * t + 2;
       pos[s] = [pos[s][0] + Math.max(-lim, Math.min(lim, f[s][0])), pos[s][1] + Math.max(-lim, Math.min(lim, f[s][1]))];
     }
@@ -66,9 +69,25 @@ export function flechasDe(M) {
   return [...m.values()];
 }
 
-/** Geometría de una flecha: el camino SVG, dónde va la etiqueta y hacia dónde se apilan las líneas. */
-export function geometria(f, pos, hayVuelta) {
+const RUMBO = { derecha: 0, abajo: Math.PI / 2, izquierda: Math.PI, arriba: -Math.PI / 2 };
+/** El primer lado de `lados` sin flechas cerca o, si no hay ninguno, el más despejado. */
+export function ladoLibre(id, pos, flechas, lados) {
+  const [x, y] = pos[id], rumbos = flechas.filter((f) => f.de !== f.a && (f.de === id || f.a === id) && pos[f.de] && pos[f.a]).map((f) => { const [u, v] = pos[f.de === id ? f.a : f.de]; return Math.atan2(v - y, u - x); });
+  const hueco = (l) => Math.min(Math.PI, ...rumbos.map((r) => { const d = Math.abs(r - RUMBO[l]) % (2 * Math.PI); return Math.min(d, 2 * Math.PI - d); }));
+  return lados.find((l) => hueco(l) > 0.95) ?? lados.reduce((m, l) => (hueco(l) > hueco(m) ? l : m));
+}
+
+/**
+ * Geometría de una flecha: el camino SVG, dónde va la etiqueta y hacia dónde se apilan las líneas.
+ * En el teléfono (`movil`) el lazo sale por `lado` y las etiquetas de las flechas verticales van a un costado.
+ */
+export function geometria(f, pos, hayVuelta, { movil = false, lado: ladoLazo = 'arriba' } = {}) {
   const [x1, y1] = pos[f.de], [x2, y2] = pos[f.a];
+  if (f.de === f.a && ladoLazo === 'abajo') return { d: `M ${x1 - 13} ${y1 + R - 3} C ${x1 - 52} ${y1 + 112}, ${x1 + 52} ${y1 + 112}, ${x1 + 13} ${y1 + R - 3}`, lx: x1, ly: y1 + 108, arriba: false };
+  if (f.de === f.a && ladoLazo !== 'arriba') {
+    const s = ladoLazo === 'derecha' ? 1 : -1;
+    return { d: `M ${x1 + s * (R - 3)} ${y1 - 13} C ${x1 + s * 104} ${y1 - 48}, ${x1 + s * 104} ${y1 + 48}, ${x1 + s * (R - 3)} ${y1 + 13}`, lx: x1 + s * 90, ly: y1, arriba: false, ancla: s > 0 ? 'start' : 'end' };
+  }
   if (f.de === f.a) {
     return { d: `M ${x1 - 13} ${y1 - R + 3} C ${x1 - 52} ${y1 - 112}, ${x1 + 52} ${y1 - 112}, ${x1 + 13} ${y1 - R + 3}`, lx: x1, ly: y1 - 96, arriba: true };
   }
@@ -80,7 +99,9 @@ export function geometria(f, pos, hayVuelta) {
   const mx = 0.25 * sx + 0.5 * cx + 0.25 * ex, my = 0.25 * sy + 0.5 * cy + 0.25 * ey;
   const lado = curva ? 1 : (ny < 0 ? -1 : 1);
   const arriba = (ny * lado) < 0;
-  return { d: `M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`, lx: mx + nx * 12 * lado, ly: my + ny * 12 * lado + (arriba ? -6 : 16), arriba };
+  const d = `M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`;
+  if (movil && Math.abs(nx) > 0.6) return { d, lx: mx + nx * 12 * lado, ly: my, arriba: false, ancla: nx * lado < 0 ? 'end' : 'start' };
+  return { ancla: 'middle', d, lx: mx + nx * 12 * lado, ly: my + ny * 12 * lado + (arriba ? -6 : 16), arriba };
 }
 
 /**
@@ -96,11 +117,29 @@ export function crearGrafo(contenedor) {
   const capa = el('g', { class: 'capa-grafo' });
   const svg = el('svg', { class: 'grafo-taller', viewBox: '0 0 1000 600', preserveAspectRatio: 'xMidYMid meet' }, defs, capa);
   contenedor.append(svg);
-  const vista = { x: 0, y: 0, w: 1000, h: 600, fija: false };
-  let caminos = new Map();
+  const vista = { x: 0, y: 0, w: 1000, h: 600, fija: false, movil: false };
+  let caminos = new Map(), viaje = 0;
+  const poner = () => svg.setAttribute('viewBox', `${vista.x} ${vista.y} ${vista.w} ${vista.h}`);
 
-  function encuadrar(pos) {
+  /** En el teléfono: lo dibujado, ceñido a la pantalla; si no cabe con letra legible, se sigue al estado activo. */
+  function encuadrarMovil(pos, activo) {
+    const z = svg.getBoundingClientRect(), b = capa.getBBox(), margen = 20;
+    if (!z.width || !z.height) return;
+    const esc = Math.max(0.78, Math.min(1.2, z.width / (b.width + 2 * margen), z.height / (b.height + 2 * margen)));
+    const w = z.width / esc, h = z.height / esc, [ax, ay] = pos[activo] ?? [b.x + b.width / 2, b.y + b.height / 2];
+    const eje = (a, largo, total, c) => (total >= largo ? a + largo / 2 - total / 2 : Math.max(a, Math.min(a + largo - total, c - total / 2)));
+    const x = eje(b.x - margen, b.width + 2 * margen, w, ax), y = eje(b.y - margen, b.height + 2 * margen, h, ay);
+    cancelAnimationFrame(viaje);
+    const x0 = vista.x, y0 = vista.y, t0 = performance.now(), igual = Math.abs(vista.w - w) < 1 && Math.abs(vista.h - h) < 1;
+    Object.assign(vista, { w, h });
+    if (!igual || Math.hypot(x - x0, y - y0) < 1) { Object.assign(vista, { x, y }); poner(); return; }
+    const paso = (t) => { const f = Math.max(0, Math.min(1, (t - t0) / 260)), s = 1 - (1 - f) ** 3; if (vista.fija) return; vista.x = x0 + (x - x0) * s; vista.y = y0 + (y - y0) * s; poner(); if (f < 1) viaje = requestAnimationFrame(paso); };
+    viaje = requestAnimationFrame(paso);
+  }
+
+  function encuadrar(pos, activo = null) {
     if (vista.fija) return;
+    if (vista.movil && Object.keys(pos).length) { encuadrarMovil(pos, activo); return; }
     const ps = Object.values(pos);
     if (!ps.length) { Object.assign(vista, { x: 0, y: 0, w: 1000, h: 600 }); }
     else {
@@ -109,7 +148,7 @@ export function crearGrafo(contenedor) {
       const w = Math.max(700, x1 - x0), h = Math.max(380, y1 - y0);
       Object.assign(vista, { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h });
     }
-    svg.setAttribute('viewBox', `${vista.x} ${vista.y} ${vista.w} ${vista.h}`);
+    poner();
   }
 
   function pintar(M, pos, { activo = null, regla = null, seleccion = null, errores = new Set() } = {}) {
@@ -119,20 +158,21 @@ export function crearGrafo(contenedor) {
     const gFlechas = el('g', { class: 'flechas' }), gEtiquetas = el('g', { class: 'etiquetas' }), gNodos = el('g', { class: 'nodos' });
     // flecha de inicio
     if (M.inicial && pos[M.inicial]) {
-      const [x, y] = pos[M.inicial];
-      gFlechas.append(el('path', { d: `M ${x - R - 62} ${y} L ${x - R - 6} ${y}`, class: 'flecha inicio', 'marker-end': 'url(#punta)' }));
+      const [x, y] = pos[M.inicial], sobre = vista.movil && ladoLibre(M.inicial, pos, flechas, ['arriba', 'izquierda']) === 'arriba';
+      gFlechas.append(el('path', { d: sobre ? `M ${x} ${y - R - 46} L ${x} ${y - R - 6}` : `M ${x - R - 62} ${y} L ${x - R - 6} ${y}`, class: 'flecha inicio', 'marker-end': 'url(#punta)' }));
     }
     for (const f of flechas) {
       if (!pos[f.de] || !pos[f.a]) continue;
-      const g = geometria(f, pos, f.de !== f.a && pares.has(`${f.a}\u0000${f.de}`));
+      const lado = vista.movil && f.de === f.a ? ladoLibre(f.de, pos, flechas, f.de === M.inicial ? ['derecha', 'izquierda', 'abajo'] : ['derecha', 'arriba', 'izquierda', 'abajo']) : 'arriba';
+      const g = geometria(f, pos, f.de !== f.a && pares.has(`${f.a}\u0000${f.de}`), { movil: vista.movil, lado });
       const act = f.reglas.some((r) => r.i === regla), sel = seleccion?.tipo === 'flecha' && seleccion.de === f.de && seleccion.a === f.a;
       const camino = el('path', { d: g.d, class: `flecha${act ? ' activo' : ''}${sel ? ' sel' : ''}`, 'marker-end': `url(#${act ? 'punta-activa' : 'punta'})`, 'data-de': f.de, 'data-a': f.a });
       gFlechas.append(el('path', { d: g.d, class: 'flecha-toque', 'data-de': f.de, 'data-a': f.a }), camino);
       for (const r of f.reglas) caminos.set(r.i, camino);
-      const n = f.reglas.length, alto = 17;
-      const t = el('text', { x: g.lx, y: g.ly, class: 'etiqueta', 'text-anchor': 'middle', 'data-de': f.de, 'data-a': f.a });
+      const n = f.reglas.length, alto = vista.movil ? 19 : 17, medio = g.ancla && g.ancla !== 'middle' ? 5 - ((n - 1) * alto) / 2 : 0;
+      const t = el('text', { x: g.lx, y: g.ly, class: 'etiqueta', 'text-anchor': g.ancla ?? 'middle', 'data-de': f.de, 'data-a': f.a });
       f.reglas.forEach((r, j) => {
-        const dy = g.arriba ? -(n - 1 - j) * alto : j * alto;
+        const dy = g.arriba ? -(n - 1 - j) * alto : medio + j * alto;
         t.append(el('tspan', { x: g.lx, y: g.ly + dy, class: `${r.i === regla ? 'activo' : ''}${errores.has(r.i) ? ' choque' : ''}`, 'data-i': r.i }, etiquetaRegla(r)));
       });
       gEtiquetas.append(t);
@@ -148,7 +188,7 @@ export function crearGrafo(contenedor) {
       gNodos.append(g);
     }
     capa.append(gFlechas, gEtiquetas, gNodos);
-    encuadrar(pos);
+    encuadrar(pos, activo);
   }
 
   /** Un punto de luz recorre la flecha de la regla i durante `ms` milisegundos. */

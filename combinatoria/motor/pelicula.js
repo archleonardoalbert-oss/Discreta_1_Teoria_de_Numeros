@@ -5,10 +5,15 @@
 // Una película se define así (ver contenido/<n>/*.pelicula.js):
 //   { W, H, estado() → objeto nuevo, linea(tl, st, P), leyendas: { capítulo: html }, leyendaTocar: html,
 //     pintar(ctx, st, t, dt, P), tocar: { panel(div, st, P), entrar(st, P), salir(st, P), abajo, mover, arriba } }
+import { dibujarFormulas } from './formulas.js';
 import { OPCIONES_KATEX } from './macros.js';
+import { letraMinima } from './pinceles.js';
+import { MINIMO, TOPES } from './letra-movil.js';
+import { texto, fraccion, alrededor } from './dedo.js';
+import { crearGrande } from './grande.js';
 
 const OPCIONES_TEX = { delimiters: [{ left: '$', right: '$', display: false }], ...OPCIONES_KATEX, macros: { ...OPCIONES_KATEX.macros } };
-const tex = (el) => window.renderMathInElement?.(el, OPCIONES_TEX);
+const tex = (el) => dibujarFormulas(el, OPCIONES_TEX);
 const crear = (tag, clase, html) => { const e = document.createElement(tag); if (clase) e.className = clase; if (html !== undefined) e.innerHTML = html; return e; };
 
 /** Segundos entre dos cuadros: nunca negativos (el primer cuadro puede venir fechado antes) ni un salto al volver a la pestaña. */
@@ -17,7 +22,7 @@ export const intervalo = (ms, ultimo) => Math.min(0.05, Math.max(0, (ms - ultimo
 /** Los capítulos de una línea de tiempo, en orden: [[nombre, segundo], …]. */
 export const capitulos = (tl) => Object.entries(tl.labels).sort((a, b) => a[1] - b[1]);
 
-export function montarPelicula(def, { alCambiar: avisar = null } = {}) {
+export function montarPelicula(def, { id = '', alCambiar: avisar = null, alSeguir = null, alVolver = null } = {}) {
   const gsap = window.gsap;
   let listo = false;
   const alCambiar = () => { if (listo) avisar?.(); };
@@ -36,14 +41,21 @@ export function montarPelicula(def, { alCambiar: avisar = null } = {}) {
   const carril = crear('div', 'peli-carril'); carril.append(marcas, rango);
   const vel = crear('button', 'peli-vel'); vel.type = 'button'; vel.textContent = '1×'; vel.title = 'Velocidad';
   const barra = crear('div', 'peli-barra'); barra.append(play, carril, vel);
-  const nodo = crear('div', 'pelicula'); nodo.append(encaje, leyenda, reto, barra); nodo.dataset.modo = 'mirar';
   const panel = crear('div', 'peli-panel');
+  // solo en el teléfono: el nombre del capítulo y, en grande, por dónde seguir
+  const cap = crear('p', 'peli-cap');
+  const vuelve = crear('button', 'peli-vuelve', '←'), sigue = crear('button', 'peli-sigue'); vuelve.type = sigue.type = 'button'; vuelve.setAttribute('aria-label', 'Volver');
+  const pasos = crear('div', 'peli-pasos'); pasos.append(vuelve, sigue);
+  const cuerpo = crear('div', 'peli-cuerpo'); cuerpo.append(leyenda, reto);
+  const lado = crear('div', 'peli-lado'); lado.append(cap, cuerpo, barra, pasos);
+  const nodo = crear('div', 'pelicula'); nodo.append(encaje, lado); nodo.dataset.modo = 'mirar';
 
+  let dicho = 0;
   const P = {
     W, H, k: 1, visible: true, cv, raton: null,
-    decir: (html) => { reto.innerHTML = html ?? ''; reto.hidden = !html; tex(reto); },
+    decir: (html) => { dicho++; reto.innerHTML = texto(html ?? ''); reto.hidden = !html; tex(reto); },
   };
-  P.punto = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+  P.punto = (e) => { const r = cv.getBoundingClientRect(); const [u, v] = fraccion((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, nodo.classList.contains('girada')); return [u * W, v * H]; };
 
   const ajustar = () => { const w = cv.clientWidth || W, d = Math.min(2, window.devicePixelRatio || 1); const nw = Math.round(w * d), nh = Math.round(w * H / W * d); if (cv.width !== nw || cv.height !== nh) { cv.width = nw; cv.height = nh; } P.k = cv.width / W; };
   new ResizeObserver(ajustar).observe(cv);
@@ -68,7 +80,8 @@ export function montarPelicula(def, { alCambiar: avisar = null } = {}) {
     if (i === previo) return;
     previo = i;
     leyenda.classList.remove('entra'); void leyenda.offsetWidth; leyenda.classList.add('entra');
-    leyenda.innerHTML = def.leyendas[caps[i][0]] ?? ''; tex(leyenda);
+    leyenda.innerHTML = def.leyendas[caps[i][0]] ?? ''; tex(leyenda); cuerpo.scrollTop = 0;
+    cap.innerHTML = `<b>${i + 1}</b> de ${caps.length} · ${caps[i][0]}`;
     marcas.querySelectorAll('.peli-marca').forEach((m, k) => { m.classList.toggle('activa', k === i); m.classList.toggle('vista', k < i); });
     alCambiar();
   };
@@ -77,10 +90,12 @@ export function montarPelicula(def, { alCambiar: avisar = null } = {}) {
   let viaje = null;
   const cortarViaje = () => { const habia = viaje !== null; viaje?.kill(); viaje = null; return habia; };
   const botonPlay = () => {
-    const activo = viaje !== null || tl.isActive(); play.textContent = activo ? '❚❚' : tl.progress() >= 1 ? '↺' : '▶';
+    const activo = viaje !== null || tl.isActive(), signo = activo ? '❚❚' : tl.progress() >= 1 ? '↺' : '▶';
+    if (play.textContent === signo) return;
+    play.textContent = signo;
     play.title = activo ? 'Pausa (espacio)' : 'Reproducir (espacio)';
   };
-  tl.eventCallback('onUpdate', () => { rango.value = Math.round(tl.progress() * 1000); ponerLeyenda(); });
+  tl.eventCallback('onUpdate', () => { rango.value = Math.round(tl.progress() * 1000); rango.style.setProperty('--va', `${tl.progress() * 100}%`); ponerLeyenda(); botonPlay(); });
   tl.eventCallback('onComplete', () => { botonPlay(); alCambiar(); });
 
   function reproducir() {
@@ -122,21 +137,44 @@ export function montarPelicula(def, { alCambiar: avisar = null } = {}) {
     }
     st.modo = m;
     nodo.dataset.modo = m; cv.classList.toggle('tocable', m === 'tocar');
-    if (m === 'tocar') { cortarViaje(); tl.pause(); tl.progress(1); botonPlay(); leyenda.innerHTML = def.leyendaTocar ?? ''; tex(leyenda); def.tocar?.entrar?.(st, P); hacerPanel(); }
+    if (m === 'tocar') { cortarViaje(); tl.pause(); tl.progress(1); botonPlay(); leyenda.innerHTML = texto(def.leyendaTocar ?? ''); cap.innerHTML = '<b>Ahora, tú</b>'; tex(leyenda); def.tocar?.entrar?.(st, P); hacerPanel(); }
     else { previo = -1; ponerLeyenda(); }
   }
   // El panel se rehace cada vez que se entra: así sus números coinciden siempre con la escena.
   function hacerPanel() { panel.replaceChildren(); def.tocar?.panel?.(panel, st, P); tex(panel); }
+  // Normalmente el panel vive donde diga la parada; en grande, junto a la película.
+  let casa = null, vista = null;
+  const colocarPanel = () => { if (st.modo === 'tocar' && nodo.classList.contains('grande')) cuerpo.after(panel); else if (casa) casa.append(panel); if (vista) (st.modo === 'tocar' && casa ? casa : barra).append(vista.abrirBoton); };
+
+  vista = crearGrande(nodo, { alCambiar: colocarPanel });
+  barra.append(vista.abrirBoton); lado.prepend(vista.cerrarBoton);
+  sigue.addEventListener('click', () => alSeguir?.()); vuelve.addEventListener('click', () => alVolver?.());
   hacerPanel();
 
-  // --- ratón
-  let agarrando = false;
+  // --- ratón y dedo
+  let agarrando = false, desvio = [0, 0];
+  // Lo que ha cambiado en la escena, para saber si un toque ha dado en algo (`hasta` solo sigue al dedo).
+  const huella = () => { try { return dicho + JSON.stringify(st, (k, v) => (k[0] === '_' || k === 'hasta' ? undefined : v)); } catch { return null; } };
+  /** Un dedo es más gordo que un cursor: si no acierta de lleno, vale lo primero que haya alrededor. Devuelve el desvío. */
+  function abajoConDedo(x, y) {
+    const { abajo, mover } = def.tocar, r = 22 * W / (nodo.classList.contains('girada') ? cv.getBoundingClientRect().height : cv.getBoundingClientRect().width);
+    for (const [px, py] of alrededor(x, y, r, W, H)) {
+      P.raton = [px, py]; mover?.(px, py, st, P, false); // con el dedo no hay «pasar por encima» antes de pulsar
+      const antes = huella(); abajo(px, py, st, P);
+      if (antes === null || huella() !== antes) return [px - x, py - y];
+    }
+    mover?.(x, y, st, P, false);
+    return [0, 0];
+  }
+  cv.addEventListener('click', () => { if (st.modo !== 'tocar') reproducir(); });
   cv.addEventListener('pointerdown', (e) => {
-    if (st.modo !== 'tocar') { reproducir(); return; }
-    agarrando = true; cv.setPointerCapture(e.pointerId); const [x, y] = P.punto(e); P.raton = [x, y]; def.tocar?.abajo?.(x, y, st, P);
+    if (st.modo !== 'tocar' || !e.isPrimary) return;
+    agarrando = true; cv.setPointerCapture(e.pointerId); const [x, y] = P.punto(e); P.raton = [x, y]; desvio = [0, 0];
+    if (e.pointerType === 'mouse') def.tocar?.abajo?.(x, y, st, P); else if (def.tocar?.abajo) desvio = abajoConDedo(x, y);
   });
-  cv.addEventListener('pointermove', (e) => { const [x, y] = P.punto(e); P.raton = [x, y]; if (st.modo === 'tocar') def.tocar?.mover?.(x, y, st, P, agarrando); });
-  cv.addEventListener('pointerup', () => { if (agarrando) { agarrando = false; def.tocar?.arriba?.(st, P); } });
+  cv.addEventListener('pointermove', (e) => { if (!e.isPrimary) return; const [x, y] = P.punto(e).map((v, i) => v + desvio[i]); P.raton = [x, y]; if (st.modo === 'tocar') def.tocar?.mover?.(x, y, st, P, agarrando); });
+  const soltarPuntero = () => { if (agarrando) { agarrando = false; desvio = [0, 0]; def.tocar?.arriba?.(st, P); } };
+  cv.addEventListener('pointerup', soltarPuntero); cv.addEventListener('pointercancel', soltarPuntero);
   cv.addEventListener('pointerleave', () => { P.raton = null; });
 
   // --- el bucle de dibujo
@@ -145,7 +183,7 @@ export function montarPelicula(def, { alCambiar: avisar = null } = {}) {
   const bucle = (ms) => {
     if (!vivo) return;
     const dt = intervalo(ms, ultimo); ultimo = ms;
-    if (P.visible && cv.isConnected) { ajustar(); ctx.setTransform(P.k, 0, 0, P.k, 0, 0); ctx.clearRect(0, 0, W, H); def.pintar(ctx, st, ms / 1000, dt, P); }
+    if (P.visible && cv.isConnected) { ajustar(); ctx.setTransform(P.k, 0, 0, P.k, 0, 0); ctx.clearRect(0, 0, W, H); const u = (cv.clientWidth || W) / W; letraMinima(u < 0.8 ? Math.min(MINIMO, 9.6 / u) : 0, TOPES[id]); def.pintar(ctx, st, ms / 1000, dt, P); }
     requestAnimationFrame(bucle);
   };
   requestAnimationFrame(bucle);
@@ -153,7 +191,13 @@ export function montarPelicula(def, { alCambiar: avisar = null } = {}) {
   let empezada = false;
   const api = {
     nodo, panel, barra, encaje, leyenda, tl, st, P, capitulos: caps,
-    ponerModo,
+    ponerModo, salirDeGrande: () => vista.salir(),
+    /** Dónde vive el panel de «Tócalo» cuando la película no está en grande. */
+    alojarPanel(el) { casa = el; colocarPanel(); },
+    /** El texto del botón de avanzar, para tenerlo también en grande. */
+    ponerSeguir(t) { sigue.textContent = t; },
+    /** Al enseñarla con el teléfono ya apaisado, entra en grande. */
+    ajustarVista: () => vista.ajustar(),
     /** Entra en «Míralo»: la primera vez, la película arranca sola. */
     mirar() {
       ponerModo('mirar');
@@ -166,7 +210,7 @@ export function montarPelicula(def, { alCambiar: avisar = null } = {}) {
     anterior() { const i = indiceActual(); if (i <= 0 && tl.time() < 0.5) return false; irCapitulo(tl.time() - caps[i][1] > 1 ? i : i - 1); return true; },
     enUltimo: () => indiceActual() >= caps.length - 1,
     reproducir,
-    destruir() { vivo = false; cortarViaje(); tl.kill(); },
+    destruir() { vivo = false; cortarViaje(); tl.kill(); vista.destruir(); },
   };
   botonPlay(); previo = -1; ponerLeyenda();
   listo = true;

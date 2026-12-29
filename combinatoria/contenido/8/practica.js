@@ -147,9 +147,9 @@ export default {
       solucion: [
         { texto: 'Al desarrollar se escoge un $x_i$ de cada uno de los $n$ paréntesis: cada sumando es una palabra de tamaño $n$ en el alfabeto $\\{x_1, \\ldots, x_k\\}$.', porque: 'Igual que en el binomio de Newton.' },
         { texto: 'Una palabra con $n_i$ letras $x_i$ vale $x_1^{n_1} \\cdots x_k^{n_k}$, y hay $\\frac{n!}{n_1! \\cdots n_k!}$ palabras así.', porque: 'Permutaciones con repetición.' },
-        { texto: '$(x_1 + \\cdots + x_k)^n = \\sum\\limits_{n_1 + \\cdots + n_k = n} \\dfrac{n!}{n_1!\\,n_2! \\cdots n_k!}\\, x_1^{n_1} x_2^{n_2} \\cdots x_k^{n_k}$, con $n_i \\ge 0$.', porque: 'Agrupando las palabras por cuántas letras de cada tipo tienen. Para $x^2yz$ en $(x+y+z)^4$: $\\frac{4!}{2!\\,1!\\,1!} = 12$.' },
+        { texto: '$(x_1 + \\cdots + x_k)^n = \\sum\\limits_{n_1 + \\cdots + n_k = n} \\dfrac{n!}{n_1!\\,n_2! \\cdots n_k!}\\,\\allowbreak x_1^{n_1} x_2^{n_2} \\cdots x_k^{n_k}$, con $n_i \\ge 0$.', porque: 'Agrupando las palabras por cuántas letras de cada tipo tienen. Para $x^2yz$ en $(x+y+z)^4$: $\\frac{4!}{2!\\,1!\\,1!} = 12$.' },
       ],
-      respuesta: '$\\displaystyle\\sum_{n_1 + \\cdots + n_k = n} \\frac{n!}{n_1! \\cdots n_k!}\\, x_1^{n_1} \\cdots x_k^{n_k}$',
+      respuesta: '$\\displaystyle\\sum_{n_1 + \\cdots + n_k = n} \\frac{n!}{n_1! \\cdots n_k!}\\,\\allowbreak x_1^{n_1} \\cdots x_k^{n_k}$',
       tecnica: 'Coeficiente de un monomio en una potencia de una suma: cuenta las palabras con esas letras.',
     },
   ],

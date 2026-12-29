@@ -202,3 +202,46 @@ a { color: inherit; text-decoration: none; }
   .seguir { flex-direction: column; align-items: flex-start; gap: 16px; padding: 22px; } .seguir .donde { font-size: 22px; }
 }
 @media (max-width: 640px) { .hoja { top: 22px; height: 230px; width: 240px; left: calc(50% - 120px); font-size: 11px; padding: 18px; } .hoja .cab { font-size: 13px; } .hoja.h3 p:nth-child(4) { display: none; } }
+
+/* ---------------------------------------------------------------- en el teléfono */
+@media (max-width: 640px) {
+  .pagina-portada { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+  .barra-portada { padding-top: env(safe-area-inset-top, 0px); }
+  .cifras, .indice, .capitulo, .seguir, .pie { margin-left: 18px; margin-right: 18px; }
+  .antetitulo { font-size: 13px; letter-spacing: .16em; }
+  .lema { font-size: 17px; line-height: 1.5; max-width: 310px; }
+  .acciones .boton { min-height: 50px; padding: 0 22px; font-size: 17px; }
+
+  /* las cuatro cifras en una sola fila: son un dato, no una pantalla */
+  .cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cifras div { padding: 14px 2px; } .cifras div:nth-child(3) { border-left: 1px solid #1a1e33; } .cifras div:nth-child(n + 3) { border-top: 0; }
+  .cifras b { font-size: 28px; } .cifras span { display: block; font-size: 12.5px; letter-spacing: 0; text-transform: none; line-height: 1.3; }
+
+  /* los cuatro capítulos caben juntos y cada tarjeta entera se toca */
+  .indice { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 26px; }
+  .ficha { padding: 16px 14px; gap: 6px; } .ficha .numero { font-size: 32px; } .ficha .nombre { font-size: clamp(16.5px, 4.9vw, 22px); line-height: 1.25; } .ficha .linea { font-size: 13.5px; line-height: 1.4; margin-bottom: auto; } .avance { font-size: 13px; }
+  .ficha:active, .libro > a:active { background-color: #ffffff0d; }
+
+  .capitulo { padding: 44px 0; }
+  .figura { height: auto; min-height: 280px; padding: 18px 14px; } .figura figcaption { font-size: 15px; line-height: 1.45; padding: 0 6px; text-align: center; }
+  .texto .conf { font-size: 13.5px; letter-spacing: .08em; }
+  .libro { gap: 10px; }
+  .libro > a:first-child { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; min-height: 56px; align-items: center; font-size: 18px; line-height: 1.35; }
+  .libro .romano, .libro .cuenta { font-size: 14px; }
+  .libro .practica { display: inline-grid; place-items: center; min-height: 44px; padding: 0 12px; font-size: 14px; letter-spacing: 0; color: var(--c); border-radius: 12px; }
+  .libro .estas { font-size: 13px; letter-spacing: .04em; }
+  .detalle-seguir, .seguir .rotulo { font-size: 14px; letter-spacing: .02em; }
+  .seguir .boton { width: 100%; min-height: 52px; justify-content: center; font-size: 17px; }
+  .pie { padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px)); font-size: 13.5px; letter-spacing: .02em; line-height: 1.6; }
+}
+/* con el dedo, también en tabletas y con el teléfono apaisado: blancos de 44 px */
+@media (pointer: coarse) { .libro .practica { display: inline-grid; place-items: center; min-height: 44px; padding: 0 14px; font-size: 14px; border-radius: 12px; } .libro > a:first-child { min-height: 52px; } .enlaces .boton.chico { min-height: 44px; } }
+@media (max-height: 500px) and (pointer: coarse) and (orientation: landscape) {
+  .portada { height: max(350px, 100dvh); margin-top: -64px; } .barra-portada { height: 64px; padding: 0 calc(24px + env(safe-area-inset-right, 0px)) 0 calc(24px + env(safe-area-inset-left, 0px)); }
+  .marca { visibility: hidden; } .halo { transform: scale(1.5); } .halo .margen { display: none; } /* el disco del reloj queda de fondo del texto y los números, a los lados */
+  .portada .centro { top: 52%; width: min(420px, 60vw); gap: 9px; }
+  .portada h1 { font-size: 46px; } .portada h1 em { font-size: 30px; } .antetitulo { font-size: 12px; letter-spacing: .14em; } .lema { font-size: 15px; line-height: 1.4; max-width: 390px; }
+  .acciones { flex-wrap: nowrap; } .acciones .boton { min-height: 46px; padding: 0 18px; font-size: 16px; white-space: nowrap; }
+  .cifras b { font-size: 30px; } .cifras div { padding: 14px 6px; } .cifras span { letter-spacing: .02em; text-transform: none; font-size: 13px; }
+  .capitulo, .capitulo.al-reves { padding: 40px 0; } .figura { height: 300px; } .texto h2 { font-size: 40px; } .texto .numero { font-size: 64px; }
+}
